@@ -98,7 +98,9 @@ war viel zu dünn und zu dunkel). **Abstände:** Play-Zeile → Knopfreihe 1 →
     „Boost: +6 dB", „Tempo: 1,5x"); **Hochformat** nur Symbole, Boost zusätzlich mit dB-Wert, Tempo mit Faktor; **sehr
     schmal oder riesige Schrift** nur Symbole (Beschriftung als Tooltip/Screenreader-Text). Den Knopf „Lesezeichen (n)"
     gibt es nicht mehr: **Langes Drücken auf „Lesezeichen setzen"** öffnet die Liste der Lesezeichen dieser Folge
-    (Tooltip nennt die Anzahl). Boost/Tempo öffnen je eine Auswahl (`playback.md`). Pfeil nach unten schließt.
+    (Tooltip nennt die Anzahl). **Langes Drücken auf „Sleep-Timer"** (Benutzerwunsch 2026-11-13) zeigt eine Infobox
+    mit der Restzeit in aufgerundeten Minuten („Sleep-Timer: noch 25 Minuten", „… bis Ende der Folge", „Sleep-Timer
+    ist aus") – im Hochformat zeigt der Knopf keinen Countdown. Boost/Tempo öffnen je eine Auswahl (`playback.md`). Pfeil nach unten schließt.
   - **Geblurrter Hintergrund** (Benutzerwunsch 2026-10-17, `player_backdrop.dart`): Hinter dem scrollbaren Bereich liegt das
     gerade gezeigte Bild (Kapitelbild oder Folgen-Cover) stark geblurrt (kleine Dekodierung, hochskaliert, Blur σ 24,
     eigene Repaint-Boundary, 0,4 s Überblendung beim Bildwechsel) mit Schleier (dunkles Bild 50 % schwarz darüber, helles 46 % weiß – Benutzerwunsch 2026-10-18: mittlere Farben

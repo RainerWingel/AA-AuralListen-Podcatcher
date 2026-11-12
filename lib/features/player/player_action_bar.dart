@@ -134,6 +134,7 @@ class PlayerActionBar extends ConsumerWidget {
             ? '${l10n.sleepTimer}: $sleepLabel'
             : l10n.sleepTimer,
         onPressed: () => SleepTimerButton.choose(context, ref),
+        onLongPress: () => SleepTimerButton.showRemaining(context, ref),
       ),
       if (boost != null && boostId != null)
         _Action(

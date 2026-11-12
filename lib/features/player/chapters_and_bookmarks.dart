@@ -96,6 +96,25 @@ class SleepTimerButton {
     if (chosen != null) handler.setSleepTimer(chosen);
   }
 
+  /// Long press: how long the timer still runs, as an info line (user wish
+  /// 2026-11-13) – in portrait the button shows no countdown.
+  static void showRemaining(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final sleep = ref.read(audioHandlerProvider).sleepTimerState;
+    final text = switch (sleep.timer) {
+      SleepTimerOff() => l10n.sleepTimerInfoOff,
+      // Rounded up: 24:10 left reads "noch 25 Minuten".
+      SleepTimerAfter() => l10n.sleepTimerInfoLeft(
+        ((sleep.remaining ?? Duration.zero).inSeconds / 60).ceil().clamp(
+          1,
+          SleepTimerButton.customMax,
+        ),
+      ),
+      SleepTimerAtEpisodeEnd() => l10n.sleepTimerInfoEpisodeEnd,
+    };
+    showInfoSnackBar(ScaffoldMessenger.of(context), text);
+  }
+
   /// The choice dialog; null = cancelled. Without [offChoice] there is no
   /// "Aus" (Optionen → Auto-Sleep-Timer: its duration).
   static Future<SleepTimer?> pick(

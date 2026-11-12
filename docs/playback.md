@@ -45,7 +45,8 @@ Knopf in der festen Knopfreihe des Vollbild-Players (`PlayerActionBar`, `ui-ux.m
   Zeit startet neu.
 - **Minuten = Spielzeit:** Eine `Stopwatch` läuft nur während der Wiedergabe; in der Pause steht der Countdown.
   Dazu genau ein `Timer` bis zum Ablauf, nur während der Wiedergabe (kein Sekunden-Takt; die Anzeige „noch mm:ss"
-  rechnet beim Neuzeichnen, das der Positions-Stream ohnehin auslöst).
+  rechnet beim Neuzeichnen, das der Positions-Stream ohnehin auslöst). **Langes Drücken** auf den Knopf zeigt die
+  Restzeit als Infobox in aufgerundeten Minuten (`SleepTimerButton.showRemaining`, `ui-ux.md`).
 - **Ausblenden** (Benutzerwunsch, zuerst 10 s, dann 30 s): die letzten 30 s (`sleepFadeDuration`) senkt ein zweiter
   Timer die Lautstärke in 100 Schritten (alle 0,3 s) auf 0 (`PlayerEngine.setVolume`, unabhängig vom Boost).
   **Kurve kubisch** (`sleepFadeVolume`: Anteil³ ≈ gleiche dB-Schritte: nach der Hälfte −18 dB, bei einem Viertel Restzeit −36 dB). Linear klang

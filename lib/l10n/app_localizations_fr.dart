@@ -1209,6 +1209,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String sleepTimerInfoLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Minuteur de mise en veille : encore $_temp0';
+  }
+
+  @override
+  String get sleepTimerInfoEpisodeEnd =>
+      'Minuteur de mise en veille : jusqu’à la fin de l’épisode';
+
+  @override
+  String get sleepTimerInfoOff => 'Le minuteur de mise en veille est désactivé';
+
+  @override
   String get playbackBrokenDownload =>
       'Le téléchargement était endommagé et a été supprimé. L’épisode est désormais lu en streaming.';
 

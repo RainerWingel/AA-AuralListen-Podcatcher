@@ -1213,6 +1213,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String sleepTimerInfoLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'осталось $minutes минуты',
+      many: 'осталось $minutes минут',
+      few: 'осталось $minutes минуты',
+      one: 'осталась $minutes минута',
+    );
+    return 'Таймер сна: $_temp0';
+  }
+
+  @override
+  String get sleepTimerInfoEpisodeEnd => 'Таймер сна: до конца выпуска';
+
+  @override
+  String get sleepTimerInfoOff => 'Таймер сна выключен';
+
+  @override
   String get playbackBrokenDownload =>
       'Загрузка была повреждена и удалена. Теперь выпуск воспроизводится онлайн.';
 

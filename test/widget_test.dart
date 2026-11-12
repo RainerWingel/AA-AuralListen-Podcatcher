@@ -11,6 +11,7 @@ import 'package:aapodcastguru/app/theme.dart';
 import 'package:aapodcastguru/audio/audio_providers.dart';
 import 'package:aapodcastguru/audio/auto_sleep_timer.dart';
 import 'package:aapodcastguru/audio/podcast_audio_handler.dart';
+import 'package:aapodcastguru/audio/sleep_timer.dart';
 import 'package:aapodcastguru/audio/video_output.dart';
 import 'package:aapodcastguru/core/app_info.dart';
 import 'package:aapodcastguru/core/app_language.dart';
@@ -3946,6 +3947,34 @@ void main() {
       expect(find.byTooltip('Tempo: Aus'), findsOneWidget);
       expect(find.byTooltip('Boost: Aus'), findsOneWidget);
 
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'player: a long press on the sleep timer says how long it still runs',
+    timeout: timeout,
+    (tester) async {
+      await openPlayerAt(tester, const Size(1080, 2340));
+      Future<void> longPress() async {
+        await tester.longPress(find.byKey(PlayerActionBar.sleepKey));
+        await settle(tester);
+      }
+
+      await longPress();
+      expect(find.text('Sleep-Timer ist aus'), findsOneWidget);
+
+      handler.setSleepTimer(const SleepTimerAfter(Duration(minutes: 25)));
+      await longPress();
+      expect(find.text('Sleep-Timer: noch 25 Minuten'), findsOneWidget);
+
+      handler.setSleepTimer(const SleepTimerAtEpisodeEnd());
+      await longPress();
+      expect(find.text('Sleep-Timer: bis Ende der Folge'), findsOneWidget);
+      // A long press does not open the choice.
+      expect(find.byType(SimpleDialog), findsNothing);
+
+      handler.setSleepTimer(const SleepTimerOff());
       await disposeApp(tester);
     },
   );

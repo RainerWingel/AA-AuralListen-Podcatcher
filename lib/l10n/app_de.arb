@@ -707,6 +707,20 @@
       }
     }
   },
+  "sleepTimerInfoLeft": "Sleep-Timer: noch {minutes, plural, =1{1 Minute} other{{minutes} Minuten}}",
+  "@sleepTimerInfoLeft": {
+    "description": "Info line on a long press of the sleep timer button; {minutes} is the playing time left, rounded up.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerInfoEpisodeEnd": "Sleep-Timer: bis Ende der Folge",
+  "@sleepTimerInfoEpisodeEnd": {
+    "description": "Info line on a long press of the sleep timer button."
+  },
+  "sleepTimerInfoOff": "Sleep-Timer ist aus",
   "playbackBrokenDownload": "Der Download war beschädigt und wurde gelöscht. Die Folge wird jetzt gestreamt.",
   "playbackEpisodeGone": "Diese Folge ist beim Anbieter nicht mehr verfügbar.",
   "playbackUnsupported": "Diese Folge liegt in einem Format vor, das nicht abgespielt werden kann.",

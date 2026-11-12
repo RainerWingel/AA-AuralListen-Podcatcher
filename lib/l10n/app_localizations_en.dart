@@ -1193,6 +1193,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sleepTimerInfoLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Sleep timer: $_temp0 left';
+  }
+
+  @override
+  String get sleepTimerInfoEpisodeEnd => 'Sleep timer: until end of episode';
+
+  @override
+  String get sleepTimerInfoOff => 'Sleep timer is off';
+
+  @override
   String get playbackBrokenDownload =>
       'The download was damaged and has been deleted. The episode is now streamed.';
 

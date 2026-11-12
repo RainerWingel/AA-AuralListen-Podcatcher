@@ -1193,6 +1193,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String sleepTimerInfoLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'faltam $minutes minutos',
+      one: 'falta 1 minuto',
+    );
+    return 'Timer de desligamento: $_temp0';
+  }
+
+  @override
+  String get sleepTimerInfoEpisodeEnd =>
+      'Timer de desligamento: até o fim do episódio';
+
+  @override
+  String get sleepTimerInfoOff => 'O timer de desligamento está desligado';
+
+  @override
   String get playbackBrokenDownload =>
       'O download estava corrompido e foi excluído. Agora o episódio é ouvido por streaming.';
 

@@ -2046,6 +2046,24 @@ abstract class AppLocalizations {
   /// **'noch {time}'**
   String sleepTimerLeft(String time);
 
+  /// Info line on a long press of the sleep timer button; {minutes} is the playing time left, rounded up.
+  ///
+  /// In de, this message translates to:
+  /// **'Sleep-Timer: noch {minutes, plural, =1{1 Minute} other{{minutes} Minuten}}'**
+  String sleepTimerInfoLeft(int minutes);
+
+  /// Info line on a long press of the sleep timer button.
+  ///
+  /// In de, this message translates to:
+  /// **'Sleep-Timer: bis Ende der Folge'**
+  String get sleepTimerInfoEpisodeEnd;
+
+  /// No description provided for @sleepTimerInfoOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Sleep-Timer ist aus'**
+  String get sleepTimerInfoOff;
+
   /// No description provided for @playbackBrokenDownload.
   ///
   /// In de, this message translates to:
