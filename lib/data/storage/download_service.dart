@@ -33,6 +33,7 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     required this._engine,
     required this._clock,
     required this._episodesDirectory,
+    required this._downloaderTempDirectories,
     required this._currentEpisodeId,
     this._playlists,
   }) {
@@ -44,6 +45,14 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
   final DownloadEngine _engine;
   final Clock _clock;
   final Future<Directory> Function() _episodesDirectory;
+
+  /// Where background_downloader keeps its partial files (app cache and app
+  /// support directory). Leftovers there are deleted by [reconcile].
+  final Future<List<Directory>> Function() _downloaderTempDirectories;
+
+  /// Name prefix of background_downloader's partial files
+  /// (`DownloadTaskRunner.kt`: `com.bbflight.background_downloader<random>`).
+  static const downloaderTempPrefix = 'com.bbflight.background_downloader';
 
   /// The episode loaded in the player – never deleted automatically.
   final int? Function() _currentEpisodeId;
@@ -64,6 +73,20 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
   /// Downloads restarted by [downloadNow]: the "canceled" event of the old
   /// task must not set the new one (already running) back to "queued".
   final _replacing = <int>{};
+
+  /// Episodes being handed to the engine right now ([download],
+  /// [downloadNow]): the row exists, but the engine does not know the task
+  /// yet (resolving redirects can take seconds). [reconcile] must not remove
+  /// such a row, and a second call must not enqueue the same task again (the
+  /// engine would start a second worker). Each id is removed in `finally`.
+  final _enqueuing = <int>{};
+
+  /// Counts every start of an enqueue, so [reconcile] notices one that began
+  /// and ended while it was asking the engine for its tasks.
+  var _enqueueStarts = 0;
+
+  /// Serialises [_targetPlaylist], so a deleted playlist is created only once.
+  Future<void> _playlistLock = Future.value();
 
   final _progress = <int, double>{};
   final _progressController = StreamController<Map<int, double>>.broadcast();
@@ -155,55 +178,74 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
 
   /// Queues a download. Does nothing if it is already queued or done.
   Future<void> download(int episodeId, {bool wifiOnly = false}) async {
-    final existing = await _row(episodeId);
-    if (existing != null && existing.state != DownloadState.failed) return;
-    final episode = await (_db.select(
-      _db.episodes,
-    )..where((e) => e.id.equals(episodeId))).getSingleOrNull();
-    if (episode == null) return;
-    // Provisional podcasts can only be streamed (docs/ui-ux.md).
-    if (await _isProvisional(episode.podcastId)) return;
+    // Already being enqueued (e.g. auto-download and "download all" at once).
+    if (!_startEnqueuing(episodeId)) return;
+    try {
+      final existing = await _row(episodeId);
+      if (existing != null && existing.state != DownloadState.failed) return;
+      final episode = await (_db.select(
+        _db.episodes,
+      )..where((e) => e.id.equals(episodeId))).getSingleOrNull();
+      if (episode == null) return;
+      // Provisional podcasts can only be streamed (docs/ui-ux.md).
+      if (await _isProvisional(episode.podcastId)) return;
 
-    final fileName = '$episodeId.${audioFileExtension(episode)}';
-    // A retry keeps the failure count (not part of the companion).
-    await _db
-        .into(_db.downloads)
-        .insertOnConflictUpdate(
-          DownloadsCompanion.insert(
-            episodeId: Value(episodeId),
-            relativePath: fileName,
-            state: DownloadState.queued,
-            wifiOnly: Value(wifiOnly),
-            createdAt: _clock(),
-          ),
-        );
-    await _enqueue(episode, fileName, wifiOnly: wifiOnly);
+      final fileName = '$episodeId.${audioFileExtension(episode)}';
+      // A retry keeps the failure count (not part of the companion).
+      await _db
+          .into(_db.downloads)
+          .insertOnConflictUpdate(
+            DownloadsCompanion.insert(
+              episodeId: Value(episodeId),
+              relativePath: fileName,
+              state: DownloadState.queued,
+              wifiOnly: Value(wifiOnly),
+              createdAt: _clock(),
+            ),
+          );
+      await _enqueue(episode, fileName, wifiOnly: wifiOnly);
+    } finally {
+      _enqueuing.remove(episodeId);
+    }
   }
 
   /// A download waiting for Wi-Fi starts right away over any network
   /// (user wish 2026-10-05). The engine cannot change a queued task, so it
   /// is canceled and queued again.
   Future<void> downloadNow(int episodeId) async {
-    final row = await _row(episodeId);
-    if (row == null || row.state != DownloadState.queued || !row.wifiOnly) {
-      return;
-    }
-    final episode = await (_db.select(
-      _db.episodes,
-    )..where((e) => e.id.equals(episodeId))).getSingleOrNull();
-    if (episode == null) return;
+    if (!_startEnqueuing(episodeId)) return;
+    try {
+      final row = await _row(episodeId);
+      if (row == null || row.state != DownloadState.queued || !row.wifiOnly) {
+        return;
+      }
+      final episode = await (_db.select(
+        _db.episodes,
+      )..where((e) => e.id.equals(episodeId))).getSingleOrNull();
+      if (episode == null) return;
 
-    _replacing.add(episodeId);
-    await _engine.cancel(episodeId);
-    await (_db.update(
-      _db.downloads,
-    )..where((d) => d.episodeId.equals(episodeId))).write(
-      const DownloadsCompanion(
-        state: Value(DownloadState.queued),
-        wifiOnly: Value(false),
-      ),
-    );
-    await _enqueue(episode, row.relativePath, wifiOnly: false);
+      _replacing.add(episodeId);
+      await _engine.cancel(episodeId);
+      await (_db.update(
+        _db.downloads,
+      )..where((d) => d.episodeId.equals(episodeId))).write(
+        const DownloadsCompanion(
+          state: Value(DownloadState.queued),
+          wifiOnly: Value(false),
+        ),
+      );
+      await _enqueue(episode, row.relativePath, wifiOnly: false);
+    } finally {
+      _enqueuing.remove(episodeId);
+    }
+  }
+
+  /// Marks [episodeId] as being enqueued; false if it already is. The caller
+  /// removes it again in `finally`.
+  bool _startEnqueuing(int episodeId) {
+    if (!_enqueuing.add(episodeId)) return false;
+    _enqueueStarts++;
+    return true;
   }
 
   Future<void> _enqueue(
@@ -295,20 +337,65 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     }
 
     // 2. Rows without a file / without a running task → fix or remove.
+    // Rows being enqueued right now count as running (the engine learns
+    // about the task only at the end of the enqueue).
+    bool unknownTask(int id, Set<int> active) =>
+        !active.contains(id) && !_enqueuing.contains(id);
+    final orphanedTasks = <Download>[];
     for (final row in rows.values) {
       final file = await _file(row.relativePath);
       switch (row.state) {
         case DownloadState.done when !file.existsSync():
           await _deleteRow(row.episodeId);
         case DownloadState.queued || DownloadState.running
-            when !active.contains(row.episodeId):
-          if (file.existsSync()) {
-            await _markDone(row.episodeId, file);
-          } else {
-            await _deleteRow(row.episodeId);
-          }
+            when unknownTask(row.episodeId, active):
+          orphanedTasks.add(row);
         default:
           break;
+      }
+    }
+    if (orphanedTasks.isNotEmpty) {
+      // Ask again: an enqueue may have finished since the first answer.
+      final activeNow = await _engine.activeEpisodeIds();
+      for (final row in orphanedTasks) {
+        if (!unknownTask(row.episodeId, activeNow)) continue;
+        final file = await _file(row.relativePath);
+        if (file.existsSync()) {
+          await _markDone(row.episodeId, file);
+        } else {
+          await _deleteRow(row.episodeId);
+        }
+      }
+    }
+
+    // 3. Partial files of background_downloader. It deletes them itself,
+    // except after a final failure it could resume (server accepts ranges,
+    // > 1 MB) and when the process dies mid-download – then they stay forever.
+    // Only safe while no download runs at all.
+    freed += await _deleteDownloaderTempFiles();
+    return freed;
+  }
+
+  /// Deletes background_downloader's leftover partial files if no download
+  /// is running or being enqueued. Returns the bytes freed.
+  Future<int> _deleteDownloaderTempFiles() async {
+    final dirs = await _downloaderTempDirectories();
+    final starts = _enqueueStarts;
+    if (_enqueuing.isNotEmpty) return 0;
+    if ((await _engine.activeEpisodeIds()).isNotEmpty) return 0;
+    // An enqueue started meanwhile: its task may already be writing.
+    if (_enqueuing.isNotEmpty || _enqueueStarts != starts) return 0;
+    // From here on synchronous: nothing can be enqueued in between.
+    var freed = 0;
+    for (final dir in dirs) {
+      if (!dir.existsSync()) continue;
+      for (final entity in dir.listSync(followLinks: false)) {
+        if (entity is! File) continue;
+        if (!entity.uri.pathSegments.last.startsWith(downloaderTempPrefix)) {
+          continue;
+        }
+        freed += entity.lengthSync();
+        entity.deleteSync();
       }
     }
     return freed;
@@ -457,24 +544,47 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
 
   /// The podcast's target playlist for auto-downloads (null = none). A
   /// renamed playlist updates the stored name; a deleted one is created again
-  /// under the stored name (user wish 2026-09-30).
-  Future<int?> _targetPlaylist(Podcast podcast) async {
+  /// under the stored name (user wish 2026-09-30). One call at a time, so
+  /// two podcasts sharing a deleted playlist do not create it twice.
+  Future<int?> _targetPlaylist(Podcast podcast) {
+    final result = _playlistLock.then((_) => _resolveTargetPlaylist(podcast));
+    // The lock only waits for the end; errors go to the caller.
+    _playlistLock = result.then((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  Future<int?> _resolveTargetPlaylist(Podcast stale) async {
     final playlists = _playlists;
-    final id = podcast.autoPlaylistId;
-    final name = podcast.autoPlaylistName;
-    if (playlists == null || id == null || name == null) return null;
-    final existing = (await playlists.playlists())
-        .where((p) => p.id == id)
-        .firstOrNull;
+    if (playlists == null) return null;
+    // Read again: an earlier call may have pointed it to a new playlist.
+    final podcast = await (_db.select(
+      _db.podcasts,
+    )..where((p) => p.id.equals(stale.id))).getSingleOrNull();
+    final id = podcast?.autoPlaylistId;
+    final name = podcast?.autoPlaylistName;
+    if (podcast == null || id == null || name == null) return null;
+    final all = await playlists.playlists();
+    final existing = all.where((p) => p.id == id).firstOrNull;
     if (existing != null) {
       if (existing.name != name) {
         await _setAutoPlaylist(podcast.id, existing.id, existing.name);
       }
       return existing.id;
     }
-    final created = await playlists.create(name);
-    await _setAutoPlaylist(podcast.id, created, name);
-    return created;
+    // Deleted: reuse a playlist with that name, else create it – once for
+    // every podcast that pointed to the deleted one.
+    final target =
+        all.where((p) => p.name == name).firstOrNull?.id ??
+        await playlists.create(name);
+    await (_db.update(
+      _db.podcasts,
+    )..where((p) => p.autoPlaylistId.equals(id))).write(
+      PodcastsCompanion(
+        autoPlaylistId: Value(target),
+        autoPlaylistName: Value(name),
+      ),
+    );
+    return target;
   }
 
   Future<void> _setAutoPlaylist(int podcastId, int id, String name) =>

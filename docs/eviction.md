@@ -15,7 +15,9 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
 ### Invarianten
 1. Jede Audiodatei im Ordner hat einen `downloads`-Eintrag (nicht `failed`) – und jeder `done`-Eintrag eine Datei.
 2. `background_downloader` lädt in eine **temporäre Datei** (App-Cache) und verschiebt sie erst nach Erfolg in den
-   Episoden-Ordner. Halbfertige Dateien landen also nie dort; Abbruch/Fehler räumt das Paket selbst auf.
+   Episoden-Ordner. Halbfertige Dateien landen also nie dort. Meist räumt das Paket seine Teildatei selbst auf –
+   **nicht** nach endgültigem Fehlschlag mit Fortsetzungsdaten (Server kann `Range`, > 1 MB) und nicht, wenn der Prozess
+   mitten im Download endet; die Reste löscht `reconcile` (unten, „Abgleich").
 3. Unsere Tabelle `downloads` ist die einzige Buchführung: Das Paket-eigene Tracking (`trackTasks`) wird **nicht** genutzt,
    damit keine zweite, wachsende Datenbank entsteht.
 4. Jeder Code, der eine Datei anlegt, hat auch den Löschpfad (inkl. Fehlerfall).
@@ -32,6 +34,11 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
    Zeile, die Folge stand wieder als „nicht geladen" da, ein neuer Tipp reihte einen zweiten Arbeiter ein – im Fehlerbericht
    liefen zeitweise drei für dieselbe Datei. Eigene Abbrüche (`cancel`, `deleteForPodcast`, `downloadNow`) entfernen oder
    ersetzen die Zeile selbst; bleibt ein Eintrag ohne Aufgabe zurück, räumt ihn `reconcile` auf.
+7. **„Wird gerade eingereiht"** (`DownloadService._enqueuing`): Zwischen Zeile anlegen und Annahme durch das Paket
+   vergehen bis zu Sekunden (`resolveProtocolSwitches` fragt erst das Netz). Solange steht die Folge-ID in dieser Menge:
+   `reconcile` lässt ihre Zeile in Ruhe (sonst: Zeile gelöscht, Datei kommt später an und wird als Waise gelöscht), und
+   ein zweites `download`/`downloadNow` derselben Folge kehrt sofort zurück (sonst zwei Arbeiter für eine Aufgabe, z. B.
+   Auto-Download + „Alles herunterladen"). Jede ID wird im `finally` entfernt – die Menge wächst nicht.
 
 ### Automatisches Löschen (Regel des Benutzers)
 - Eine Folge gilt als **gespielt**, sobald sie bis zum Ende abgelaufen ist (`data-model.md`; bis 2026-10-03: ab 98 %).
@@ -73,7 +80,9 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
 - **Ziel-Playlist** (optional pro Podcast, „Neue Folgen zur Playlist hinzufügen"; Benutzerwunsch 2026-09-30): jede
   automatisch eingereihte Folge wird auch ans Ende dieser Playlist gehängt (schon enthalten → übersprungen). Umbenannt →
   Name wird nachgeführt; gelöscht → beim nächsten Auto-Download unter dem gespeicherten Namen neu angelegt
-  (`DownloadService._targetPlaylist`). Manuelle Downloads betrifft das nicht.
+  (`DownloadService._targetPlaylist`) – **einmal**, auch wenn mehrere Podcasts darauf zeigten: Alle Podcasts mit der alten
+  ID zeigen danach auf die neue; gibt es schon eine Playlist mit genau dem Namen, wird sie wiederverwendet. Aufrufe laufen
+  nacheinander (`_playlistLock`), damit zwei gleichzeitige nicht doppelt anlegen. Manuelle Downloads betrifft das nicht.
 - **Nur streamen** (Benutzerwunsch 2026-10-10): Ist Auto-Download **Aus** und eine Ziel-Playlist gewählt, hängt der
   Refresh die neu hinzugekommenen Folgen (`addedAt` = Abruf, Status `neu`) **einmalig** ans Ende der Playlist – ohne
   Download, ohne Budget (`PodcastRepository._streamNewEpisodes` → `DownloadService.addNewToPlaylist`, älteste zuerst).
@@ -99,7 +108,14 @@ Kein Hintergrund-Job. Gleichzeitige Aufrufe teilen sich einen Lauf.
 - Dateien ohne Eintrag (oder mit `failed`-Eintrag) → löschen (Waisen, Reste).
 - `done`-Eintrag ohne Datei → Eintrag entfernen, Folge wird wieder gestreamt.
 - `queued`/`running`-Eintrag, aber das Paket kennt die Aufgabe nicht mehr (App wurde beendet):
-  Datei da → `done` (Meldung verpasst); sonst → Eintrag entfernen.
+  Datei da → `done` (Meldung verpasst); sonst → Eintrag entfernen. Folgen, die gerade eingereiht werden (Invariante 7),
+  zählen als laufend; vor dem Entfernen wird das Paket ein zweites Mal gefragt.
+- **Teildateien des Pakets** (`com.bbflight.background_downloader<Zahl>`, `DownloadTaskRunner.kt`) im App-Cache und im
+  App-Ordner (`getApplicationSupportDirectory()`, Eltern-Ordner von `episodes/`; große Downloads legt das Paket dort ab)
+  werden gelöscht – **nur wenn kein Download läuft** und keiner eingereiht wird (`_deleteDownloaderTempFiles`). Grund:
+  Nach endgültigem Fehlschlag mit Fortsetzungsdaten oder Prozess-Ende bleiben sie sonst für immer liegen. Nur exakter
+  Namensanfang, nur Dateien, nie in Unterordner. Die Ordner kommen aus `providers.dart` (aus `episodes/` abgeleitet:
+  Android legt `files/` und `cache/` nebeneinander).
 - Beim Abspielen: Fehlt die Datei plötzlich, wird der Eintrag entfernt und gestreamt.
 - Abo kündigen → laufende Downloads abbrechen, alle Dateien und Einträge des Podcasts löschen, Cover aus dem Cache.
 

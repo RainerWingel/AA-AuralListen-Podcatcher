@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:aapodcastguru/data/db/app_database.dart';
@@ -15,6 +16,8 @@ import '../../support/fake_download_engine.dart';
 void main() {
   late AppDatabase db;
   late Directory dir;
+  late Directory cacheDir;
+  late Directory supportDir;
   late FakeDownloadEngine engine;
   late DownloadService service;
   late DateTime now;
@@ -65,12 +68,15 @@ void main() {
     currentEpisode = null;
     db = AppDatabase.forTesting(NativeDatabase.memory());
     dir = Directory.systemTemp.createTempSync('episodes_test_');
+    cacheDir = Directory.systemTemp.createTempSync('cache_test_');
+    supportDir = Directory.systemTemp.createTempSync('support_test_');
     engine = FakeDownloadEngine(dir);
     service = DownloadService(
       db: db,
       engine: engine,
       clock: () => now,
       episodesDirectory: () async => dir,
+      downloaderTempDirectories: () async => [cacheDir, supportDir],
       currentEpisodeId: () => currentEpisode,
       playlists: PlaylistRepository(db, () => now),
     );
@@ -90,7 +96,9 @@ void main() {
     await service.dispose();
     await engine.dispose();
     await db.close();
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    for (final d in [dir, cacheDir, supportDir]) {
+      if (d.existsSync()) d.deleteSync(recursive: true);
+    }
   });
 
   test(
@@ -624,6 +632,78 @@ void main() {
     );
 
     test(
+      'a deleted playlist shared by two podcasts is created again once',
+      () async {
+        final playlists = PlaylistRepository(db, () => now);
+        // Besides the default playlist.
+        Future<List<Playlist>> morgens() async => [
+          for (final p in await playlists.playlists())
+            if (p.name == 'Morgens') p,
+        ];
+        final target = await playlists.create('Morgens');
+        final otherPodcast = await db
+            .into(db.podcasts)
+            .insert(
+              PodcastsCompanion.insert(
+                feedUrl: 'https://example.com/feed2',
+                title: 'Zweiter',
+                subscribedAt: now,
+              ),
+            );
+        final settings = PodcastsCompanion(
+          autoDownloadMode: const Value(AutoDownloadMode.always),
+          autoDownloadMaxEpisodes: const Value(1),
+          autoPlaylistId: Value(target),
+          autoPlaylistName: const Value('Morgens'),
+        );
+        await (db.update(db.podcasts)).write(settings); // both podcasts
+        final a = await addEpisode('a', pubDate: DateTime(2026, 9, 1));
+        final b = await addEpisode(
+          'b',
+          pubDate: DateTime(2026, 9, 1),
+          podcast: otherPodcast,
+        );
+        await playlists.delete(target);
+
+        expect(await service.autoDownload(), 2);
+        final recreated = (await morgens()).single;
+        expect(recreated.name, 'Morgens');
+        expect([
+          for (final e in await playlists.entries(recreated.id)) e.episode.id,
+        ], unorderedEquals([a, b]));
+        for (final p in await db.select(db.podcasts).get()) {
+          expect(p.autoPlaylistId, recreated.id, reason: p.title);
+        }
+
+        // Concurrent calls (streaming refreshes) do not create it twice.
+        await playlists.delete(recreated.id);
+        final podcasts = await db.select(db.podcasts).get();
+        final c = await addEpisode('c', pubDate: DateTime(2026, 9, 2));
+        await Future.wait([
+          for (final p in podcasts) service.addNewToPlaylist(p, [c]),
+        ]);
+        expect((await morgens()).single.name, 'Morgens');
+
+        // An existing playlist with that name is reused.
+        final mine = (await morgens()).single.id;
+        await setPodcast(
+          const PodcastsCompanion(autoPlaylistId: Value(999999)),
+        );
+        final podcast = await (db.select(
+          db.podcasts,
+        )..where((p) => p.id.equals(podcastId))).getSingle();
+        await service.addNewToPlaylist(podcast, [a]);
+        expect((await morgens()).single.id, mine);
+        expect(
+          (await (db.select(
+            db.podcasts,
+          )..where((p) => p.id.equals(podcastId))).getSingle()).autoPlaylistId,
+          mine,
+        );
+      },
+    );
+
+    test(
       'streaming: new episodes only go to the playlist, no download',
       () async {
         final playlists = PlaylistRepository(db, () => now);
@@ -753,6 +833,92 @@ void main() {
       expect(await row(gone), isNull);
       expect(await row(stale), isNull);
       expect((await row(running))!.state, DownloadState.queued);
+    });
+
+    test('keeps a row whose task is still being enqueued', () async {
+      // The real engine first resolves redirects (network, seconds); the
+      // engine does not know the task yet while the row already exists.
+      final id = await addEpisode('1');
+      engine.enqueueGate = Completer<void>();
+      final pending = service.download(id);
+      await pumpEventQueue();
+      expect((await row(id))!.state, DownloadState.queued);
+      expect(engine.active, isEmpty);
+
+      await service.reconcile();
+      expect((await row(id))!.state, DownloadState.queued);
+
+      engine.enqueueGate!.complete();
+      await pending;
+      await engine.finish(id, bytes: 300);
+      expect((await row(id))!.state, DownloadState.done);
+      expect(fileOf(id).existsSync(), isTrue);
+    });
+
+    test('two downloads of the same episode at once enqueue it once', () async {
+      final id = await addEpisode('1');
+      engine.enqueueGate = Completer<void>();
+      final first = service.download(id);
+      final second = service.download(id); // e.g. auto-download + "all"
+      await pumpEventQueue();
+      engine.enqueueGate!.complete();
+      await Future.wait([first, second]);
+      expect(engine.enqueued, [id]);
+
+      await service.download(id); // queued already: nothing
+      expect(engine.enqueued, [id]);
+    });
+
+    group('partial files of the download package', () {
+      const prefix = DownloadService.downloaderTempPrefix;
+      late List<File> partials;
+      late List<FileSystemEntity> others;
+
+      setUp(() {
+        partials = [
+          File('${cacheDir.path}/${prefix}123456')
+            ..writeAsBytesSync(List.filled(400, 0)),
+          File('${supportDir.path}/$prefix-98765')
+            ..writeAsBytesSync(List.filled(600, 0)),
+        ];
+        others = [
+          File('${cacheDir.path}/other.tmp')..writeAsBytesSync([1]),
+          File('${supportDir.path}/x$prefix')..writeAsBytesSync([1]),
+          // Only plain files directly in the folder, never recursive.
+          Directory('${supportDir.path}/${prefix}dir')..createSync(),
+          File('${supportDir.path}/sub/${prefix}1')
+            ..createSync(recursive: true),
+        ];
+      });
+
+      test('are deleted when no download runs', () async {
+        expect(await service.reconcile(), 1000);
+        for (final f in partials) {
+          expect(f.existsSync(), isFalse, reason: f.path);
+        }
+        for (final e in others) {
+          expect(e.existsSync(), isTrue, reason: e.path);
+        }
+      });
+
+      test('are kept while a download runs or is being enqueued', () async {
+        final id = await addEpisode('1');
+        engine.enqueueGate = Completer<void>();
+        final pending = service.download(id);
+        await pumpEventQueue();
+        expect(await service.reconcile(), 0); // being enqueued
+
+        engine.enqueueGate!.complete();
+        await pending;
+        expect(engine.active, contains(id));
+        expect(await service.reconcile(), 0); // running
+        for (final f in partials) {
+          expect(f.existsSync(), isTrue, reason: f.path);
+        }
+
+        await engine.finish(id);
+        expect(await service.reconcile(), 1000);
+      });
     });
 
     test('a completed file whose event was missed becomes "done"', () async {

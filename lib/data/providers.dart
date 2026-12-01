@@ -84,11 +84,20 @@ final episodesDirectoryProvider = Provider<Future<Directory> Function()>(
 );
 
 final downloadServiceProvider = Provider<DownloadService>((ref) {
+  final episodesDirectory = ref.watch(episodesDirectoryProvider);
   final service = DownloadService(
     db: ref.watch(databaseProvider),
     engine: ref.watch(downloadEngineProvider),
     clock: ref.watch(clockProvider),
-    episodesDirectory: ref.watch(episodesDirectoryProvider),
+    episodesDirectory: episodesDirectory,
+    // background_downloader's partial files: app support directory (parent of
+    // episodes/) and app cache. On Android both sit in the app's data
+    // directory (files/, cache/ = getTemporaryDirectory()); derived without a
+    // plugin call so tests that replace the episodes folder stay offline.
+    downloaderTempDirectories: () async {
+      final support = (await episodesDirectory()).parent;
+      return [support, Directory('${support.parent.path}/cache')];
+    },
     currentEpisodeId: () => ref.read(audioHandlerProvider).currentEpisodeId,
     playlists: ref.watch(playlistRepositoryProvider),
   );

@@ -16,6 +16,13 @@ class FakeDownloadEngine implements DownloadEngine {
   final canceled = <int>[];
   bool acceptEnqueue = true;
 
+  /// Every accepted or refused enqueue, in order (duplicate tests).
+  final enqueued = <int>[];
+
+  /// If set, [enqueue] waits for it before the task becomes active – like the
+  /// real engine, which first resolves redirects over the network.
+  Completer<void>? enqueueGate;
+
   @override
   Stream<DownloadEvent> get events => _events.stream;
 
@@ -32,6 +39,8 @@ class FakeDownloadEngine implements DownloadEngine {
     required String fileName,
     required bool wifiOnly,
   }) async {
+    enqueued.add(episodeId);
+    await enqueueGate?.future;
     if (!acceptEnqueue) return false;
     active[episodeId] = (fileName: fileName, wifiOnly: wifiOnly);
     return true;
