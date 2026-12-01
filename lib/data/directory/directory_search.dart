@@ -58,13 +58,26 @@ const _searchTimeout = Duration(seconds: 15);
 const _maxResultsPerDirectory = 25;
 
 Future<Map<String, Object?>> _getJson(http.Client client, Uri url) async {
-  final response = await client
-      .get(url, headers: {'User-Agent': _userAgent})
-      .timeout(_searchTimeout);
-  if (response.statusCode != 200) {
-    throw http.ClientException('HTTP ${response.statusCode}', url);
+  // Completing it aborts the request (IOClient) – after a timeout it would
+  // otherwise keep running; completed at the end at the latest.
+  final abort = Completer<void>();
+  try {
+    final request = http.AbortableRequest(
+      'GET',
+      url,
+      abortTrigger: abort.future,
+    )..headers['User-Agent'] = _userAgent;
+    final response = await client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(_searchTimeout);
+    if (response.statusCode != 200) {
+      throw http.ClientException('HTTP ${response.statusCode}', url);
+    }
+    return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
+  } finally {
+    abort.complete();
   }
-  return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, Object?>;
 }
 
 String? _string(Object? value) {

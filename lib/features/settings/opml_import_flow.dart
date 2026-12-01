@@ -77,41 +77,54 @@ Future<void> confirmAndImportOpml(
   );
   if (confirmed != true || !context.mounted) return;
 
+  final messenger = ScaffoldMessenger.of(context);
   final progress = ValueNotifier<int>(0);
   // Dialogs live on the ROOT navigator, while this screen sits in a tab's nested
   // navigator. Popping the nested one would remove the settings page itself and
   // leave a black screen behind the dialog.
   final dialogNavigator = Navigator.of(context, rootNavigator: true);
-  final OpmlImportResult result;
-  try {
-    // Non-dismissible progress dialog; closed below when the import is done.
-    final dialog = showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          content: ValueListenableBuilder<int>(
-            valueListenable: progress,
-            builder: (context, done, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LinearProgressIndicator(value: done / feeds.length),
-                const SizedBox(height: 16),
-                Text(l10n.opmlProgress(done, feeds.length)),
-              ],
-            ),
+  // Non-dismissible progress dialog; always closed below, also on errors.
+  final dialog = showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: ValueListenableBuilder<int>(
+          valueListenable: progress,
+          builder: (context, done, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(value: done / feeds.length),
+              const SizedBox(height: 16),
+              Text(l10n.opmlProgress(done, feeds.length)),
+            ],
           ),
         ),
       ),
-    );
-    result = await ref
+    ),
+  );
+  OpmlImportResult? imported;
+  try {
+    imported = await ref
         .read(opmlImporterProvider)
         .import(feeds, onProgress: (done, _) => progress.value = done);
+  } on Exception {
+    // Failures of single feeds are part of the result; this is the rest.
+  } catch (error, stack) {
+    // A programming error: still close the dialog, but keep it visible.
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack),
+    );
+  } finally {
     dialogNavigator.pop();
     await dialog;
-  } finally {
     progress.dispose();
+  }
+  final result = imported;
+  if (result == null) {
+    showInfoSnackBar(messenger, l10n.opmlImportFailed);
+    return;
   }
 
   if (!context.mounted) return;

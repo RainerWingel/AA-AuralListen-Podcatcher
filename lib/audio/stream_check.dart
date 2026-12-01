@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
+import '../core/app_info.dart';
+
 /// What a failed stream's server says (docs/playback.md → Fehlerarten).
 enum StreamCheck {
   /// Server answers normally – the network and the file are fine.
@@ -20,8 +22,14 @@ enum StreamCheck {
 /// Asks for the first byte of [uri] only when playback failed; costs nothing
 /// in normal operation. The body is never read.
 Future<StreamCheck> checkStream(http.Client client, Uri uri) async {
+  // Completing it aborts the request (IOClient) – after a timeout it would
+  // otherwise keep running.
+  final abort = Completer<void>();
   try {
-    final request = http.Request('GET', uri)..headers['Range'] = 'bytes=0-0';
+    final request =
+        http.AbortableRequest('GET', uri, abortTrigger: abort.future)
+          ..headers['Range'] = 'bytes=0-0'
+          ..headers['User-Agent'] = appUserAgent;
     final response = await client
         .send(request)
         .timeout(const Duration(seconds: 10));
@@ -35,5 +43,7 @@ Future<StreamCheck> checkStream(http.Client client, Uri uri) async {
     return StreamCheck.gone;
   } on Exception {
     return StreamCheck.offline;
+  } finally {
+    abort.complete();
   }
 }

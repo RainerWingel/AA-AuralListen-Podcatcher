@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:aapodcastguru/core/app_info.dart';
 import 'package:aapodcastguru/data/chapters/chapter_image_store.dart';
 import 'package:aapodcastguru/data/chapters/chapter_service.dart';
 import 'package:aapodcastguru/data/db/app_database.dart';
@@ -168,6 +170,55 @@ void main() {
       expect(requests.where((r) => r.contains('folge.mp3')), hasLength(1));
     },
   );
+
+  test('oversized JSON file: download stopped, app User-Agent sent', () async {
+    final id = await addEpisode(chaptersUrl: 'https://example.com/big.json');
+    var cancelled = false;
+    final agents = <String?>[];
+    final s = ChapterService(
+      db: db,
+      client: MockClient.streaming((request, _) async {
+        agents.add(request.headers['User-Agent']);
+        if (!request.url.path.endsWith('.json')) {
+          return http.StreamedResponse(const Stream.empty(), 404);
+        }
+        late final StreamController<List<int>> body;
+        body = StreamController<List<int>>(
+          onListen: () => body.add(List.filled(1024 * 1024 + 1, 32)),
+          onCancel: () {
+            cancelled = true;
+            return body.close();
+          },
+        );
+        return http.StreamedResponse(body.stream, 200);
+      }),
+      localFile: (id) async => null,
+      images: store,
+    );
+    await s.ensureLoaded(id);
+    expect(cancelled, isTrue);
+    expect(await s.watch(id).first, isEmpty);
+    expect(agents, everyElement(appUserAgent));
+  });
+
+  test('never throws; after a failure the next call tries again', () async {
+    final id = await addEpisode();
+    var lookups = 0;
+    final s = ChapterService(
+      db: db,
+      client: MockClient((_) async => http.Response('', 404)),
+      localFile: (id) async {
+        lookups++;
+        if (lookups == 1) throw const FileSystemException('storage gone');
+        return File('${imagesDir.path}/missing.mp3'); // open() fails
+      },
+      images: store,
+    );
+    await s.ensureLoaded(id);
+    await s.ensureLoaded(id);
+    expect(lookups, 2);
+    expect(await s.watch(id).first, isEmpty);
+  });
 
   test('currentChapter picks the last chapter that started', () {
     Chapter c(int ms) => Chapter(episodeId: 1, startMs: ms, title: '$ms');

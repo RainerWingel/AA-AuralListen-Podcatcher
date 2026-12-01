@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:aapodcastguru/data/feed/feed_fetcher.dart';
@@ -119,5 +120,82 @@ void main() {
       ((await bom.fetch(feedUrl)) as FeedFetched).body,
       '<rss>Grüße</rss>',
     );
+  });
+
+  group('every failure of one download is a FeedFetchException', () {
+    test('connection lost in the middle of the body', () async {
+      final fetcher = FeedFetcher(
+        MockClient.streaming((request, _) async {
+          final body = StreamController<List<int>>();
+          body.add(utf8.encode('<rss><channel>'));
+          body.addError(
+            http.ClientException('Connection closed while receiving data'),
+          );
+          unawaited(body.close());
+          return http.StreamedResponse(body.stream, 200);
+        }),
+      );
+      await expectLater(
+        fetcher.fetch(feedUrl),
+        throwsA(isA<FeedFetchException>()),
+      );
+    });
+
+    test('client error before the response', () async {
+      final fetcher = FeedFetcher(
+        MockClient((_) async => throw http.ClientException('No route')),
+      );
+      await expectLater(
+        fetcher.fetch(feedUrl),
+        throwsA(isA<FeedFetchException>()),
+      );
+    });
+
+    test('broken or unusable redirect target', () async {
+      for (final location in ['http://[::1', 'ftp://example.com/feed']) {
+        final fetcher = FeedFetcher(
+          MockClient(
+            (_) async =>
+                http.Response('', 301, headers: {'location': location}),
+          ),
+        );
+        await expectLater(
+          fetcher.fetch(feedUrl),
+          throwsA(isA<FeedFetchException>()),
+          reason: location,
+        );
+      }
+    });
+
+    test('feeds larger than the limit are cancelled', () async {
+      var cancelled = false;
+      final fetcher = FeedFetcher(
+        MockClient.streaming((request, _) async {
+          late final StreamController<List<int>> body;
+          body = StreamController<List<int>>(
+            onListen: () {
+              // One chunk just over the limit.
+              body.add(List.filled(FeedFetcher.maxFeedBytes + 1, 32));
+            },
+            onCancel: () {
+              cancelled = true;
+              return body.close();
+            },
+          );
+          return http.StreamedResponse(body.stream, 200);
+        }),
+      );
+      await expectLater(
+        fetcher.fetch(feedUrl),
+        throwsA(
+          isA<FeedFetchException>().having(
+            (e) => e.message,
+            'message',
+            'Feed too large',
+          ),
+        ),
+      );
+      expect(cancelled, isTrue);
+    });
   });
 }

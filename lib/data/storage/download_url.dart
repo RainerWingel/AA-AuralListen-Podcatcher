@@ -20,12 +20,16 @@ Future<String> resolveProtocolSwitches(
 }) async {
   var uri = Uri.tryParse(url);
   if (uri == null || !uri.hasScheme) return url;
+  // Completing it aborts a request that is still running (IOClient), e.g.
+  // after a timeout; completed at the end at the latest.
+  final abort = Completer<void>();
   try {
     for (var hop = 0; hop < maxHops; hop++) {
-      final request = http.Request('GET', uri!)
-        ..followRedirects = false
-        ..headers['Range'] = 'bytes=0-0'
-        ..headers['User-Agent'] = appUserAgent;
+      final request =
+          http.AbortableRequest('GET', uri!, abortTrigger: abort.future)
+            ..followRedirects = false
+            ..headers['Range'] = 'bytes=0-0'
+            ..headers['User-Agent'] = appUserAgent;
       final response = await client
           .send(request)
           .timeout(const Duration(seconds: 10));
@@ -42,6 +46,8 @@ Future<String> resolveProtocolSwitches(
     return uri.toString();
   } on Exception {
     return url;
+  } finally {
+    abort.complete();
   }
 }
 

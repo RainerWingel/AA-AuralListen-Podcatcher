@@ -35,29 +35,39 @@ class _AddFeedDialogState extends ConsumerState<_AddFeedDialog> {
       _busy = true;
       _error = null;
     });
+    String? error;
+    var closed = false;
     try {
       final id = await ref
           .read(podcastRepositoryProvider)
           // Provisional until "Abonnieren" (user wish 2026-10-05).
           .subscribe(_controller.text, provisional: true);
       if (mounted) Navigator.of(context).pop(id);
+      closed = true;
     } on SubscribeException catch (e) {
-      if (!mounted) return;
       if (e.error == SubscribeError.alreadySubscribed) {
         // Nothing to do – just open the existing podcast.
-        Navigator.of(context).pop(e.existingPodcastId);
-        return;
-      }
-      setState(() {
-        _busy = false;
-        _error = switch (e.error) {
+        if (mounted) Navigator.of(context).pop(e.existingPodcastId);
+        closed = true;
+      } else {
+        error = switch (e.error) {
           SubscribeError.invalidUrl => l10n.subscribeErrorInvalidUrl,
           SubscribeError.alreadySubscribed =>
             l10n.subscribeErrorAlreadySubscribed,
           SubscribeError.network => l10n.subscribeErrorNetwork,
           SubscribeError.notAFeed => l10n.subscribeErrorNotAFeed,
         };
-      });
+      }
+    } on Exception {
+      // Unexpected (e.g. the database): never leave the dialog busy.
+      error = l10n.subscribeErrorNetwork;
+    } finally {
+      if (!closed && mounted) {
+        setState(() {
+          _busy = false;
+          _error = error ?? l10n.subscribeErrorNetwork;
+        });
+      }
     }
   }
 

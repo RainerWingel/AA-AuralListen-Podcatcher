@@ -62,7 +62,15 @@ Code: `lib/data/feed/` (`rss_parser.dart`, `feed_fetcher.dart`, `feed_dates.dart
 - Conditional GET mit `ETag` / `If-Modified-Since`; 304 → nur `lastRefreshAt` setzen.
 - Redirects werden manuell verfolgt (max. 5). Nur wenn **alle** permanent sind (301/308), wird die gespeicherte `feedUrl` ersetzt.
   Umzüge insgesamt: siehe „Podcast-Umzug" unten.
-- Schutz: Timeout 30 s, max. 30 MB pro Feed. Zeichensatz aus `Content-Type` bzw. XML-Deklaration (UTF-8, ISO-8859-1), BOM wird entfernt.
+- Schutz: Timeout 30 s bis zur Antwort und je Datenstück, **60 s für den ganzen Feed** (inkl. Redirects), max. 30 MB
+  pro Feed. Zeichensatz aus `Content-Type` bzw. XML-Deklaration (UTF-8, ISO-8859-1), BOM wird entfernt.
+- **Jeder** Fehler eines Feed-Abrufs (Verbindung bricht mitten im Feed ab, kaputte/ungültige Redirect-Adresse, Timeout)
+  kommt als `FeedFetchException` heraus; Redirect-, 304- und Fehler-Antworten werden nicht gelesen, sondern die
+  Verbindung sofort geschlossen.
+- **Timeouts brechen die Anfrage wirklich ab** (`http.AbortableRequest` mit `abortTrigger`, http ≥ 1.5): Feeds,
+  Verzeichnisse, Kapitel (JSON und ID3), Download-Adresse (`resolveProtocolSwitches`), Stream-Prüfung. Der App-Client
+  (`httpClientProvider`) ist ein `IOClient` mit 15 s Verbindungs-Timeout.
+- Kapitel-JSON (`chaptersUrl`): gestreamt gelesen, über 1 MB wird abgebrochen, 15 s insgesamt; App-User-Agent.
 - User-Agent: `AA-AuralListen/<version> (+Repo-URL)` – eine Konstante `appUserAgent` in `lib/core/app_info.dart` für
   Feeds, Verzeichnisse, Downloads und Streaming.
 - Unverschlüsseltes `http://` ist erlaubt (`res/xml/network_security_config.xml`): viele Feeds verlinken Audio noch
@@ -82,8 +90,12 @@ Code: `lib/data/feed/` (`rss_parser.dart`, `feed_fetcher.dart`, `feed_dates.dart
   Benutzerbericht 2026-10-10). Die Leiste schwebt über dem Inhalt (Listen springen nicht) und verschwindet am Ende.
   `PodcastRepository.watchRefreshProgress` → `refreshProgressProvider` → `AppShell`.
   Gleichzeitige Aufrufe teilen sich einen Lauf.
-- Fehlerhafte Feeds brechen den Refresh der anderen nicht ab; Fehler landen in `podcasts.lastError` und werden
-  im Raster (rotes Symbol) und im Podcast-Detail angezeigt.
+- Fehlerhafte Feeds brechen den Refresh der anderen nicht ab – auch nicht bei Programmfehlern (`Error`); Fehler
+  landen in `podcasts.lastError` und werden im Raster (rotes Symbol) und im Podcast-Detail angezeigt. `refreshAll`
+  wirft nie (danach läuft beim App-Start die Download-Pflege).
+- `refreshPodcast` liest die Podcast-Zeile **neu** (`refreshAll` hat alle am Anfang gelesen). Gelöscht → übersprungen.
+  Hat sich die Feed-Adresse während des Ladens geändert („Feed-Adresse ändern“), wird nichts gespeichert; die
+  Adresse wird nur bei einem echten Umzug geschrieben – eine neuere Adresse wird nie zurückgedreht.
 
 ## Podcast-Umzug (neue Feed-Adresse)
 Wechselt ein Podcast den Hoster, gibt es drei Wege; in allen Fällen bleiben Hörstand, Playlists, Lesezeichen und Downloads
@@ -131,6 +143,12 @@ Code: `lib/data/feed/opml.dart` (Parser), `lib/data/opml_importer.dart` (Import)
   (Castbox → Einstellungen → OPML exportieren), bestätigen, Fortschritt „x von n", Ergebnis „Neu / Bereits vorhanden / Fehlgeschlagen" + Namen.
 - Alle `outline`-Elemente mit `xmlUrl` werden gelesen, auch verschachtelte (Castbox legt einen Ordner „feeds" an). Doppelte URLs werden entfernt.
 - 4 Feeds werden parallel abonniert. Vorhandene Abos werden übersprungen.
+- **Doppelte Adressen:** Enden zwei Einträge beim selben Feed (http/https, Redirect auf eine andere Adresse der Liste),
+  kommen beide parallel an der Prüfung vorbei; die UNIQUE-Regel auf `feedUrl` stoppt den zweiten, `subscribe` meldet
+  das als „Bereits vorhanden“ (`alreadySubscribed`), nicht als Fehler. Gilt auch für „+“ und „Feed-Adresse ändern“.
+- Jeder andere Fehler eines Feeds zählt nur diesen als „Fehlgeschlagen“; der Import läuft weiter. Der Fortschritts-Dialog
+  wird **immer** geschlossen; scheitert der Import als Ganzes: Hinweis „Der Import ist fehlgeschlagen“.
+- Der „+“-Dialog (RSS-Adresse) wird bei jedem Fehler wieder bedienbar; Unerwartetes zeigt den Netzwerk-Fehlertext.
 - Dateiauswahl mit `FileType.any` (Android kennt keinen MIME-Typ für `.opml`); max. 5 MB.
 - Nach dem Einlesen wird die temporäre Kopie des Datei-Pickers gelöscht (`FilePicker.clearTemporaryFiles`).
 - Export (M7): OPML 2.0, über Teilen-Dialog.

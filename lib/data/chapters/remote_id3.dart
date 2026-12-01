@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../core/app_info.dart';
 import 'id3_chapters.dart';
 
 /// Tags larger than this (huge embedded cover art) are not downloaded.
@@ -28,8 +29,25 @@ Future<Uint8List?> fetchId3Tag(http.Client client, Uri url) async {
 /// Reads the first [count] bytes. Asks for a byte range; if the server
 /// ignores it and sends the whole file, stops reading after [count] bytes.
 Future<Uint8List?> _readPrefix(http.Client client, Uri url, int count) async {
-  final request = http.Request('GET', url)
-    ..headers['Range'] = 'bytes=0-${count - 1}';
+  // Completing it aborts the request (IOClient) – at the end at the latest,
+  // so a timed-out request does not linger.
+  final abort = Completer<void>();
+  try {
+    return await _readPrefixWith(client, url, count, abort.future);
+  } finally {
+    abort.complete();
+  }
+}
+
+Future<Uint8List?> _readPrefixWith(
+  http.Client client,
+  Uri url,
+  int count,
+  Future<void> abort,
+) async {
+  final request = http.AbortableRequest('GET', url, abortTrigger: abort)
+    ..headers['Range'] = 'bytes=0-${count - 1}'
+    ..headers['User-Agent'] = appUserAgent;
   final response = await client.send(request).timeout(_timeout);
   if (response.statusCode != 200 && response.statusCode != 206) {
     await response.stream.listen(null).cancel();

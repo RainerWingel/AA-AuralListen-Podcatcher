@@ -49,6 +49,10 @@ class OpmlImporter {
           } else {
             failed.add(feed.title ?? feed.url);
           }
+        } on Exception {
+          // Anything else (database, network) fails only this feed; the
+          // other workers and the progress dialog must not hang on it.
+          failed.add(feed.title ?? feed.url);
         }
         onProgress?.call(++done, feeds.length);
       }

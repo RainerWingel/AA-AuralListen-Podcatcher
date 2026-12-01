@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/app_info.dart';
 import '../db/app_database.dart';
 import 'chapter_image_store.dart';
 import 'id3_chapters.dart';
@@ -36,6 +39,9 @@ class ChapterService {
 
   static const _maxJsonBytes = 1024 * 1024;
 
+  /// For the whole JSON download, not per chunk.
+  static const _jsonTimeout = Duration(seconds: 15);
+
   /// Episodes already looked up in this app session (also those without
   /// chapters) – avoids repeated network requests.
   final _attempted = <int>{};
@@ -47,8 +53,19 @@ class ChapterService {
           .watch();
 
   /// Loads chapters from the JSON file or the MP3 if none are stored yet.
+  /// Never throws (it is called without waiting); after a failure the next
+  /// call tries again.
   Future<void> ensureLoaded(int episodeId) async {
     if (!_attempted.add(episodeId)) return;
+    try {
+      await _load(episodeId);
+    } catch (_) {
+      // Database, file or picture problem: chapters are optional.
+      _attempted.remove(episodeId);
+    }
+  }
+
+  Future<void> _load(int episodeId) async {
     final stored = await (_db.select(
       _db.chapters,
     )..where((c) => c.episodeId.equals(episodeId))).get();
@@ -139,18 +156,82 @@ class ChapterService {
 
   Future<List<ParsedChapter>> _fromJson(String? url) async {
     final uri = url == null ? null : Uri.tryParse(url);
-    if (uri == null) return const [];
+    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
+      return const [];
+    }
+    // Completing it aborts the request (IOClient); after the deadline or
+    // at the end at the latest.
+    final abort = Completer<void>();
+    final deadline = Timer(_jsonTimeout, () {
+      if (!abort.isCompleted) abort.complete();
+    });
     try {
-      final response = await _client
-          .get(uri)
-          .timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200 ||
-          response.bodyBytes.length > _maxJsonBytes) {
-        return const []; // e.g. Podigee answers 404 with an HTML page
+      final request = http.AbortableRequest(
+        'GET',
+        uri,
+        abortTrigger: abort.future,
+      )..headers['User-Agent'] = appUserAgent;
+      final response = await _client.send(request).timeout(_jsonTimeout);
+      if (response.statusCode != 200) {
+        // E.g. Podigee answers 404 with an HTML page: not read at all.
+        await response.stream.listen(null).cancel();
+        return const [];
       }
-      return parseJsonChapters(response.body);
+      final bytes = await _readBounded(
+        response.stream,
+        _maxJsonBytes,
+        abort.future,
+      );
+      if (bytes == null) return const [];
+      // Same text decoding as `http.Response.body` (UTF-8 for JSON).
+      final body = http.Response.bytes(
+        bytes,
+        200,
+        headers: response.headers,
+      ).body;
+      return parseJsonChapters(body);
     } on Exception {
       return const [];
+    } finally {
+      deadline.cancel();
+      if (!abort.isCompleted) abort.complete();
+    }
+  }
+
+  /// Reads at most [limit] bytes; returns null (and stops the download) when
+  /// the body is larger. Throws [TimeoutException] when [deadline] completes
+  /// first.
+  static Future<Uint8List?> _readBounded(
+    Stream<List<int>> stream,
+    int limit,
+    Future<void> deadline,
+  ) async {
+    final builder = BytesBuilder(copy: false);
+    final done = Completer<Uint8List?>();
+    final subscription = stream.listen(
+      (chunk) {
+        builder.add(chunk);
+        if (builder.length > limit && !done.isCompleted) done.complete(null);
+      },
+      onError: (Object error) {
+        if (!done.isCompleted) done.completeError(error);
+      },
+      onDone: () {
+        if (!done.isCompleted) done.complete(builder.takeBytes());
+      },
+      cancelOnError: true,
+    );
+    unawaited(
+      deadline.then((_) {
+        if (!done.isCompleted) {
+          done.completeError(TimeoutException('Chapters download'));
+        }
+      }),
+    );
+    try {
+      return await done.future;
+    } finally {
+      await subscription.cancel();
     }
   }
 
@@ -168,8 +249,9 @@ class ChapterService {
 
   /// Reads just the ID3 tag from the start of a downloaded file.
   Future<Uint8List?> _readLocalTag(File file) async {
-    final raf = await file.open();
+    RandomAccessFile? raf;
     try {
+      raf = await file.open();
       final length = id3TagLength(await raf.read(10));
       if (length == null || length > maxId3TagBytes) return null;
       await raf.setPosition(0);
@@ -177,7 +259,7 @@ class ChapterService {
     } on FileSystemException {
       return null;
     } finally {
-      await raf.close();
+      await raf?.close();
     }
   }
 }

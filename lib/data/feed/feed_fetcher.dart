@@ -54,23 +54,64 @@ class FeedFetcher {
   final http.Client _client;
 
   static const _maxRedirects = 5;
+
+  /// Per request until the headers arrive, and per chunk of the body.
   static const _timeout = Duration(seconds: 30);
+
+  /// Whole download incl. redirects: a server trickling bytes slowly must
+  /// not keep a refresh worker (or the OPML import) busy for ever.
+  static const totalTimeout = Duration(seconds: 60);
 
   /// Protects the RAM from absurdly large or endless responses.
   static const maxFeedBytes = 30 * 1024 * 1024;
 
   static const _userAgent = appUserAgent;
 
+  /// Throws only [FeedFetchException] – every network, stream and redirect
+  /// problem of this one download is wrapped into it.
   Future<FeedFetchResult> fetch(
     Uri url, {
     String? etag,
     String? lastModified,
   }) async {
+    // Completing it aborts the running request (clients that support it,
+    // like the app's IOClient); always completed at the end.
+    final abort = Completer<void>();
+    var timedOut = false;
+    final deadline = Timer(totalTimeout, () {
+      timedOut = true;
+      if (!abort.isCompleted) abort.complete();
+    });
+    try {
+      return await _fetch(url, etag, lastModified, abort.future);
+    } on FeedFetchException {
+      if (timedOut) throw const FeedFetchException('Timeout');
+      rethrow;
+    } on TimeoutException {
+      throw const FeedFetchException('Timeout');
+    } on Exception catch (e) {
+      if (timedOut) throw const FeedFetchException('Timeout');
+      throw FeedFetchException('Network error: $e');
+    } on ArgumentError catch (e) {
+      // E.g. an address the HTTP client cannot handle.
+      throw FeedFetchException('Network error: $e');
+    } finally {
+      deadline.cancel();
+      if (!abort.isCompleted) abort.complete();
+    }
+  }
+
+  Future<FeedFetchResult> _fetch(
+    Uri url,
+    String? etag,
+    String? lastModified,
+    Future<void> abort,
+  ) async {
     var current = url;
     var allPermanent = true;
 
     for (var hop = 0; hop <= _maxRedirects; hop++) {
-      final request = http.Request('GET', current)
+      final request = http.AbortableRequest('GET', current, abortTrigger: abort)
         ..followRedirects = false
         ..headers['User-Agent'] = _userAgent
         ..headers['Accept'] =
@@ -83,19 +124,12 @@ class FeedFetcher {
         }
       }
 
-      final http.StreamedResponse response;
-      try {
-        response = await _client.send(request).timeout(_timeout);
-      } on TimeoutException {
-        throw const FeedFetchException('Timeout');
-      } on Exception catch (e) {
-        throw FeedFetchException('Network error: $e');
-      }
+      final response = await _client.send(request).timeout(_timeout);
 
       final status = response.statusCode;
       if (status >= 300 && status < 400 && status != 304) {
-        // Drain the redirect body so the connection can be reused.
-        await response.stream.drain<void>();
+        // Close without reading: a redirect body is not needed.
+        await _discard(response);
         final location = response.headers['location'];
         if (location == null) {
           throw FeedFetchException(
@@ -105,19 +139,25 @@ class FeedFetcher {
         }
         allPermanent &= status == 301 || status == 308;
         current = current.resolve(location);
+        if (!current.isScheme('http') && !current.isScheme('https')) {
+          throw FeedFetchException(
+            'Redirect to unsupported address',
+            statusCode: status,
+          );
+        }
         continue;
       }
 
       if (status == 304) {
-        await response.stream.drain<void>();
+        await _discard(response);
         return const FeedNotModified();
       }
       if (status != 200) {
-        await response.stream.drain<void>();
+        await _discard(response);
         throw FeedFetchException('HTTP $status', statusCode: status);
       }
 
-      final bytes = await _readLimited(response.stream);
+      final bytes = await _readLimited(response.stream, abort);
       return FeedFetched(
         body: _decode(bytes, response.headers['content-type']),
         etag: response.headers['etag'],
@@ -129,19 +169,44 @@ class FeedFetcher {
     throw const FeedFetchException('Too many redirects');
   }
 
-  Future<List<int>> _readLimited(Stream<List<int>> stream) async {
+  /// Closes the connection without downloading the body (no limit, no
+  /// timeout needed).
+  static Future<void> _discard(http.StreamedResponse response) =>
+      response.stream.listen(null).cancel();
+
+  /// Reads the body with a size limit, an idle timeout per chunk and the
+  /// total deadline ([abort]); cancels the stream on every way out.
+  Future<List<int>> _readLimited(
+    Stream<List<int>> stream,
+    Future<void> abort,
+  ) async {
     final builder = BytesBuilder(copy: false);
-    try {
-      await for (final chunk in stream.timeout(_timeout)) {
-        builder.add(chunk);
-        if (builder.length > maxFeedBytes) {
-          throw const FeedFetchException('Feed too large');
-        }
-      }
-    } on TimeoutException {
-      throw const FeedFetchException('Timeout');
+    final done = Completer<List<int>>();
+    void fail(Object error) {
+      if (!done.isCompleted) done.completeError(error);
     }
-    return builder.takeBytes();
+
+    final subscription = stream
+        .timeout(_timeout)
+        .listen(
+          (chunk) {
+            builder.add(chunk);
+            if (builder.length > maxFeedBytes) {
+              fail(const FeedFetchException('Feed too large'));
+            }
+          },
+          onError: (Object error) => fail(error),
+          onDone: () {
+            if (!done.isCompleted) done.complete(builder.takeBytes());
+          },
+          cancelOnError: true,
+        );
+    unawaited(abort.then((_) => fail(const FeedFetchException('Timeout'))));
+    try {
+      return await done.future;
+    } finally {
+      await subscription.cancel();
+    }
   }
 
   static final RegExp _xmlEncoding = RegExp(

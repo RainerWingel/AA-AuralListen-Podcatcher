@@ -30,7 +30,15 @@ class SubscribeException implements Exception {
 /// changed (docs/feeds-and-directories.md).
 typedef RefreshSummary = ({int succeeded, int failed, List<String> moved});
 
-enum RefreshOutcome { updated, moved, failed }
+enum RefreshOutcome {
+  updated,
+  moved,
+  failed,
+
+  /// Deleted or given a new address (`changeFeedUrl`) while the refresh ran:
+  /// nothing was stored.
+  skipped,
+}
 
 /// One podcast being refreshed: the [number]th of all (start order) and its
 /// [title].
@@ -516,30 +524,33 @@ class PodcastRepository {
     final (url: feedUrl, fetched: result, :feed) = loaded;
 
     final now = _clock();
-    return _db.transaction(() async {
-      final id = await _db
-          .into(_db.podcasts)
-          .insert(
-            PodcastsCompanion.insert(
-              feedUrl: feedUrl,
-              title: feed.title,
-              author: Value(feed.author),
-              description: Value(feed.description),
-              imageUrl: Value(feed.imageUrl),
-              websiteUrl: Value(feed.websiteUrl),
-              fundingUrl: Value(feed.fundingUrl),
-              fundingLabel: Value(feed.fundingLabel),
-              serial: Value(feed.serial),
-              etag: Value(result.etag),
-              lastModified: Value(result.lastModified),
-              lastRefreshAt: Value(now),
-              subscribedAt: now,
-              provisional: Value(provisional),
-            ),
-          );
-      await _upsertEpisodes(id, feed.episodes, now);
-      return id;
-    });
+    return _reportDuplicate(
+      feedUrl,
+      () => _db.transaction(() async {
+        final id = await _db
+            .into(_db.podcasts)
+            .insert(
+              PodcastsCompanion.insert(
+                feedUrl: feedUrl,
+                title: feed.title,
+                author: Value(feed.author),
+                description: Value(feed.description),
+                imageUrl: Value(feed.imageUrl),
+                websiteUrl: Value(feed.websiteUrl),
+                fundingUrl: Value(feed.fundingUrl),
+                fundingLabel: Value(feed.fundingLabel),
+                serial: Value(feed.serial),
+                etag: Value(result.etag),
+                lastModified: Value(result.lastModified),
+                lastRefreshAt: Value(now),
+                subscribedAt: now,
+                provisional: Value(provisional),
+              ),
+            );
+        await _upsertEpisodes(id, feed.episodes, now);
+        return id;
+      }),
+    );
   }
 
   /// "Abonnieren" for a provisional podcast: from now on a normal
@@ -723,6 +734,8 @@ class PodcastRepository {
             moved.add(podcast.title);
           case RefreshOutcome.failed:
             failed++;
+          case RefreshOutcome.skipped:
+            break;
         }
       }
     }
@@ -740,9 +753,15 @@ class PodcastRepository {
   /// Refreshes one feed and follows a move of the podcast: permanent HTTP
   /// redirects and `<itunes:new-feed-url>`. Never throws; on failure the
   /// error is stored in `lastError`.
-  Future<RefreshOutcome> refreshPodcast(Podcast podcast) async {
+  /// [snapshot] may be old (`refreshAll` reads all podcasts at its start):
+  /// the row is read again, so an address changed meanwhile is not reverted.
+  Future<RefreshOutcome> refreshPodcast(Podcast snapshot) async {
     final now = _clock();
     try {
+      final podcast = await (_db.select(
+        _db.podcasts,
+      )..where((p) => p.id.equals(snapshot.id))).getSingleOrNull();
+      if (podcast == null) return RefreshOutcome.skipped;
       final result = await _fetcher.fetch(
         Uri.parse(podcast.feedUrl),
         etag: podcast.etag,
@@ -779,21 +798,29 @@ class PodcastRepository {
             );
           }
           final moved = loaded.url != podcast.feedUrl;
-          await _storeFeed(
+          final stored = await _storeFeed(
             podcast.id,
             loaded,
             now,
             previousRefreshAt: podcast.lastRefreshAt,
+            fetchedFrom: podcast.feedUrl,
           );
+          if (!stored) return RefreshOutcome.skipped;
           // A moved feed may carry new ids for old episodes: not now.
           if (!moved) await _streamNewEpisodes(podcast.id, now);
           return moved ? RefreshOutcome.moved : RefreshOutcome.updated;
       }
-    } on Exception catch (e) {
-      await _updatePodcast(
-        podcast.id,
-        PodcastsCompanion(lastError: Value('$e')),
-      );
+    } catch (e) {
+      // Also errors (e.g. a bad cast while parsing): one broken feed must
+      // not stop "refresh all" and the download maintenance after it.
+      try {
+        await _updatePodcast(
+          snapshot.id,
+          PodcastsCompanion(lastError: Value('$e')),
+        );
+      } on Exception {
+        // The database itself fails: nothing more to do here.
+      }
       return RefreshOutcome.failed;
     }
   }
@@ -849,17 +876,30 @@ class PodcastRepository {
   /// Writes feed metadata and episodes (listening state stays untouched).
   /// [previousRefreshAt]: the podcast's refresh before this one (catching
   /// up on video episodes, [_markOldVideoEpisodes]).
-  Future<void> _storeFeed(
+  /// [fetchedFrom]: the stored address the refresh loaded. If the podcast is
+  /// gone or has another address by now (`changeFeedUrl` while the refresh
+  /// ran), nothing is stored and false is returned.
+  Future<bool> _storeFeed(
     int podcastId,
     _LoadedFeed loaded,
     DateTime now, {
     DateTime? previousRefreshAt,
+    String? fetchedFrom,
   }) => _db.transaction(() async {
+    if (fetchedFrom != null) {
+      final current = await (_db.select(
+        _db.podcasts,
+      )..where((p) => p.id.equals(podcastId))).getSingleOrNull();
+      if (current == null || current.feedUrl != fetchedFrom) return false;
+    }
     final feed = loaded.feed;
     await _updatePodcast(
       podcastId,
       PodcastsCompanion(
-        feedUrl: Value(loaded.url),
+        // Written only when it changes: never reverts a newer address.
+        feedUrl: loaded.url == fetchedFrom
+            ? const Value.absent()
+            : Value(loaded.url),
         title: Value(feed.title),
         author: Value(feed.author),
         description: Value(feed.description),
@@ -878,6 +918,7 @@ class PodcastRepository {
     if (previousRefreshAt != null) {
       await _markOldVideoEpisodes(podcastId, previousRefreshAt, now);
     }
+    return true;
   });
 
   /// The first refresh after the update that brought video episodes
@@ -935,7 +976,11 @@ class PodcastRepository {
       throw const SubscribeException(SubscribeError.notAFeed);
     }
     await _throwIfSubscribed(loaded.url, except: podcastId);
-    await _storeFeed(podcastId, loaded, _clock());
+    await _reportDuplicate(
+      loaded.url,
+      () => _storeFeed(podcastId, loaded, _clock()),
+      except: podcastId,
+    );
   }
 
   // ---------------------------------------------------------------- helpers
@@ -1166,6 +1211,25 @@ class PodcastRepository {
       ..where((p) => p.feedUrl.equals(feedUrl));
     if (except != null) query.where((p) => p.id.equals(except).not());
     return (await query.get()).isNotEmpty;
+  }
+
+  /// Two adds that end at the same feed (OPML import in parallel, http and
+  /// https variants, a redirect to another listed address) can both pass
+  /// [_throwIfSubscribed]; the UNIQUE constraint on `feedUrl` then stops the
+  /// second write. That is reported like the check would. The database error
+  /// may arrive wrapped (background isolate), so the row is looked up
+  /// instead of inspecting the error.
+  Future<T> _reportDuplicate<T>(
+    String feedUrl,
+    Future<T> Function() write, {
+    int? except,
+  }) async {
+    try {
+      return await write();
+    } on Exception {
+      await _throwIfSubscribed(feedUrl, except: except);
+      rethrow;
+    }
   }
 
   Future<void> _throwIfSubscribed(String feedUrl, {int? except}) async {

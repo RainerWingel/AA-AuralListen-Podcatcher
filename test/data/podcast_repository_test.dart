@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:aapodcastguru/data/db/app_database.dart';
@@ -158,6 +159,75 @@ void main() {
     });
   });
 
+  group('parallel adds that end at the same feed', () {
+    /// A repository whose server holds every feed response until [hold]
+    /// requests have arrived, so both adds pass the duplicate check first.
+    PodcastRepository gatedRepo(int hold) {
+      final gate = Completer<void>();
+      var waiting = 0;
+      return PodcastRepository(
+        db: db,
+        fetcher: FeedFetcher(
+          MockClient((request) async {
+            if (request.url.scheme == 'http') {
+              return http.Response(
+                '',
+                301,
+                headers: {
+                  'location': request.url.replace(scheme: 'https').toString(),
+                },
+              );
+            }
+            if (++waiting == hold) gate.complete();
+            await gate.future;
+            return http.Response(basicFeed, 200);
+          }),
+        ),
+        clock: () => clockNow,
+        coverCache: coverCache,
+      );
+    }
+
+    Future<Object?> outcome(Future<int> subscribe) async {
+      try {
+        return await subscribe;
+      } on SubscribeException catch (e) {
+        return e.error;
+      } on Object catch (e) {
+        return e; // e.g. the UNIQUE constraint as SqliteException
+      }
+    }
+
+    test(
+      'the same address twice: the second is "already subscribed"',
+      () async {
+        final gated = gatedRepo(2);
+        final results = await Future.wait([
+          outcome(gated.subscribe('https://example.com/feed')),
+          outcome(gated.subscribe('example.com/feed')),
+        ]);
+        expect(results.whereType<int>(), hasLength(1));
+        expect(results.whereType<SubscribeError>(), [
+          SubscribeError.alreadySubscribed,
+        ]);
+        expect(await db.select(db.podcasts).get(), hasLength(1));
+      },
+    );
+
+    test('http variant redirecting to the https one', () async {
+      final gated = gatedRepo(2);
+      final results = await Future.wait([
+        outcome(gated.subscribe('https://example.com/feed')),
+        outcome(gated.subscribe('http://example.com/feed')),
+      ]);
+      expect(results.whereType<int>(), hasLength(1));
+      expect(results.whereType<SubscribeError>(), [
+        SubscribeError.alreadySubscribed,
+      ]);
+      expect(await db.select(db.podcasts).get(), hasLength(1));
+    });
+  });
+
   group('refresh', () {
     test('adds new episodes and keeps listening state', () async {
       server['https://example.com/feed'] = () => http.Response(basicFeed, 200);
@@ -258,6 +328,25 @@ void main() {
 
       await Future.wait([repo.refreshAll(), repo.refreshAll()]);
       expect(requests, 1);
+    });
+
+    test('an Error in one feed fails only that feed', () async {
+      server['https://example.com/feed'] = () => http.Response(basicFeed, 200);
+      server['https://example.com/other'] = () => http.Response(basicFeed, 200);
+      final broken = await repo.subscribe('https://example.com/feed');
+      await repo.subscribe('https://example.com/other');
+
+      server['https://example.com/feed'] = () => throw StateError('bad cast');
+      server['https://example.com/other'] = () => http.Response('', 304);
+      expect(counts(await repo.refreshAll()), (
+        succeeded: 1,
+        failed: 1,
+        moved: 0,
+      ));
+      expect(
+        (await repo.watchPodcast(broken).first)!.lastError,
+        contains('bad cast'),
+      );
     });
   });
 
@@ -401,6 +490,48 @@ void main() {
         EpisodeStatus.inProgress,
       );
     });
+
+    test('a refresh with an old snapshot keeps a changed address', () async {
+      final id = await subscribeOld();
+      final snapshot = await podcast(id); // as read by refreshAll at its start
+      server[newUrl] = () => http.Response(movedFeed, 200);
+      await repo.changeFeedUrl(id, newUrl);
+
+      expect(await repo.refreshPodcast(snapshot), RefreshOutcome.updated);
+      expect((await podcast(id)).feedUrl, newUrl);
+    });
+
+    test(
+      'address changed while the feed was loading: nothing stored',
+      () async {
+        final id = await subscribeOld();
+        final loading = Completer<void>();
+        final release = Completer<void>();
+        final slow = PodcastRepository(
+          db: db,
+          fetcher: FeedFetcher(
+            MockClient((request) async {
+              loading.complete();
+              await release.future;
+              return http.Response(movedFeed, 200);
+            }),
+          ),
+          clock: () => clockNow,
+          coverCache: coverCache,
+        );
+        final refresh = slow.refreshPodcast(await podcast(id));
+        await loading.future;
+        await (db.update(db.podcasts)..where((p) => p.id.equals(id))).write(
+          const PodcastsCompanion(
+            feedUrl: Value('https://third.example.com/feed'),
+          ),
+        );
+        release.complete();
+
+        expect(await refresh, RefreshOutcome.skipped);
+        expect((await podcast(id)).feedUrl, 'https://third.example.com/feed');
+      },
+    );
 
     test('changeFeedUrl rejects bad addresses, keeps the old one', () async {
       final id = await subscribeOld();

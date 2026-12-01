@@ -5,6 +5,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart' show Color, ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../audio/audio_providers.dart';
@@ -41,7 +42,11 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 });
 
 final httpClientProvider = Provider<http.Client>((ref) {
-  final client = http.Client();
+  // A server that never answers the connection attempt must not hold a
+  // request for minutes (docs/feeds-and-directories.md).
+  final client = IOClient(
+    HttpClient()..connectionTimeout = const Duration(seconds: 15),
+  );
   ref.onDispose(client.close);
   return client;
 });

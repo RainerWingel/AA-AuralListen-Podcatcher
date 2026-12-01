@@ -16,6 +16,19 @@ class _NoCoverCache implements CoverCache {
   Future<void> evict(String url) async {}
 }
 
+/// Fails one feed with something other than a [SubscribeException], e.g. a
+/// database error.
+class _FlakyRepository implements PodcastRepository {
+  @override
+  Future<int> subscribe(String rawUrl, {bool provisional = false}) async {
+    if (rawUrl.contains('broken')) throw const FormatException('boom');
+    return 1;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 String _feed(String title) =>
     '<rss><channel><title>$title</title>'
     '<item><title>Folge</title><guid>1</guid>'
@@ -64,5 +77,15 @@ void main() {
 
     final titles = (await db.select(db.podcasts).get()).map((p) => p.title);
     expect(titles, unorderedEquals(['Podcast A', 'Podcast B']));
+  });
+
+  test('an unexpected error fails only that feed', () async {
+    final result = await OpmlImporter(_FlakyRepository()).import(const [
+      OpmlFeed(url: 'https://a.example.com/feed'),
+      OpmlFeed(url: 'https://broken.example.com/feed', title: 'Kaputt'),
+      OpmlFeed(url: 'https://c.example.com/feed'),
+    ]);
+    expect(result.added, 2);
+    expect(result.failed, ['Kaputt']);
   });
 }
