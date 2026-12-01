@@ -6705,14 +6705,19 @@ class $$PodcastsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (episodesRefs)
-                    await $_getPrefetchedData<Podcast, $PodcastsTable, Episode>(
+                    await $_getPrefetchedDataByColumns<
+                      Podcast,
+                      $PodcastsTable,
+                      Episode,
+                      $EpisodesTable
+                    >(
                       currentTable: table,
                       referencedTable: $$PodcastsTableReferences
                           ._episodesRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$PodcastsTableReferences(db, table, p0).episodesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.podcastId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'podcast_id',
                       typedResults: items,
                     ),
                 ];
@@ -7688,10 +7693,11 @@ class $$EpisodesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (downloadsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Episode,
                           $EpisodesTable,
-                          Download
+                          Download,
+                          $DownloadsTable
                         >(
                           currentTable: table,
                           referencedTable: $$EpisodesTableReferences
@@ -7702,17 +7708,16 @@ class $$EpisodesTableTableManager
                                 table,
                                 p0,
                               ).downloadsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.episodeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'episode_id',
                           typedResults: items,
                         ),
                       if (playlistItemsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Episode,
                           $EpisodesTable,
-                          PlaylistItem
+                          PlaylistItem,
+                          $PlaylistItemsTable
                         >(
                           currentTable: table,
                           referencedTable: $$EpisodesTableReferences
@@ -7723,17 +7728,16 @@ class $$EpisodesTableTableManager
                                 table,
                                 p0,
                               ).playlistItemsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.episodeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'episode_id',
                           typedResults: items,
                         ),
                       if (chaptersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Episode,
                           $EpisodesTable,
-                          Chapter
+                          Chapter,
+                          $ChaptersTable
                         >(
                           currentTable: table,
                           referencedTable: $$EpisodesTableReferences
@@ -7744,17 +7748,16 @@ class $$EpisodesTableTableManager
                                 table,
                                 p0,
                               ).chaptersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.episodeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'episode_id',
                           typedResults: items,
                         ),
                       if (bookmarksRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Episode,
                           $EpisodesTable,
-                          Bookmark
+                          Bookmark,
+                          $BookmarksTable
                         >(
                           currentTable: table,
                           referencedTable: $$EpisodesTableReferences
@@ -7765,17 +7768,16 @@ class $$EpisodesTableTableManager
                                 table,
                                 p0,
                               ).bookmarksRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.episodeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'episode_id',
                           typedResults: items,
                         ),
                       if (episodeNotesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Episode,
                           $EpisodesTable,
-                          EpisodeNote
+                          EpisodeNote,
+                          $EpisodeNotesTable
                         >(
                           currentTable: table,
                           referencedTable: $$EpisodesTableReferences
@@ -7786,10 +7788,8 @@ class $$EpisodesTableTableManager
                                 table,
                                 p0,
                               ).episodeNotesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.episodeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'episode_id',
                           typedResults: items,
                         ),
                     ];
@@ -8603,10 +8603,11 @@ class $$PlaylistsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (playlistItemsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       Playlist,
                       $PlaylistsTable,
-                      PlaylistItem
+                      PlaylistItem,
+                      $PlaylistItemsTable
                     >(
                       currentTable: table,
                       referencedTable: $$PlaylistsTableReferences
@@ -8617,8 +8618,8 @@ class $$PlaylistsTableTableManager
                             table,
                             p0,
                           ).playlistItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.playlistId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'playlist_id',
                       typedResults: items,
                     ),
                 ];

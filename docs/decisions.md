@@ -291,3 +291,10 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   Datenbank und Downloads mit. `data_extraction_rules.xml` lässt Nachladbares und Gerätespezifisches weg (Kapitelbilder,
   Cover-Index, Fehlerprotokoll, Zustand des Download-Pakets), damit die App auf dem neuen Handy sauber startet
   (`backup.md` „Handywechsel"). Kein Code in der App nötig: die normale Wartung räumt beim ersten Start auf.
+- 2026-12-01 · **Paket-Updates „Gruppe 1"** (Benutzer) · Nur kleine, kompatible Updates: drift 2.35.4 (+ drift_dev 2.35.3,
+  neu erzeugte `app_database.g.dart`, Schema unverändert), flutter_riverpod 3.5.0, go_router 18.1.5, file_picker 13.4.1,
+  archive 4.7.1, xml 7.1.0, cached_network_image 4.0.7, flutter_cache_manager 3.5.0 (nur `pubspec.lock`). **Bewusst
+  nicht:** `sqlite3` (3.5.2 → 3.9.2 könnte den F-Droid-Bau von SQLite aus `third_party/sqlite` ändern – nur zusammen mit
+  einem reproduzierbaren F-Droid-Testbau), `background_downloader` (bleibt 9.5.9, Eintrag 2026-10-21; 9.6.8 legt das
+  Kotlin-Serialisierungs-Plugin weiter auf 2.3.20 fest und bringt `connectivity_plus`), `cupertino_icons` 2.0.0 (nicht
+  gebraucht). `just_audio`/`audio_service`-Kopien entsprechen den neuesten Versionen (0.10.6 / 0.18.19).
