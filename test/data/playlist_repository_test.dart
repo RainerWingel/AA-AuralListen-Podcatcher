@@ -313,4 +313,31 @@ void main() {
     await repo.add(list, b);
     expect((await repo.nextAfter(list, 0))!.episodeId, b);
   });
+
+  group('changes at the same time (review 2026-12-01)', () {
+    test('two adds of different episodes get different places', () async {
+      final list = await repo.create('L');
+      final a = await addEpisode('a');
+      final b = await addEpisode('b');
+      await Future.wait([repo.add(list, a), repo.add(list, b)]);
+      final positions = (await repo.entries(list)).map((e) => e.item.position);
+      expect(positions.toSet(), hasLength(2));
+    });
+
+    test('the same episode twice: added once, no error', () async {
+      final list = await repo.create('L');
+      final a = await addEpisode('a');
+      final added = await Future.wait([repo.add(list, a), repo.add(list, a)]);
+      expect(added.where((x) => x), hasLength(1));
+      expect(await titles(list), ['a']);
+    });
+
+    test('two playlists created at once get different places', () async {
+      final ids = await Future.wait([repo.create('X'), repo.create('Y')]);
+      final orders = (await repo.playlists())
+          .where((p) => ids.contains(p.id))
+          .map((p) => p.sortOrder);
+      expect(orders.toSet(), hasLength(2));
+    });
+  });
 }

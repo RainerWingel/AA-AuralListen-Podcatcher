@@ -284,6 +284,18 @@ void main() {
       },
     );
 
+    test('after a restore all pictures go and are read again in the same '
+        'session', () async {
+      final id = await episodeWithPictures();
+      final s = service();
+      await s.ensureLoaded(id);
+      await s.resetAfterRestore();
+      expect(imagesDir.existsSync(), isFalse);
+      // Same service (no app restart): looked up again, pictures are back.
+      await s.ensureLoaded(id);
+      expect(await store.file('chapter:$id/0.jpg'), isNotNull);
+    });
+
     test('offline: chapters stay although their pictures are gone', () async {
       final id = await episodeWithPictures();
       await service().ensureLoaded(id);

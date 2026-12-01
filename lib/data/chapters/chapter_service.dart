@@ -138,6 +138,15 @@ class ChapterService {
     return false;
   }
 
+  /// After a backup was restored: the stored pictures are named by episode
+  /// ids, which may now belong to other episodes (review 2026-12-01). They
+  /// are deleted; chapters missing their pictures are read again when opened
+  /// (also those looked up earlier in this session).
+  Future<void> resetAfterRestore() async {
+    _attempted.clear();
+    await _images.clear();
+  }
+
   /// Deletes chapter pictures of episodes that are gone and keeps the rest
   /// within the size limit (app start, docs/eviction.md).
   Future<void> cleanUpImages() async {

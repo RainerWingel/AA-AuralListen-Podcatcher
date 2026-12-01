@@ -63,6 +63,9 @@ Lesezeichen) → Bestätigen. **Ersetzt alle aktuellen Daten.**
 5. `DETACH`, Temp-Datei löschen, Drift-Streams benachrichtigen (`markTablesUpdated`) → die Oberfläche aktualisiert sich
    ohne Neustart.
 6. Download-Wartung löscht die jetzt verwaisten Audiodateien; der Player zeigt die „letzte Folge" aus der Sicherung.
+7. Alle Kapitelbilder (`chapter_images/`) werden gelöscht (`ChapterService.resetAfterRestore`): Sie heißen nach
+   Folgen-IDs, die in der Sicherung andere Folgen sein können. Beim Öffnen der Kapitel werden sie neu gelesen – auch ohne
+   App-Neustart. Scheitert das Wiederherstellen, meldet die App es; die Daten bleiben dann unverändert.
 
 Grenzen: max. 200 MB Backup. Jede neue Tabelle muss in `BackupService._restoredTables` (Eltern vor Kindern) eingetragen
 werden – sonst fehlt sie nach einer Wiederherstellung (Test „backup → restore" erweitern).

@@ -243,6 +243,8 @@ Jeder Meilenstein = eigener Branch + Pull Request, CI muss grün sein. Erledigte
   ohne Fehler
 - [x] Entscheidungen (Benutzer, 2026-12-01): Downloads ohne ETag weiter fortsetzen (Option 1); Gerät-zu-Gerät-Übertragung
   erlaubt, mit Regeln für einen sauberen Handywechsel (`backup.md`)
+- [x] Kleine Punkte (Benutzer, 2026-12-01): Playlist-Änderungen in Transaktionen, Kapitelbilder nach Wiederherstellung
+  neu, Links nur `http`/`https`/`mailto`
 - [ ] Praxistest Handywechsel, falls Gelegenheit (Benutzer): Smart Switch/Kabel von einem Android-12+-Handy
 - [ ] Optional (nur auf Wunsch): Feed-Parsing im Hintergrund-Isolate, WLAN-Sperre beim Streamen, nativer Kaltstart-Teil
   (`startForeground`)

@@ -132,6 +132,7 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
   final handler = ref.read(audioHandlerProvider);
   final downloads = ref.read(downloadServiceProvider);
   final errorLog = ref.read(errorLogProvider);
+  final chapters = ref.read(chapterServiceProvider);
   try {
     await handler.stop();
     await downloads.cancelAll();
@@ -146,6 +147,9 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
   try {
     // Download rows are gone → maintenance deletes the now orphaned files.
     await downloads.runMaintenance();
+    // Chapter pictures are named by episode ids, which may mean other
+    // episodes now: read again when the chapters are opened.
+    await chapters.resetAfterRestore();
     await handler.resetAfterRestore();
   } on Object catch (e, stack) {
     errorLog.record(e, stack, source: 'restore follow-up');

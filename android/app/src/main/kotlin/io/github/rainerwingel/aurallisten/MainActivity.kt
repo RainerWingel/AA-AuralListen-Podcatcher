@@ -99,9 +99,16 @@ class MainActivity : AudioServiceActivity() {
                             ),
                         )
                     }
-                    "openUrl" -> result.success(
-                        start(Intent(Intent.ACTION_VIEW, Uri.parse(call.arguments as String))),
-                    )
+                    "openUrl" -> {
+                        // Web pages and e-mail only (also checked in Dart).
+                        val uri = (call.arguments as? String)?.let(Uri::parse)
+                        val scheme = uri?.scheme?.lowercase()
+                        result.success(
+                            uri != null &&
+                                scheme in setOf("http", "https", "mailto") &&
+                                start(Intent(Intent.ACTION_VIEW, uri)),
+                        )
+                    }
                     else -> result.notImplemented()
                 }
             }

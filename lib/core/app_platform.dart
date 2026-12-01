@@ -40,6 +40,7 @@ class AndroidAppPlatform implements AppPlatform {
 
   @override
   Future<bool> openUrl(String url) async {
+    if (!isOpenableUrl(url)) return false;
     try {
       return await _channel.invokeMethod<bool>('openUrl', url) ?? false;
     } on MissingPluginException {
@@ -48,6 +49,19 @@ class AndroidAppPlatform implements AppPlatform {
       return false;
     }
   }
+}
+
+/// Links the app hands to another app: web pages and e-mail only. Addresses
+/// from feeds could otherwise start anything (`tel:`, `market:`, `intent:`,
+/// `file:` …; review 2026-12-01).
+bool isOpenableUrl(String url) {
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null) return false;
+  return switch (uri.scheme.toLowerCase()) {
+    'http' || 'https' => uri.host.isNotEmpty,
+    'mailto' => uri.path.isNotEmpty,
+    _ => false,
+  };
 }
 
 final appPlatformProvider = Provider<AppPlatform>(

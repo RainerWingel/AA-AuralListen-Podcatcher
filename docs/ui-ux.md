@@ -273,7 +273,9 @@ Abschnitt „Darstellung": „Sprache" → Dialog Deutsch / English / Français 
   Neue Designs: in `PanelDesign` und `PanelDesignPainter` ergänzen, Namen in beiden ARB-Dateien, Test läuft automatisch.
 Abschnitt „Info" (ganz unten): „Über die App" → Info-Seite (`info_screen.dart`): App-Symbol, Name, **Version + Build
 automatisch von Android** (Kanal `aurallisten/app`, kommt beim Bauen aus `pubspec.yaml`), „Entwickelt von Artem A.",
-Links Datenschutzerklärung und „Quellcode auf GitHub" (öffnen den Browser), darunter **„Fehlerprotokoll speichern"**
+Links Datenschutzerklärung und „Quellcode auf GitHub" (öffnen den Browser; die App öffnet überall nur
+`http`/`https`/`mailto`-Links, `isOpenableUrl` in `app_platform.dart` und `MainActivity.kt` – Adressen aus Feeds können
+sonst z. B. `tel:` oder `intent:` starten), darunter **„Fehlerprotokoll speichern"**
 (Speichern-Dialog mit `AA-AuralListen-Fehlerprotokoll-JJJJ-MM-TT.txt`; leer → Infobox „Bisher wurden keine Fehler
 aufgezeichnet.", `eviction.md`). **Kein Zahlungslink in der App** –
 freiwillige Unterstützung (PayPal) steht auf GitHub (README „Unterstützen", Sponsor-Knopf via `.github/FUNDING.yml`). Abschnitt „Hören": Lesezeichen (alle), **„Abspielverlauf"** (`playback.md`), **„Auto-Sleep-Timer"** (eigene Seite,

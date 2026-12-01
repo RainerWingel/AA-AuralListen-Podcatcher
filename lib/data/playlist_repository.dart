@@ -324,7 +324,9 @@ class PlaylistRepository {
 
   // ------------------------------------------------------------ playlists
 
-  Future<int> create(String name) async {
+  /// Read and write in one transaction: two calls at once (e.g. two
+  /// podcasts' target playlists) get different places (review 2026-12-01).
+  Future<int> create(String name) => _db.transaction(() async {
     final maxOrder = _db.playlists.sortOrder.max();
     final current =
         await (_db.selectOnly(
@@ -340,7 +342,7 @@ class PlaylistRepository {
             createdAt: _clock(),
           ),
         );
-  }
+  });
 
   Future<void> rename(int playlistId, String name) =>
       (_db.update(_db.playlists)..where((p) => p.id.equals(playlistId))).write(
@@ -365,7 +367,9 @@ class PlaylistRepository {
   // ---------------------------------------------------------------- items
 
   /// Appends [episodeId] to the end. Returns false if it was already there.
-  Future<bool> add(int playlistId, int episodeId) async {
+  /// Check and insert in one transaction: two adds at once neither share a
+  /// position nor fail on the second insert (review 2026-12-01).
+  Future<bool> add(int playlistId, int episodeId) => _db.transaction(() async {
     if (await positionOf(playlistId, episodeId) != null) return false;
     final maxPosition = _db.playlistItems.position.max();
     final current =
@@ -386,7 +390,7 @@ class PlaylistRepository {
           ),
         );
     return true;
-  }
+  });
 
   /// Appends [episodeIds] in this order, skipping those already in the
   /// playlist. Returns the ids actually added.
@@ -408,7 +412,10 @@ class PlaylistRepository {
 
   /// Rewrites the whole order of [playlistId]. Date = publication date;
   /// episodes without one go last in both date orders.
-  Future<void> sort(int playlistId, PlaylistSort order) async {
+  Future<void> sort(
+    int playlistId,
+    PlaylistSort order,
+  ) => _db.transaction(() async {
     final entries = await this.entries(playlistId);
     int byDate(PlaylistEntry a, PlaylistEntry b, {required bool ascending}) {
       final da = a.episode.pubDate;
@@ -430,7 +437,7 @@ class PlaylistRepository {
       },
     );
     await _writeOrder(playlistId, [for (final e in entries) e.item.episodeId]);
-  }
+  });
 
   Future<void> _writeOrder(int playlistId, List<int> episodeIds) =>
       _db.batch((batch) {
@@ -464,13 +471,15 @@ class PlaylistRepository {
 
   /// Moves the entry at [oldIndex] to [newIndex] (display order; [newIndex]
   /// is the final index, as ReorderableListView.onReorderItem reports it).
-  Future<void> move(int playlistId, int oldIndex, int newIndex) async {
-    final ids = (await entries(playlistId))
-        .map((e) => e.item.episodeId)
-        .toList();
-    if (oldIndex < 0 || oldIndex >= ids.length) return;
-    final moved = ids.removeAt(oldIndex);
-    ids.insert(newIndex.clamp(0, ids.length), moved);
-    await _writeOrder(playlistId, ids);
-  }
+  /// Read and write in one transaction (an add meanwhile is not lost).
+  Future<void> move(int playlistId, int oldIndex, int newIndex) =>
+      _db.transaction(() async {
+        final ids = (await entries(playlistId))
+            .map((e) => e.item.episodeId)
+            .toList();
+        if (oldIndex < 0 || oldIndex >= ids.length) return;
+        final moved = ids.removeAt(oldIndex);
+        ids.insert(newIndex.clamp(0, ids.length), moved);
+        await _writeOrder(playlistId, ids);
+      });
 }

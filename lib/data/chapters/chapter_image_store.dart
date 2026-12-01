@@ -44,6 +44,13 @@ class ChapterImageStore {
     return file.existsSync() ? file : null;
   }
 
+  /// Deletes all pictures (after a backup was restored: the episode ids in
+  /// the folder names may now mean other episodes).
+  Future<void> clear() async {
+    final root = await _directory();
+    if (root.existsSync()) await root.delete(recursive: true);
+  }
+
   /// Deletes the pictures of one episode.
   Future<void> deleteEpisode(int episodeId) async {
     final dir = Directory('${(await _directory()).path}/$episodeId');

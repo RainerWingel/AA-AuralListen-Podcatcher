@@ -179,6 +179,10 @@ gelesen, die neue Reihenfolge gilt also sofort.
   in `extras['suggestedPlaylistId']` (nur im Speicher; nach Neustart ergibt sie der Playlist-Beobachter neu).
 - `MediaItem` vergleicht nur die ID – der UI-Provider `mediaItemProvider` liefert deshalb eine Hülle `PlayerItem` ohne
   `==`, sonst kämen Änderungen derselben Folge (Dauer, Playlist) nicht in der Oberfläche an.
+- **Lesen und Schreiben in einer Transaktion** (`PlaylistRepository.add`, `create`, `move`, `sort`; seit 2026-12-01):
+  Zwei gleichzeitige Aufrufe (z. B. Auto-Download und „Ans Ende anfügen") bekommen verschiedene Positionen, dieselbe
+  Folge zweimal ergibt „schon enthalten" statt eines Datenbankfehlers (C#: wie ein `TransactionScope` um Prüfen und
+  Einfügen). Tests: Gruppe „changes at the same time" in `test/data/playlist_repository_test.dart`.
 
 ## Tests
 Unit-Tests für: Weiterspielen, Hinzufügen während der Wiedergabe, leere Playlist, Überspringen (bleibt drin, ungespielt),
