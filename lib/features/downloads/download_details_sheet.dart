@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -164,10 +166,12 @@ class _DownloadDetails extends ConsumerWidget {
               label: Text(l10n.episodeDescription),
               onPressed: () {
                 Navigator.of(context).pop();
-                showEpisodeDescriptionSheet(
-                  outerContext,
-                  episodeId: episodeId,
-                  title: episode.title,
+                unawaited(
+                  showEpisodeDescriptionSheet(
+                    outerContext,
+                    episodeId: episodeId,
+                    title: episode.title,
+                  ),
                 );
               },
             ),

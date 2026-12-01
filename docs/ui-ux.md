@@ -273,7 +273,9 @@ Abschnitt „Darstellung": „Sprache" → Dialog Deutsch / English / Français 
   Neue Designs: in `PanelDesign` und `PanelDesignPainter` ergänzen, Namen in beiden ARB-Dateien, Test läuft automatisch.
 Abschnitt „Info" (ganz unten): „Über die App" → Info-Seite (`info_screen.dart`): App-Symbol, Name, **Version + Build
 automatisch von Android** (Kanal `aurallisten/app`, kommt beim Bauen aus `pubspec.yaml`), „Entwickelt von Artem A.",
-Links Datenschutzerklärung und „Quellcode auf GitHub" (öffnen den Browser). **Kein Zahlungslink in der App** –
+Links Datenschutzerklärung und „Quellcode auf GitHub" (öffnen den Browser), darunter **„Fehlerprotokoll speichern"**
+(Speichern-Dialog mit `AA-AuralListen-Fehlerprotokoll-JJJJ-MM-TT.txt`; leer → Infobox „Bisher wurden keine Fehler
+aufgezeichnet.", `eviction.md`). **Kein Zahlungslink in der App** –
 freiwillige Unterstützung (PayPal) steht auf GitHub (README „Unterstützen", Sponsor-Knopf via `.github/FUNDING.yml`). Abschnitt „Hören": Lesezeichen (alle), **„Abspielverlauf"** (`playback.md`), **„Auto-Sleep-Timer"** (eigene Seite,
 siehe unten), „Hintergrund-Wiedergabe" (Akku-Status, → `playback.md`). Abschnitt „Abos": OPML-Import. Abschnitt „Downloads": Speicherlimit (1–20 GB), „Jetzt aufräumen".
 Abschnitt „Sicherung": Abos als OPML exportieren, Backup erstellen, Backup wiederherstellen (`backup.md`).

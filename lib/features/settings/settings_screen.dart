@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -201,9 +203,11 @@ class _VideoPictureTile extends ConsumerWidget {
       value: on,
       onChanged: (value) {
         final settings = ref.read(settingsRepositoryProvider);
-        value
-            ? settings.remove(SettingsKeys.videoPicture)
-            : settings.set(SettingsKeys.videoPicture, 'false');
+        unawaited(
+          value
+              ? settings.remove(SettingsKeys.videoPicture)
+              : settings.set(SettingsKeys.videoPicture, 'false'),
+        );
       },
     );
   }
@@ -228,9 +232,11 @@ class _VideoPipTile extends ConsumerWidget {
           ? null
           : (value) {
               final settings = ref.read(settingsRepositoryProvider);
-              value
-                  ? settings.remove(SettingsKeys.videoPip)
-                  : settings.set(SettingsKeys.videoPip, 'false');
+              unawaited(
+                value
+                    ? settings.remove(SettingsKeys.videoPip)
+                    : settings.set(SettingsKeys.videoPip, 'false'),
+              );
             },
     );
   }

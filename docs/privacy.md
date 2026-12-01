@@ -10,7 +10,7 @@ permalink: /privacy/
 **App:** AA-AuralListen Podcatcher (Android, package name `io.github.rainerwingel.aurallisten`)
 **Developer:** Artem A. · Contact: via the
 [issues of the GitHub project](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Last updated:** November 12, 2026
+**Last updated:** December 1, 2026
 
 ## In short
 
@@ -23,9 +23,11 @@ reports and no server of the developer. Everything you create in the app stays o
   episodes played to the end, can be cleared in the options) and settings – in a database in the
   app's private storage.
 - Downloaded episodes and cached cover images – also in the app's private storage.
+- A small error log (at most 256 KB) with technical error messages of the app, e.g. when a feed could not be loaded –
+  it may contain feed addresses too. It is never transmitted automatically.
 
 The app does not take part in the automatic Android/Google backup. This data only leaves the device when **you**
-trigger it: when you create a backup or an OPML export, you save the
+trigger it: when you create a backup or an OPML export, or save the error log (Options → Info), you save the
 file to a place of your choice (e.g. the Downloads folder or a cloud storage). Uninstalling the app or "Clear data" in
 the Android settings removes everything.
 

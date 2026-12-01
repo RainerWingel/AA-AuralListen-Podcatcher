@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -412,7 +414,9 @@ class _RatingStarsState extends ConsumerState<_RatingStars> {
   void _rate(int stars) {
     final next = stars == _stars ? 0 : stars;
     setState(() => _stars = next);
-    ref.read(podcastRepositoryProvider).setRating(widget.podcast.id, next);
+    unawaited(
+      ref.read(podcastRepositoryProvider).setRating(widget.podcast.id, next),
+    );
   }
 
   @override
@@ -476,13 +480,15 @@ class _AutoPlayedToggleState extends ConsumerState<_AutoPlayedToggle> {
     onChanged: (value) {
       final enabled = value ?? false;
       setState(() => _on = enabled);
-      ref
-          .read(podcastRepositoryProvider)
-          .setAutoPlayedTheme(
-            widget.podcast.id,
-            widget.theme,
-            enabled: enabled,
-          );
+      unawaited(
+        ref
+            .read(podcastRepositoryProvider)
+            .setAutoPlayedTheme(
+              widget.podcast.id,
+              widget.theme,
+              enabled: enabled,
+            ),
+      );
     },
   );
 }

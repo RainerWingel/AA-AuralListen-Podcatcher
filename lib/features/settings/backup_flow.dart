@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../audio/audio_providers.dart';
 import '../../core/clock.dart';
+import '../../core/error_log.dart';
 import '../../core/widgets/info_snack_bar.dart';
 import '../../data/backup/backup_service.dart';
 import '../../data/feed/opml.dart';
@@ -130,11 +131,46 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
 
   final handler = ref.read(audioHandlerProvider);
   final downloads = ref.read(downloadServiceProvider);
-  await handler.stop();
-  await downloads.cancelAll();
-  await backup.restore(preview);
-  // Download rows are gone → maintenance deletes the now orphaned files.
-  await downloads.runMaintenance();
-  await handler.resetAfterRestore();
+  final errorLog = ref.read(errorLogProvider);
+  try {
+    await handler.stop();
+    await downloads.cancelAll();
+    // One transaction: on failure the current data stays as it was.
+    await backup.restore(preview);
+  } on Object catch (e, stack) {
+    errorLog.record(e, stack, source: 'restore');
+    await preview.discard();
+    showInfoSnackBar(messenger, l10n.backupRestoreFailed);
+    return;
+  }
+  try {
+    // Download rows are gone → maintenance deletes the now orphaned files.
+    await downloads.runMaintenance();
+    await handler.resetAfterRestore();
+  } on Object catch (e, stack) {
+    errorLog.record(e, stack, source: 'restore follow-up');
+  }
   showInfoSnackBar(messenger, l10n.backupRestored);
+}
+
+/// Optionen → Info → "Fehlerprotokoll speichern": the local error log via
+/// the save dialog (nothing is sent by the app itself).
+Future<void> saveErrorLog(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final bytes = await ref.read(errorLogProvider).read();
+  if (bytes == null) {
+    showInfoSnackBar(messenger, l10n.infoErrorLogEmpty);
+    return;
+  }
+  final now = ref.read(clockProvider)();
+  try {
+    await _saveAs(
+      'AA-AuralListen-Fehlerprotokoll-${_today(now)}.txt',
+      bytes,
+      'text/plain',
+    );
+  } on Exception {
+    showInfoSnackBar(messenger, l10n.saveFailed);
+  }
 }

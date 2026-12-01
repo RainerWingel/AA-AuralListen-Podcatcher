@@ -237,6 +237,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get opmlEmpty => 'Aucun podcast n’a été trouvé dans le fichier.';
 
   @override
+  String get opmlImportFailed => 'L’importation a échoué. Veuillez réessayer.';
+
+  @override
   String get opmlConfirmTitle => 'Importer les abonnements ?';
 
   @override
@@ -1115,6 +1118,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupRestored => 'Sauvegarde restaurée';
 
   @override
+  String get backupRestoreFailed =>
+      'Échec de la restauration. Vos données actuelles sont inchangées.';
+
+  @override
   String get saveFailed => 'L’enregistrement a échoué';
 
   @override
@@ -1508,6 +1515,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get infoLinkFailed => 'Le lien n’a pas pu être ouvert.';
+
+  @override
+  String get infoErrorLog => 'Enregistrer le journal d’erreurs';
+
+  @override
+  String get infoErrorLogHint =>
+      'Conservé uniquement sur cet appareil – à transmettre si quelque chose ne fonctionne pas';
+
+  @override
+  String get infoErrorLogEmpty =>
+      'Aucune erreur n’a été enregistrée pour l’instant.';
 
   @override
   String get infoSourceCodeHint =>

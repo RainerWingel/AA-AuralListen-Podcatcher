@@ -75,6 +75,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Future<void> _subscribe(DirectoryResult result) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // The info box outlives this screen: its button must not use its context.
+    final router = GoRouter.of(context);
     setState(() => _busy.add(result.feedUrl));
     try {
       final id = await ref
@@ -88,7 +90,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         l10n.addedProvisionalSnack(result.title),
         action: SnackBarAction(
           label: l10n.open,
-          onPressed: () => context.go(Routes.podcast(id)),
+          onPressed: () => router.go(Routes.podcast(id)),
         ),
       );
     } on SubscribeException catch (e) {

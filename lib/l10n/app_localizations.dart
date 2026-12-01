@@ -486,6 +486,12 @@ abstract class AppLocalizations {
   /// **'In der Datei wurden keine Podcasts gefunden.'**
   String get opmlEmpty;
 
+  /// No description provided for @opmlImportFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Import ist fehlgeschlagen. Bitte erneut versuchen.'**
+  String get opmlImportFailed;
+
   /// No description provided for @opmlConfirmTitle.
   ///
   /// In de, this message translates to:
@@ -1914,6 +1920,12 @@ abstract class AppLocalizations {
   /// **'Backup wiederhergestellt'**
   String get backupRestored;
 
+  /// No description provided for @backupRestoreFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen fehlgeschlagen. Die bisherigen Daten sind unverändert.'**
+  String get backupRestoreFailed;
+
   /// No description provided for @saveFailed.
   ///
   /// In de, this message translates to:
@@ -2405,6 +2417,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Der Link konnte nicht geöffnet werden.'**
   String get infoLinkFailed;
+
+  /// No description provided for @infoErrorLog.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlerprotokoll speichern'**
+  String get infoErrorLog;
+
+  /// No description provided for @infoErrorLogHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur auf diesem Gerät gespeichert – zum Weitergeben, wenn etwas nicht funktioniert'**
+  String get infoErrorLogHint;
+
+  /// No description provided for @infoErrorLogEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Bisher wurden keine Fehler aufgezeichnet.'**
+  String get infoErrorLogEmpty;
 
   /// No description provided for @infoSourceCodeHint.
   ///

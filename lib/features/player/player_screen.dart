@@ -605,7 +605,7 @@ class _PlaylistRow extends ConsumerWidget {
             .any((e) => e.episode.status != EpisodeStatus.played);
     // Offered: switches the playlist on and says so (user wish 2026-10-06).
     void activate() {
-      handler.continueWithSuggestedPlaylist();
+      unawaited(handler.continueWithSuggestedPlaylist());
       showInfoSnackBar(
         ScaffoldMessenger.of(context),
         l10n.playlistActivated(name),

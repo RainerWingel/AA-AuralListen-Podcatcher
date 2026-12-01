@@ -31,6 +31,16 @@ class MainActivity : AudioServiceActivity() {
     private var pipAspect = Rational(16, 9)
     private var pipLabels = mapOf<String, String>()
 
+    // The other channels of this activity. Their handlers use the activity;
+    // the engine outlives it (audio_service keeps it for background playback),
+    // so they are cleared when it goes – otherwise the finished activity
+    // stays in memory (bug 2026-12-01, docs/eviction.md).
+    private val ownChannels = mutableListOf<MethodChannel>()
+
+    private fun ownChannel(flutterEngine: FlutterEngine, name: String): MethodChannel =
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, name)
+            .also { ownChannels += it }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         pipChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "aurallisten/pip")
@@ -55,7 +65,7 @@ class MainActivity : AudioServiceActivity() {
             }
         // Battery optimisation status + app settings (the user sets
         // "Nicht eingeschränkt" there himself), see docs/playback.md.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "aurallisten/battery")
+        ownChannel(flutterEngine, "aurallisten/battery")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isExempt" -> result.success(isExempt())
@@ -72,7 +82,7 @@ class MainActivity : AudioServiceActivity() {
             }
         // App info page: installed version (from pubspec.yaml via the build)
         // and opening links in the browser, see docs/ui-ux.md.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "aurallisten/app")
+        ownChannel(flutterEngine, "aurallisten/app")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "version" -> {
@@ -97,7 +107,7 @@ class MainActivity : AudioServiceActivity() {
             }
         // Android Auto connected? The Auto-Sleep-Timer never starts in the
         // car, see docs/playback.md.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "aurallisten/car")
+        ownChannel(flutterEngine, "aurallisten/car")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isConnected" -> result.success(isCarConnected())
@@ -128,6 +138,8 @@ class MainActivity : AudioServiceActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         pipChannel?.setMethodCallHandler(null)
         pipChannel = null
+        ownChannels.forEach { it.setMethodCallHandler(null) }
+        ownChannels.clear()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

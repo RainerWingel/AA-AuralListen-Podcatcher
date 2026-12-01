@@ -5,6 +5,7 @@ import '../../core/app_info.dart';
 import '../../core/app_platform.dart';
 import '../../core/widgets/info_snack_bar.dart';
 import '../../l10n/app_localizations.dart';
+import 'backup_flow.dart';
 
 /// Optionen → Info: name, installed version, developer and links.
 class InfoScreen extends ConsumerWidget {
@@ -81,6 +82,12 @@ class InfoScreen extends ConsumerWidget {
             subtitle: Text(l10n.infoSourceCodeHint),
             trailing: const Icon(Icons.open_in_new),
             onTap: () => _open(context, ref, sourceCodeUrl),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: Text(l10n.infoErrorLog),
+            subtitle: Text(l10n.infoErrorLogHint),
+            onTap: () => saveErrorLog(context, ref),
           ),
         ],
       ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -142,13 +144,13 @@ class EpisodeTile extends ConsumerWidget {
                 title: Text(l10n.playerPlay),
                 onTap: () {
                   Navigator.of(context).pop();
-                  ref
-                      .read(audioHandlerProvider)
-                      .playEpisode(
-                        episode.id,
-                        playlistId: playlistId,
-                        fromApp: true,
-                      );
+                  unawaited(
+                    handler.playEpisode(
+                      episode.id,
+                      playlistId: playlistId,
+                      fromApp: true,
+                    ),
+                  );
                 },
               ),
               // Notes are loaded only when opened (not with the list).
@@ -157,10 +159,12 @@ class EpisodeTile extends ConsumerWidget {
                 title: Text(l10n.episodeDescription),
                 onTap: () {
                   Navigator.of(context).pop();
-                  showEpisodeDescriptionSheet(
-                    outerContext,
-                    episodeId: episode.id,
-                    title: episode.title,
+                  unawaited(
+                    showEpisodeDescriptionSheet(
+                      outerContext,
+                      episodeId: episode.id,
+                      title: episode.title,
+                    ),
                   );
                 },
               ),
@@ -176,14 +180,16 @@ class EpisodeTile extends ConsumerWidget {
                   subtitle: Text(l10n.playNextHint(name)),
                   onTap: () {
                     Navigator.of(context).pop();
-                    playlists
-                        .insertAfter(id, episode.id, afterEpisodeId: current)
-                        .then(
-                          (_) => showInfoSnackBar(
-                            messenger,
-                            l10n.playNextDone(name),
+                    unawaited(
+                      playlists
+                          .insertAfter(id, episode.id, afterEpisodeId: current)
+                          .then(
+                            (_) => showInfoSnackBar(
+                              messenger,
+                              l10n.playNextDone(name),
+                            ),
                           ),
-                        );
+                    );
                   },
                 ),
                 ListTile(
@@ -193,14 +199,16 @@ class EpisodeTile extends ConsumerWidget {
                   enabled: !contains,
                   onTap: () {
                     Navigator.of(context).pop();
-                    playlists
-                        .add(id, episode.id)
-                        .then(
-                          (_) => showInfoSnackBar(
-                            messenger,
-                            l10n.appendToPlaylistDone(name),
+                    unawaited(
+                      playlists
+                          .add(id, episode.id)
+                          .then(
+                            (_) => showInfoSnackBar(
+                              messenger,
+                              l10n.appendToPlaylistDone(name),
+                            ),
                           ),
-                        );
+                    );
                   },
                 ),
               ],
@@ -210,7 +218,7 @@ class EpisodeTile extends ConsumerWidget {
                   title: Text(l10n.addToPlaylist),
                   onTap: () {
                     Navigator.of(context).pop();
-                    addToPlaylist(outerContext, ref, episode.id);
+                    unawaited(addToPlaylist(outerContext, ref, episode.id));
                   },
                 ),
                 // Waiting for Wi-Fi: start now over mobile data (user wish
@@ -224,7 +232,7 @@ class EpisodeTile extends ConsumerWidget {
                     title: Text(l10n.downloadNowMobile),
                     onTap: () {
                       Navigator.of(context).pop();
-                      downloads.downloadNow(episode.id);
+                      unawaited(downloads.downloadNow(episode.id));
                     },
                   ),
                 ListTile(
@@ -240,11 +248,11 @@ class EpisodeTile extends ConsumerWidget {
                   title: Text(played ? l10n.markUnplayed : l10n.markPlayed),
                   onTap: () {
                     Navigator.of(context).pop();
-                    played
-                        ? playback.markUnplayed(episode.id)
-                        : ref
-                              .read(audioHandlerProvider)
-                              .markEpisodePlayed(episode.id);
+                    unawaited(
+                      played
+                          ? playback.markUnplayed(episode.id)
+                          : handler.markEpisodePlayed(episode.id),
+                    );
                   },
                 ),
               ],

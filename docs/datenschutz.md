@@ -10,7 +10,7 @@ permalink: /datenschutz/
 **App:** AA-AuralListen Podcatcher (Android, Paketname `io.github.rainerwingel.aurallisten`)
 **Entwickler:** Artem A. · Kontakt: über die
 [Issues des GitHub-Projekts](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Stand:** 12. November 2026
+**Stand:** 1. Dezember 2026
 
 ## Kurz gesagt
 
@@ -24,10 +24,12 @@ deinem Gerät.
   Ende gehörten Folgen, in den Optionen löschbar) und Einstellungen – in einer Datenbank
   im privaten Speicher der App.
 - Heruntergeladene Folgen und zwischengespeicherte Cover-Bilder – ebenfalls im privaten Speicher der App.
+- Ein kleines Fehlerprotokoll (höchstens 256 KB) mit technischen Fehlermeldungen der App, z. B. wenn ein Feed nicht
+  geladen werden konnte – auch darin können Adressen von Feeds stehen. Es wird nie automatisch übertragen.
 
 Die App nimmt nicht an der automatischen Android-/Google-Sicherung teil. Diese Daten verlassen das Gerät nur, wenn
 **du** es auslöst: beim Erstellen eines Backups oder eines OPML-Exports
-speicherst du die Datei an einem Ort deiner Wahl (z. B. im Download-Ordner oder in einem Cloud-Speicher). Beim
+oder beim Speichern des Fehlerprotokolls (Optionen → Info) speicherst du die Datei an einem Ort deiner Wahl (z. B. im Download-Ordner oder in einem Cloud-Speicher). Beim
 Deinstallieren der App oder über „Daten löschen" in den Android-Einstellungen wird alles entfernt.
 
 ## Welche Internetverbindungen die App aufbaut

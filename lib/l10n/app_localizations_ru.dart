@@ -236,6 +236,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get opmlEmpty => 'В файле не найдено подкастов.';
 
   @override
+  String get opmlImportFailed =>
+      'Не удалось выполнить импорт. Попробуйте ещё раз.';
+
+  @override
   String get opmlConfirmTitle => 'Импортировать подписки?';
 
   @override
@@ -1117,6 +1121,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupRestored => 'Данные восстановлены';
 
   @override
+  String get backupRestoreFailed =>
+      'Не удалось восстановить данные. Текущие данные не изменены.';
+
+  @override
   String get saveFailed => 'Не удалось сохранить';
 
   @override
@@ -1528,6 +1536,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get infoLinkFailed => 'Не удалось открыть ссылку.';
+
+  @override
+  String get infoErrorLog => 'Сохранить журнал ошибок';
+
+  @override
+  String get infoErrorLogHint =>
+      'Хранится только на этом устройстве – чтобы передать, если что-то не работает';
+
+  @override
+  String get infoErrorLogEmpty => 'Ошибок пока не зафиксировано.';
 
   @override
   String get infoSourceCodeHint =>

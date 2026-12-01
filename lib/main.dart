@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'audio/audio_providers.dart';
@@ -13,6 +14,7 @@ import 'audio/player_engine.dart';
 import 'audio/podcast_audio_handler.dart';
 import 'audio/stream_check.dart';
 import 'core/app_language.dart';
+import 'core/error_log.dart';
 import 'data/car_repository.dart';
 import 'data/db/app_database.dart';
 import 'data/history_repository.dart';
@@ -26,6 +28,18 @@ import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Errors nobody caught go to a small log file on the device (Optionen →
+  // Info), besides logcat as before (docs/eviction.md).
+  final errorLog = ErrorLog(getApplicationSupportDirectory);
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    errorLog.record(details.exception, details.stack, source: 'flutter');
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    errorLog.record(error, stack, source: 'async');
+    return false; // still reported (logcat) as before
+  };
 
   // The database is created first because the audio handler (which lives
   // outside the widget tree, in the playback service) needs it too.
@@ -99,11 +113,12 @@ Future<void> main() async {
       databaseProvider.overrideWithValue(db),
       audioHandlerProvider.overrideWithValue(handler),
       wallpaperColorProvider.overrideWithValue(wallpaperColor),
+      errorLogProvider.overrideWithValue(errorLog),
     ],
   );
 
   unawaited(handler.restoreLastEpisode());
-  unawaited(_startup(container));
+  unawaited(_startup(container, errorLog));
 
   runApp(
     UncontrolledProviderScope(
@@ -115,12 +130,27 @@ Future<void> main() async {
 
 /// Background work after the UI is up: finish downloads that completed while
 /// the app was closed, refresh feeds (only on app start – no background
-/// refresh, see docs/decisions.md), then clean up / auto-download.
-Future<void> _startup(ProviderContainer container) async {
+/// refresh, see docs/decisions.md), then clean up / auto-download. Each step
+/// runs even if one before it failed (bug 2026-12-01: one error skipped the
+/// clean-up for the whole session).
+Future<void> _startup(ProviderContainer container, ErrorLog log) async {
+  Future<void> step(String name, Future<void> Function() run) async {
+    try {
+      await run();
+    } on Object catch (e, stack) {
+      log.record(e, stack, source: 'startup $name');
+    }
+  }
+
   final downloads = container.read(downloadServiceProvider);
-  await downloads.start();
+  await step('downloads', downloads.start);
   // Chapter pictures of gone episodes / above the size limit.
-  await container.read(chapterServiceProvider).cleanUpImages();
-  await container.read(podcastRepositoryProvider).refreshAll();
-  await downloads.runMaintenance();
+  await step(
+    'chapter images',
+    container.read(chapterServiceProvider).cleanUpImages,
+  );
+  // Covers above the size limit (the count limit alone allows ~1 GB).
+  await step('cover cache', CoverCacheManager.instance.trimToSize);
+  await step('refresh', container.read(podcastRepositoryProvider).refreshAll);
+  await step('maintenance', downloads.runMaintenance);
 }

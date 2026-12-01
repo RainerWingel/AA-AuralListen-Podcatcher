@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -107,12 +109,14 @@ class _PlayerBackdropState extends ConsumerState<PlayerBackdrop> {
     if (provider == _provider) return;
     _provider = provider;
     if (provider == null) return;
-    averageLuminance(provider).then((value) {
-      if (!mounted || provider != _provider) return;
-      // No value: the picture cannot be loaded – then there is no backdrop
-      // (and no veil) at all, the plain surface stays.
-      setState(() => _luminance = value);
-    });
+    unawaited(
+      averageLuminance(provider).then((value) {
+        if (!mounted || provider != _provider) return;
+        // No value: the picture cannot be loaded – then there is no backdrop
+        // (and no veil) at all, the plain surface stays.
+        setState(() => _luminance = value);
+      }),
+    );
   }
 
   @override

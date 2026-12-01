@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,7 +52,9 @@ class PlaylistsScreen extends ConsumerWidget {
                 onReorderItem: (oldIndex, newIndex) {
                   final ids = items.map((i) => i.playlist.id).toList();
                   ids.insert(newIndex, ids.removeAt(oldIndex));
-                  ref.read(playlistRepositoryProvider).reorderPlaylists(ids);
+                  unawaited(
+                    ref.read(playlistRepositoryProvider).reorderPlaylists(ids),
+                  );
                 },
                 itemBuilder: (context, index) => _PlaylistTile(
                   key: ValueKey(items[index].playlist.id),

@@ -121,6 +121,8 @@ Kein Hintergrund-Job. Gleichzeitige Aufrufe teilen sich einen Lauf.
 
 ### Caches
 - Cover-Bilder: `CoverCacheManager` (`lib/data/storage/cover_cache.dart`) mit fester Obergrenze: 300 Objekte, 30 Tage. ✅
+  Zusätzlich **max. 150 MB** (`CoverCacheManager.maxBytes`, Bug 2026-12-01): Feed-Cover sind oft 1–5 MB, 300 davon wären
+  bis zu ~1 GB. Beim App-Start (`trimToSize`) fliegen die am längsten nicht benutzten, bis die Grenze eingehalten ist. ✅
   Dekodiert wird nur in Anzeigegröße (`CoverImage`, `memCacheWidth`). ✅
   Beim Abo-Kündigen werden Podcast- und Folgen-Cover aus dem Cache entfernt. ✅
 - **Kapitelbilder** (aus MP3-Tags): Dateien in `chapter_images/` (`ChapterImageStore`), insgesamt max. 60 MB; beim
@@ -140,7 +142,14 @@ Downloads-Tab: „x von y belegt" + Balken, jede Datei mit Größe, 🧹 „Jetz
 - Jede `StreamSubscription`, jeder `Timer`, `AnimationController`, `TextEditingController`, `ScrollController`
   wird in `dispose()` bzw. `ref.onDispose` freigegeben.
 - Genau eine Player-Instanz (`PodcastAudioHandler`, erstellt in `main()`). Keine Player-Objekte in Widgets anlegen. ✅
-- Nach 10 Minuten Pause gibt der Handler den Player (Decoder, Netzwerkpuffer) frei. ✅
+- Nach 10 Minuten Pause gibt der Handler den Player (Decoder, Netzwerkpuffer) frei – auch nach einer Pause durch das
+  System (Kopfhörer, Bluetooth, andere App; `playback.md`, Bug 2026-12-01). ✅
+- `MainActivity` gibt beim Ende der Activity die Handler **aller** eigenen Kanäle frei (`ownChannels`): Die Engine lebt
+  für die Hintergrund-Wiedergabe weiter, die Handler hielten sonst die beendete Activity im Speicher (Bug 2026-12-01). ✅
+- **Fehlerprotokoll** (`lib/core/error_log.dart`): unbehandelte Fehler (`FlutterError.onError`,
+  `PlatformDispatcher.onError`, App-Start-Schritte, Wiederherstellen) landen in `logs/errors.log` im App-Ordner; höchstens
+  2 Dateien à 128 KB (volle Datei → `errors.log.1`), je Eintrag max. 1000 Zeichen + 15 Stack-Zeilen, derselbe Fehler
+  innerhalb einer Minute nur einmal. Nur auf dem Gerät; Optionen → Info → „Fehlerprotokoll speichern" (Speichern-Dialog). ✅
 - Sleep-Timer: ein `Timer` bis 30 s vor Ablauf, dann einer fürs Ausblenden – beide nur während der Wiedergabe,
   in `dispose()` beendet; Stream in `dispose()` geschlossen. ✅
 - Auto-Sleep-Timer: **kein** eigener Timer – geprüft wird nur beim Play in der App; gemerkt werden zwei
