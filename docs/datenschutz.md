@@ -28,7 +28,8 @@ deinem Gerät.
   geladen werden konnte – auch darin können Adressen von Feeds stehen. Es wird nie automatisch übertragen.
 
 Die App nimmt nicht an der automatischen Android-/Google-Sicherung teil. Diese Daten verlassen das Gerät nur, wenn
-**du** es auslöst: beim Erstellen eines Backups oder eines OPML-Exports
+**du** es auslöst: beim Umzug auf ein neues Handy (Übertragung per Kabel oder WLAN, z. B. Samsung Smart Switch) werden
+die Datenbank und die heruntergeladenen Folgen direkt auf das neue Gerät kopiert, nicht über einen Cloud-Dienst; beim Erstellen eines Backups oder eines OPML-Exports
 oder beim Speichern des Fehlerprotokolls (Optionen → Info) speicherst du die Datei an einem Ort deiner Wahl (z. B. im Download-Ordner oder in einem Cloud-Speicher). Beim
 Deinstallieren der App oder über „Daten löschen" in den Android-Einstellungen wird alles entfernt.
 

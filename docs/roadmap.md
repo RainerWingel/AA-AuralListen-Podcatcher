@@ -240,8 +240,11 @@ Jeder Meilenstein = eigener Branch + Pull Request, CI muss grün sein. Erledigte
   fehlgeschlagener Wiederherstellung, Lint `discarded_futures`
 - [ ] Praxistest auf dem A05s (Benutzer): schneller Folgenwechsel bei Stream, Bluetooth trennen → nach 10 Min. ist die
   Benachrichtigung weg, Skip-Knopf kurz halten, Video-Vollbild beim Spulen, „Fehlerprotokoll speichern"
-- [ ] Optional (nur auf Wunsch): Downloads ohne ETag bei Werbe-Servern nicht fortsetzen, Gerät-zu-Gerät-Übertragung
-  ausschließen, Feed-Parsing im Hintergrund-Isolate, WLAN-Sperre beim Streamen, nativer Kaltstart-Teil (`startForeground`)
+- [x] Entscheidungen (Benutzer, 2026-12-01): Downloads ohne ETag weiter fortsetzen (Option 1); Gerät-zu-Gerät-Übertragung
+  erlaubt, mit Regeln für einen sauberen Handywechsel (`backup.md`)
+- [ ] Praxistest Handywechsel, falls Gelegenheit (Benutzer): Smart Switch/Kabel von einem Android-12+-Handy
+- [ ] Optional (nur auf Wunsch): Feed-Parsing im Hintergrund-Isolate, WLAN-Sperre beim Streamen, nativer Kaltstart-Teil
+  (`startForeground`)
 
 ## Offene Punkte
 - keine

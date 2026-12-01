@@ -18,6 +18,11 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
    Episoden-Ordner. Halbfertige Dateien landen also nie dort. Meist räumt das Paket seine Teildatei selbst auf –
    **nicht** nach endgültigem Fehlschlag mit Fortsetzungsdaten (Server kann `Range`, > 1 MB) und nicht, wenn der Prozess
    mitten im Download endet; die Reste löscht `reconcile` (unten, „Abgleich").
+   **Fortsetzen** (nach der 9-Minuten-Grenze von Android bzw. einem Abbruch ab 1 MB, per `Range`): Das Paket vergleicht
+   den `ETag`; fehlt er auf beiden Seiten, setzt es trotzdem fort. Bei Servern mit wechselnder Werbung
+   (`podcasts.streamVaries`) könnte eine Datei so theoretisch aus zwei Fassungen bestehen – bewusst hingenommen
+   (Benutzerentscheidung 2026-12-01, `decisions.md`): Fortsetzen spart Daten, der Fall braucht Teilanfragen auf eine neu
+   gemischte Datei und ist nie beobachtet worden.
 3. Unsere Tabelle `downloads` ist die einzige Buchführung: Das Paket-eigene Tracking (`trackTasks`) wird **nicht** genutzt,
    damit keine zweite, wachsende Datenbank entsteht.
 4. Jeder Code, der eine Datei anlegt, hat auch den Löschpfad (inkl. Fehlerfall).

@@ -47,4 +47,48 @@ void main() {
     expect(keep, contains('@drawable/audio_service_*'));
     expect(keep, contains('@drawable/ic_stat_podcast'));
   });
+
+  group('backup and moving to a new phone (docs/backup.md)', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    final rules = File('android/app/src/main/res/xml/data_extraction_rules.xml')
+        .readAsStringSync();
+    String section(String name) =>
+        rules.substring(rules.indexOf('<$name>'), rules.indexOf('</$name>'));
+
+    test('no Google cloud backup, every domain excluded', () {
+      expect(manifest, contains('android:allowBackup="false"'));
+      expect(
+        manifest,
+        contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+      );
+      final cloud = section('cloud-backup');
+      for (final domain in [
+        'root',
+        'file',
+        'database',
+        'sharedpref',
+        'external',
+      ]) {
+        expect(cloud, contains('<exclude domain="$domain" path="." />'));
+      }
+      expect(cloud, isNot(contains('<include')));
+    });
+
+    test('device transfer keeps database and downloads, drops the rest', () {
+      final transfer = section('device-transfer');
+      expect(transfer, isNot(contains('<include')));
+      // Neither the database nor the downloaded episodes are excluded.
+      expect(transfer, isNot(contains('aapodcastguru')));
+      expect(transfer, isNot(contains('episodes')));
+      for (final path in [
+        'chapter_images/',
+        'coverCache.db',
+        'logs/',
+        'io.github.rainerwingel.aurallisten_preferences.xml',
+      ]) {
+        expect(transfer, contains('path="$path"'));
+      }
+    });
+  });
 }

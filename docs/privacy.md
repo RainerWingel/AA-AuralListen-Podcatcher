@@ -27,7 +27,8 @@ reports and no server of the developer. Everything you create in the app stays o
   it may contain feed addresses too. It is never transmitted automatically.
 
 The app does not take part in the automatic Android/Google backup. This data only leaves the device when **you**
-trigger it: when you create a backup or an OPML export, or save the error log (Options → Info), you save the
+trigger it: when you move to a new phone (transfer by cable or Wi-Fi, e.g. Samsung Smart Switch), the database and the
+downloaded episodes are copied directly to the new device, not through a cloud service; when you create a backup or an OPML export, or save the error log (Options → Info), you save the
 file to a place of your choice (e.g. the Downloads folder or a cloud storage). Uninstalling the app or "Clear data" in
 the Android settings removes everything.
 

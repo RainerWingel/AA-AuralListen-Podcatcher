@@ -280,3 +280,14 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   ergänzt). Lint `discarded_futures` eingeschaltet. **Nicht** umgesetzt (offen, nur auf Wunsch): ETag-loses Fortsetzen
   von Downloads bei Werbe-Servern (bleibt dokumentiertes Restrisiko), Gerät-zu-Gerät-Übertragung ausschließen,
   Feed-Parsing im Hintergrund-Isolate, WLAN-Sperre beim Streamen, nativer Teil des Kaltstarts (`startForeground`).
+- 2026-12-01 · **Downloads ohne ETag weiter fortsetzen, auch bei Podcasts mit wechselnder Werbung** (Benutzer, Option 1) ·
+  `background_downloader` setzt nach Unterbrechung per `Range` fort und prüft den `ETag`; fehlt er auf beiden Seiten,
+  setzt es trotzdem fort. Bei dynamisch eingefügter Werbung (podcaster.de, AdsWizz) könnte eine Datei theoretisch aus
+  zwei Fassungen bestehen. Hingenommen: Fortsetzen spart Daten und Zeit (große Videos, Mobilfunk), der Fehlerfall wurde
+  nie beobachtet; verworfen wurde eine Plugin-Kopie, die bei `streamVaries` ohne ETag neu startet (große Downloads
+  kämen bei jeder Unterbrechung nie ans Ziel). Nur neu aufrollen, wenn kaputte Dateien gemeldet werden (`eviction.md`).
+- 2026-12-01 · **Gerät-zu-Gerät-Übertragung erlaubt, Regeln dafür** (Benutzer) · Ergänzt „Keine automatische
+  Android-/Google-Sicherung" (2026-10-31): Cloud bleibt aus, aber beim Handywechsel (Kabel/WLAN, Smart Switch) dürfen
+  Datenbank und Downloads mit. `data_extraction_rules.xml` lässt Nachladbares und Gerätespezifisches weg (Kapitelbilder,
+  Cover-Index, Fehlerprotokoll, Zustand des Download-Pakets), damit die App auf dem neuen Handy sauber startet
+  (`backup.md` „Handywechsel"). Kein Code in der App nötig: die normale Wartung räumt beim ersten Start auf.

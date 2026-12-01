@@ -11,6 +11,26 @@ unten.
 Optionen → Sicherung → „Abos als OPML exportieren": OPML 2.0 mit allen Abos (`title`, `xmlUrl`, `htmlUrl`), gespeichert
 über den Android-Speichern-Dialog (Datei `AA-AuralListen-Abos-JJJJ-MM-TT.opml`). Nur Abos, kein Hörstand – für andere Apps.
 
+## Handywechsel (Gerät-zu-Gerät-Übertragung, Benutzerentscheidung 2026-12-01)
+Beim Einrichten eines neuen Handys (Kabel oder WLAN, Android-Übertragung oder Samsung Smart Switch) **dürfen** die
+App-Daten direkt aufs neue Gerät kopiert werden – nicht über die Cloud. Regeln: `res/xml/data_extraction_rules.xml`
+(im Manifest `android:dataExtractionRules`, Test `test/android_config_test.dart`).
+- **Mit dabei:** die Datenbank (`files/aapodcastguru.sqlite`: Abos, Hörstand, Playlists, Lesezeichen, Verlauf,
+  Einstellungen) und die heruntergeladenen Folgen (`files/episodes/`). Pfade in `downloads` sind relativ, passen also.
+- **Bewusst nicht dabei** (baut die App selbst neu auf oder gehört zum alten Handy): Kapitelbilder (`chapter_images/`,
+  werden beim Öffnen der Kapitel neu gelesen), Index des Cover-Caches (`coverCache.db` – die Bilder liegen im Cache,
+  den Android nie kopiert; Cover kommen beim Anzeigen neu), Fehlerprotokoll (`logs/`), Zustand von
+  `background_downloader` (Standard-SharedPreferences: Aufgaben und Fortsetzungsdaten des alten Handys – sonst meldete
+  es auf dem neuen alte Download-Ereignisse).
+- **Erster Start auf dem neuen Handy:** die normale Wartung räumt auf – laufende Downloads des alten Handys gibt es dort
+  nicht, ihre Einträge werden entfernt (Folge wird gestreamt, Auto-Download lädt neu), fertige Downloads bleiben.
+  Nicht übertragen werden außerdem Android-Einstellungen wie „Akku: Nicht eingeschränkt" (`playback.md`).
+- **Google-Cloud-Sicherung bleibt aus** (`allowBackup="false"`, zusätzlich `<cloud-backup>` schließt alles aus).
+- **Grenzen:** Nur von Android 12 oder neuer (ältere Handys übertragen mit `allowBackup="false"` gar nichts). Ob das
+  Werkzeug die App selbst auf dem neuen Handy installiert, hängt vom Werkzeug ab – Apps außerhalb des Play Stores
+  (F-Droid, GitHub) werden oft **nicht** mitgenommen, dann kommen auch ihre Daten nicht an. Sicherer Weg bleibt
+  „Backup erstellen" (unten) auf dem alten und „Backup wiederherstellen" auf dem neuen Handy.
+
 ## Backup
 Optionen → Sicherung → „Backup erstellen" → Speichern-Dialog (`AA-AuralListen-Backup-JJJJ-MM-TT.zip`).
 - ZIP mit `manifest.json` (`app` = `AA-AuralListen`, `format` = 1, `schemaVersion`, `createdAt`) und

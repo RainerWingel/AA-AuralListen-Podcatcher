@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android may copy of the app's data (Android 12+), docs/backup.md
+     "Handywechsel". `android:allowBackup="false"` already switches off the
+     Google cloud backup; device-to-device transfer (cable / Wi-Fi when
+     setting up a new phone) stays allowed (user decision 2026-12-01). -->
+<data-extraction-rules>
+    <!-- No copy to Google Drive at all (decisions.md 2026-10-31, privacy
+         policy): everything is excluded, in case allowBackup alone ever
+         stops covering it. -->
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <!-- New phone: the database (aapodcastguru.sqlite: subscriptions,
+         listening state, playlists, bookmarks, settings) and the downloaded
+         episodes (episodes/) come along. Left out is what the app builds
+         again by itself or what only fits the old phone. The app cache
+         (covers, partial downloads) is never copied by Android. -->
+    <device-transfer>
+        <!-- Chapter pictures from MP3 tags: read again when the chapters
+             are opened. -->
+        <exclude domain="file" path="chapter_images/" />
+        <!-- Index of the cover cache, whose files (cache/) are not copied:
+             it would only list missing pictures. -->
+        <exclude domain="file" path="coverCache.db" />
+        <exclude domain="file" path="coverCache.db-journal" />
+        <!-- Error log of the old phone. -->
+        <exclude domain="file" path="logs/" />
+        <!-- background_downloader's task and resume state (default shared
+             preferences): it refers to downloads of the old phone, which
+             do not run on the new one. -->
+        <exclude
+            domain="sharedpref"
+            path="io.github.rainerwingel.aurallisten_preferences.xml" />
+    </device-transfer>
+</data-extraction-rules>
