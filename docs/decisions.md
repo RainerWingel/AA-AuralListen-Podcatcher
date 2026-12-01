@@ -271,3 +271,12 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   (F-Droid). Stufe 1: Video-Folgen abspielen, Vollbild, Hintergrund = nur Ton, 🎥 in Listen, Auto-Download von Video nur
   über WLAN, alte Video-Folgen kommen nach dem Update als gespielt (Schema v30). Stufe 2 (Audio-/Video-Varianten,
   Einstellungen) und Stufe 3 (Bild im Bild) offen.
+- 2026-12-01 · **Stabilitäts-Durchsicht: Paket A + B umgesetzt** (Benutzer) · Wiedergabe: Anfragen während des Ladens
+  (Folgenwechsel, Pause, Sprung, Stopp) gewinnen, System-Pause gibt den Player nach 10 Min. frei, Kaltstart per Taste
+  spielt (`playback.md`). Downloads: Abgleich/Einreihen ohne Wettlauf, Teildateien des Pakets werden gelöscht, gelöschte
+  Ziel-Playlist nur einmal neu (`eviction.md`). Netzwerk: echte Abbrüche, OPML-Import hängt nie (`feeds-and-directories.md`).
+  **Cover-Cache zusätzlich max. 150 MB.** **Lokales Fehlerprotokoll** (max. 2 × 128 KB, nur auf dem Gerät, Speichern
+  über Optionen → Info) statt Absturzberichten – kein Paket, nichts wird gesendet (`datenschutz.md`/`privacy.md`
+  ergänzt). Lint `discarded_futures` eingeschaltet. **Nicht** umgesetzt (offen, nur auf Wunsch): ETag-loses Fortsetzen
+  von Downloads bei Werbe-Servern (bleibt dokumentiertes Restrisiko), Gerät-zu-Gerät-Übertragung ausschließen,
+  Feed-Parsing im Hintergrund-Isolate, WLAN-Sperre beim Streamen, nativer Teil des Kaltstarts (`startForeground`).

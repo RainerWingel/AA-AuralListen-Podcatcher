@@ -230,5 +230,18 @@ Jeder Meilenstein = eigener Branch + Pull Request, CI muss grün sein. Erledigte
 - [x] Speicher-Soak mit Android Auto (1 h, Menüs 103× geöffnet): flach; Fund: Google-Auto-Backup beendete die App → `allowBackup="false"`
 - [ ] Praxistest im echten Auto nach Checkliste in `playback.md` (falls Gelegenheit; Sprachbefehle und Funkloch nur dort testbar)
 
+## Zusatz – Stabilitäts-Durchsicht (2026-12-01, `decisions.md`)
+- [x] Bericht mit priorisierter Liste, Benutzer gab Paket A + B frei
+- [x] Wiedergabe: Folgenwechsel/Pause/Sprung/Stopp während des Ladens, System-Pause gibt Player frei, Suchlauf-Wettlauf,
+  Kaltstart per Taste, Video-Vollbild bleibt bei Aussetzern (`playback.md`)
+- [x] Downloads: Abgleich ↔ Einreihen, kein doppeltes Einreihen, Teildateien des Pakets, Ziel-Playlist nur einmal neu (`eviction.md`)
+- [x] Feeds/Netzwerk: OPML-Import hängt nie, doppelte Adressen, echte Abbrüche, Kapitel-JSON begrenzt, Refresh liest neu (`feeds-and-directories.md`)
+- [x] Cover-Cache max. 150 MB, `MainActivity`-Leck, robuster App-Start, Fehlerprotokoll (Optionen → Info), Meldung bei
+  fehlgeschlagener Wiederherstellung, Lint `discarded_futures`
+- [ ] Praxistest auf dem A05s (Benutzer): schneller Folgenwechsel bei Stream, Bluetooth trennen → nach 10 Min. ist die
+  Benachrichtigung weg, Skip-Knopf kurz halten, Video-Vollbild beim Spulen, „Fehlerprotokoll speichern"
+- [ ] Optional (nur auf Wunsch): Downloads ohne ETag bei Werbe-Servern nicht fortsetzen, Gerät-zu-Gerät-Übertragung
+  ausschließen, Feed-Parsing im Hintergrund-Isolate, WLAN-Sperre beim Streamen, nativer Kaltstart-Teil (`startForeground`)
+
 ## Offene Punkte
 - keine
