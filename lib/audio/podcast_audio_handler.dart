@@ -49,7 +49,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
             _knownPosition = p;
             _positions.add(p);
           }
-          _onPosition(p);
+          unawaited(_onPosition(p));
         }),
       )
       ..add(_engine.durationStream.listen(_onDuration))
@@ -154,9 +154,27 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// counts as an unplayable format.
   bool _retriedReachable = false;
 
-  /// The load in progress, shared by concurrent callers (user taps Play
-  /// while a recovery is loading) – never two loads at once.
-  Future<void>? _loadInFlight;
+  /// The load in progress and its episode, shared by concurrent callers of
+  /// the same episode (user taps Play while a recovery is loading) – never
+  /// two loads at once. A load of another episode is interrupted first.
+  ({int id, Future<void> future})? _loadInFlight;
+
+  /// Counts play, pause and stop requests. A play that waited for a load
+  /// starts playback only if nothing newer came meanwhile (bug 2026-12-01:
+  /// a pause during a slow load was ignored, an episode switch played the
+  /// old episode).
+  int _playIntent = 0;
+
+  /// Seek while a load is running: applied when the load is done (the load
+  /// read its start position before).
+  Duration? _seekAfterLoad;
+
+  /// [restoreLastEpisode] in progress (app start and a cold start by a
+  /// media button may ask at the same time).
+  Future<void>? _restoring;
+
+  /// A load or a recovery is running (the video picture is gone meanwhile).
+  bool get isLoading => _loadInFlight != null || _recovering;
 
   final _problems = StreamController<PlaybackProblem>.broadcast();
 
@@ -356,14 +374,20 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Shows the last episode in the mini player after an app start, without
   /// loading audio (no network until the user presses play).
-  Future<void> restoreLastEpisode() async {
+  Future<void> restoreLastEpisode() => _restoring ??= _restoreLastEpisode()
+      .whenComplete(() => _restoring = null);
+
+  Future<void> _restoreLastEpisode() async {
     final id = await _settings.getInt(SettingsKeys.lastEpisodeId);
     if (id == null || _episodeId != null) {
       // Finished playlist items whose time ran out while the app was closed.
       return cleanUpFinishedPlaylistItems();
     }
     final row = await _playback.load(id);
-    if (row == null) return cleanUpFinishedPlaylistItems();
+    // Something started meanwhile (car, media button): it wins.
+    if (row == null || _episodeId != null) {
+      return cleanUpFinishedPlaylistItems();
+    }
     _episodeId = id;
     _watchMembership(id);
     final saved = (await _settings.get(SettingsKeys.activePlaylistId))
@@ -439,12 +463,15 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     }
 
     _episodeId = episodeId;
+    // A play still waiting for the previous episode's load must not start it.
+    _playIntent++;
     _watchMembership(episodeId);
     // The previous episode may have stayed only because it was in the
     // player: its finished item goes now if it is due.
     unawaited(cleanUpFinishedPlaylistItems());
     _loaded = false;
     _exactStart = startAt != null;
+    _seekAfterLoad = null;
     mediaItem.add(_withPlaylist(_toMediaItem(row)));
     // Provisional podcasts do not store [startAt]: it lives on here.
     _setIdlePosition(startAt ?? _savedPosition(row.episode));
@@ -651,6 +678,9 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Timer? _scanTimer;
 
+  /// [startScan] is still stopping the audio; [stopScan] clears it.
+  bool _scanRequested = false;
+
   /// Playback was running when the scan began: it goes on when it ends.
   bool _scanResume = false;
 
@@ -663,9 +693,19 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// [stopScan] stores the place once and – if it was playing before – plays
   /// on from exactly there.
   Future<void> startScan({required bool forward}) async {
-    if (_episodeId == null || _scanTimer != null) return;
+    if (_episodeId == null || _scanTimer != null || _scanRequested) return;
+    _scanRequested = true;
     _scanResume = _loaded && _engine.state.playing;
     if (_loaded) await stop();
+    if (!_scanRequested) {
+      // Released while the audio was being stopped (bug 2026-12-01: the
+      // scan then ran on for good): like a scan that moved nothing.
+      final resume = _scanResume;
+      _scanResume = false;
+      if (resume && _episodeId != null) await play();
+      return;
+    }
+    _scanRequested = false;
     if (_episodeId == null) return;
     _exactStart = true;
     _scanTimer = Timer.periodic(scanTick, (_) {
@@ -678,7 +718,11 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Ends a scan begun with [startScan]: the position is stored, playback
   /// goes on if it was running before the scan.
   Future<void> stopScan() async {
-    if (_scanTimer == null) return;
+    if (_scanTimer == null) {
+      // Still stopping the audio: [startScan] ends right there.
+      _scanRequested = false;
+      return;
+    }
     final resume = _scanResume;
     await _finishScan();
     if (resume) await play();
@@ -717,7 +761,13 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> play({bool fromApp = false}) async {
     _carError = null;
+    // A Play by hand is a fresh attempt; a pending retry would interrupt it.
+    _retryTimer?.cancel();
+    _retryTimer = null;
     await _finishScan();
+    // Cold start by a media button or the car: the app start has not shown
+    // the last episode yet (docs/playback.md).
+    if (_episodeId == null) await restoreLastEpisode();
     final error = await _tryPlay();
     if (error != null) return _handleFailure(error, _Retry.none);
     if (fromApp) await _startAutoSleepTimer();
@@ -751,21 +801,33 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// nothing to play) – never throws.
   Future<Object?> _tryPlay() async {
     if (_episodeId == null) return null;
+    final intent = ++_playIntent;
     _pauseTimer?.cancel();
     if (_sleepTimerStale) _applySleepTimer(const SleepTimerOff());
-    if (!_loaded) {
+    while (!_loaded) {
+      final id = _episodeId;
+      // Paused, stopped or another play/episode meanwhile: that one counts.
+      if (id == null || intent != _playIntent) return null;
       try {
-        await (_loadInFlight ??= _load().whenComplete(
-          () => _loadInFlight = null,
-        ));
+        await _loadEpisode(id);
       } on Exception catch (e) {
+        // Stopped or replaced by a newer request (checked above), or the
+        // failure of a load nobody waits for any more: does not count.
+        if (e is EngineException && e.kind == EngineErrorKind.interrupted) {
+          continue;
+        }
+        if (intent != _playIntent || _episodeId != id) continue;
         _loaded = false;
         _broadcastState();
         return e;
       }
+      if (_episodeId != id) continue; // switched during the load
+      if (!_loaded) return null; // episode vanished (e.g. unsubscribed)
     }
-    if (!_loaded) return null; // episode vanished (e.g. unsubscribed)
+    if (intent != _playIntent) return null;
     await _volumeBeforePlay();
+    if (intent != _playIntent) return null;
+    _pauseTimer?.cancel();
     await _engine.play();
     // just_audio emits no event if it was already playing (e.g. when switching
     // episodes), so report the state ourselves.
@@ -775,17 +837,40 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> pause() async {
+    _playIntent++; // a play waiting for its load does not start
     _resetRecovery();
-    await _engine.pause();
+    _pausing = true;
+    try {
+      await _engine.pause();
+    } finally {
+      _pausing = false;
+    }
     _broadcastState();
-    await _saveCurrentPosition();
+    await _afterPause();
+  }
+
+  /// After every pause – by the user or by the system (headphones unplugged,
+  /// Bluetooth gone, another app took the audio): store the place and
+  /// release the player after [stopAfterPause] (docs/eviction.md).
+  Future<void> _afterPause({bool bySystem = false}) async {
+    if (!bySystem) {
+      await _saveCurrentPosition();
+    } else if (_episodeId case final id? when _loaded && !_markedPlayed) {
+      // The last reported place: after a player error (which also ends in
+      // "not playing") just_audio's own position may be far behind.
+      _lastSaved = _knownPosition;
+      await _persistPosition(id, _knownPosition);
+    }
     // Already stored when the episode started; again here so the paused
     // episode is always the one "Resume" continues with.
     if ((_activePlaylistId, _episodeId) case (final int p, final int e)) {
       await _playlists?.setLastEpisode(p, e);
     }
     _pauseTimer?.cancel();
-    _pauseTimer = Timer(stopAfterPause, stop);
+    _pauseTimer = null;
+    // Playing again meanwhile (e.g. resumed by itself): nothing to release.
+    if (_engine.state.playing) return;
+    _pauseTimer = Timer(stopAfterPause, () => unawaited(stop()));
   }
 
   @override
@@ -805,6 +890,8 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     // Nothing loaded (e.g. after app start): just move the saved position.
     final target = _clamp(position);
     _exactStart = true;
+    // A running load has read its start already: it moves there afterwards.
+    if (_loadInFlight != null) _seekAfterLoad = target;
     _setIdlePosition(target);
     _broadcastState();
     if (!await _playback.isProvisional(id)) {
@@ -820,6 +907,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> stop() async {
+    _playIntent++; // a play waiting for its load does not start
     _pauseTimer?.cancel();
     _resetRecovery();
     await _saveCurrentPosition();
@@ -1046,10 +1134,34 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     return position;
   }
 
-  Future<void> _load() async {
-    final id = _episodeId!;
+  /// Loads [id], sharing a running load of the same episode. A running
+  /// load of another episode is interrupted first and waited for, so two
+  /// loads never mix their state (bug 2026-12-01: a switch during a slow load
+  /// played the old episode under the new one's title).
+  Future<void> _loadEpisode(int id) async {
+    for (var running = _loadInFlight; running != null;) {
+      if (running.id == id) return running.future;
+      await _engine.stop(); // its waiters see "interrupted"
+      try {
+        await running.future;
+      } on Object {
+        // Handled by those who waited for it.
+      }
+      running = _loadInFlight;
+    }
+    late final Future<void> future;
+    future = _load(id).whenComplete(() {
+      if (identical(_loadInFlight?.future, future)) _loadInFlight = null;
+    });
+    _loadInFlight = (id: id, future: future);
+    return future;
+  }
+
+  /// Loads [id] into the player. Does nothing more once another episode
+  /// became current meanwhile.
+  Future<void> _load(int id) async {
     final row = await _playback.load(id);
-    if (row == null) return;
+    if (row == null || _episodeId != id) return;
 
     final episode = row.episode;
     // Replaying starts over; it becomes "in progress" only from 15 s on.
@@ -1067,6 +1179,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     // [resumeStart] (under 15 s → from the beginning).
     final start = _exactStart ? saved : resumeStart(saved);
     _exactStart = false;
+    _seekAfterLoad = null; // already part of [start]
 
     // Downloaded file first (unless it turned out broken), otherwise stream.
     final local = _noLocalFileFor == id
@@ -1115,8 +1228,10 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       // its length, the first (normal) load could – and its constant-bitrate
       // seeking is exact for such a file.
       duration ??= await _engine.load(source, initialPosition: start);
+      if (_episodeId != id) return;
       if (duration != null) await _onDuration(duration);
     }
+    if (_episodeId != id) return;
     if (!_sourceIsLocal) await _checkStreamVaries(id, row.podcast, duration);
     _knownPosition = start;
     _retriedReachable = false;
@@ -1125,12 +1240,22 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     _speed =
         _ownSpeed ?? await _settings.getDouble(SettingsKeys.playbackSpeed) ?? 1;
     await _engine.setSpeed(_speed);
+    if (_episodeId != id) return;
 
+    // Moved (e.g. +30) while loading: the load began at the older place.
+    var position = start;
+    if (_seekAfterLoad case final target?) {
+      _seekAfterLoad = null;
+      _exactStart = false;
+      await _engine.seek(target);
+      position = target;
+    }
+    _knownPosition = position;
     _loaded = true;
     _broadcastState();
     _markedPlayed = false;
     _heardMarked = false;
-    _lastSaved = start;
+    _lastSaved = position;
   }
 
   /// Notices a server that delivers a stream differently on each request
@@ -1304,6 +1429,9 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   bool _wasPlaying = false;
 
+  /// [pause] is pausing the player: its state event is not a system pause.
+  bool _pausing = false;
+
   bool get _nearEnd {
     final duration = _engine.duration;
     if (!_loaded || duration == null || duration <= endTolerance) return false;
@@ -1328,9 +1456,21 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> _onEngineState(EngineState state) async {
     final completed = state.processing == EngineProcessing.completed;
-    final stoppedNearEnd =
-        _wasPlaying && !state.playing && !completed && !_recovering && _nearEnd;
+    final stopped = _wasPlaying && !state.playing && !completed && !_recovering;
+    final stoppedNearEnd = stopped && _nearEnd;
+    // Paused by the player itself, not through [pause] (headphones
+    // unplugged, Bluetooth gone, lasting audio focus loss): the same
+    // follow-up as a pause (bug 2026-12-01: the player was never released).
+    // A stop unloads (idle) and has its own handling.
+    final pausedBySystem =
+        stopped &&
+        !stoppedNearEnd &&
+        !_pausing &&
+        _loaded &&
+        state.processing != EngineProcessing.idle;
     _wasPlaying = state.playing && !completed;
+    // Playing again (e.g. on its own after a phone call): no release.
+    if (state.playing) _pauseTimer?.cancel();
     _broadcastState();
     if (completed) {
       await _complete();
@@ -1338,6 +1478,8 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       // Paused on purpose (or by another app): finished, but do not start
       // the next playlist episode.
       await _complete(continuePlaylist: false);
+    } else if (pausedBySystem) {
+      await _afterPause(bySystem: true);
     }
   }
 

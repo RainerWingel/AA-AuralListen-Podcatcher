@@ -29,6 +29,9 @@ enum EngineErrorKind {
 
   /// Anything else.
   other,
+
+  /// The load was cut short by a stop or a newer load – not a failure.
+  interrupted,
 }
 
 /// A failed load or a playback error of the engine.
@@ -177,6 +180,10 @@ class JustAudioEngine implements PlayerEngine {
       );
     } on PlayerException catch (e) {
       throw _toEngineException(e);
+    } on PlayerInterruptedException catch (e) {
+      // A stop or another load came first (bug 2026-12-01: counted as a
+      // failure, which deleted a good download as "broken").
+      throw EngineException(EngineErrorKind.interrupted, e.message);
     }
   }
 

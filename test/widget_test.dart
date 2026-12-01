@@ -3607,6 +3607,13 @@ void main() {
       await tester.pump();
       expect(find.byTooltip('Vollbild beenden'), findsOneWidget);
 
+      // Gone only for a moment (scan, reload after a hiccup): stays open.
+      video.format.value = null;
+      await tester.pump(videoCloseCheckDelay ~/ 2);
+      video.format.value = const VideoFormat(width: 1280, height: 720);
+      await tester.pump(videoCloseCheckDelay * 2);
+      expect(find.byType(VideoFullscreenScreen), findsOneWidget);
+
       // The next episode has no picture: full screen closes by itself.
       video.format.value = null;
       await settle(tester);

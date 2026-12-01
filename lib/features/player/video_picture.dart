@@ -146,6 +146,11 @@ const videoControlsHideDelay = Duration(seconds: 3);
 /// again (a phone lying flat would otherwise stay sideways).
 const videoPortraitHold = Duration(seconds: 2);
 
+/// The picture is gone: the full screen closes once it stayed away this long
+/// and nothing is loading – a scan or a reload after a network hiccup only
+/// removes it for a moment (bug 2026-12-01: the full screen closed then).
+const videoCloseCheckDelay = Duration(seconds: 1);
+
 /// Black screen with the video; a tap shows the controls. Closes itself when
 /// the episode has no picture any more (next episode is audio, player
 /// stopped).
@@ -165,6 +170,7 @@ class _VideoFullscreenScreenState extends ConsumerState<VideoFullscreenScreen> {
   late final VideoOutput _output = ref.read(videoOutputProvider);
   bool _controls = true;
   Timer? _hideTimer;
+  Timer? _closeCheck;
   bool? _landscape;
 
   @override
@@ -182,6 +188,7 @@ class _VideoFullscreenScreenState extends ConsumerState<VideoFullscreenScreen> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _closeCheck?.cancel();
     _output.format.removeListener(_onFormat);
     // Upright like before, then back to what the app allows everywhere
     // else (one-shot future, nothing to cancel).
@@ -205,14 +212,11 @@ class _VideoFullscreenScreenState extends ConsumerState<VideoFullscreenScreen> {
   void _onFormat() {
     final format = _output.format.value;
     if (format == null) {
-      // Deferred: may be called during a build.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _output.format.value == null) {
-          Navigator.of(context).maybePop();
-        }
-      });
+      _scheduleCloseCheck();
       return;
     }
+    _closeCheck?.cancel();
+    _closeCheck = null;
     final landscape = format.aspectRatio >= 1;
     if (landscape == _landscape) return;
     _landscape = landscape;
@@ -226,6 +230,25 @@ class _VideoFullscreenScreenState extends ConsumerState<VideoFullscreenScreen> {
             : const [DeviceOrientation.portraitUp],
       ),
     );
+  }
+
+  /// Closes the full screen when the episode has no picture any more (next
+  /// episode is audio, player stopped) – not while a scan or a load runs.
+  void _scheduleCloseCheck() {
+    _closeCheck?.cancel();
+    _closeCheck = Timer(videoCloseCheckDelay, () {
+      _closeCheck = null;
+      if (!mounted || _output.format.value != null) return;
+      final handler = ref.read(audioHandlerProvider);
+      if (handler.isScanning || handler.isLoading) {
+        _scheduleCloseCheck(); // look again later
+        return;
+      }
+      // Only this route: never the player below it (closing anyway).
+      if (ModalRoute.of(context)?.isCurrent ?? false) {
+        unawaited(Navigator.of(context).maybePop());
+      }
+    });
   }
 
   void _scheduleHide() {

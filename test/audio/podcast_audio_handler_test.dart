@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' show Locale;
@@ -2543,6 +2544,129 @@ void main() {
       },
     );
   });
+
+  group('requests during a slow load (bug 2026-12-01)', () {
+    late int other;
+
+    setUp(() async {
+      other = await addEpisode('2');
+      engine.holdLoads = true;
+    });
+
+    test(
+      'another episode during the load: that one plays, not the first',
+      () async {
+        unawaited(handler.playEpisode(episodeId));
+        await pumpEventQueue();
+        expect(engine.loadHeld, isTrue);
+
+        unawaited(handler.playEpisode(other));
+        await pumpEventQueue();
+        engine.finishLoad();
+        await pumpEventQueue();
+
+        expect(engine.loadedUri, Uri.parse('https://example.com/2.mp3'));
+        expect(handler.mediaItem.value!.title, 'Folge 2');
+        expect(handler.currentEpisodeId, other);
+        expect(engine.state.playing, isTrue);
+        // Positions now belong to the second episode only.
+        engine.emitPosition(const Duration(minutes: 3));
+        await handler.pause();
+        expect((await episode(other)).positionMs, 180000);
+        expect((await episode()).positionMs, 60000);
+      },
+    );
+
+    test('a pause during the load wins: nothing plays afterwards', () async {
+      unawaited(handler.playEpisode(episodeId));
+      await pumpEventQueue();
+      await handler.pause();
+      engine.finishLoad();
+      await pumpEventQueue();
+      expect(engine.calls, isNot(contains('play')));
+      expect(engine.state.playing, isFalse);
+    });
+
+    test('a skip during the load is applied when it is done', () async {
+      unawaited(handler.playEpisode(episodeId)); // starts at 57 s
+      await pumpEventQueue();
+      await handler.fastForward(); // 60 s shown + 30 s
+      engine.finishLoad();
+      await pumpEventQueue();
+      expect(engine.position, const Duration(seconds: 90));
+      expect(engine.state.playing, isTrue);
+    });
+
+    test('a stop during the load is no failure (download kept)', () async {
+      final deleted = <int>[];
+      final problems = <PlaybackProblem>[];
+      await handler.dispose();
+      engine = FakePlayerEngine()..holdLoads = true;
+      handler = PodcastAudioHandler(
+        engine: engine,
+        playback: PlaybackRepository(db, () => now),
+        settings: settings,
+        localAudioFile: (id) async => File('/data/episodes/$id.mp3'),
+        deleteDownload: (id) async => deleted.add(id),
+      );
+      final sub = handler.problems.listen(problems.add);
+      unawaited(handler.playEpisode(episodeId));
+      await pumpEventQueue();
+      await handler.stop();
+      await pumpEventQueue();
+      expect(deleted, isEmpty);
+      expect(problems, isEmpty);
+      expect(engine.state.playing, isFalse);
+      await sub.cancel();
+    });
+  });
+
+  group('paused by the system (headphones, Bluetooth, other app)', () {
+    test(
+      'stores the place and releases the player after the pause time',
+      () async {
+        await handler.playEpisode(episodeId);
+        engine.emitPosition(const Duration(minutes: 2));
+        await engine.pause(); // just_audio itself, not through the handler
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect((await episode()).positionMs, 120000);
+        expect(engine.calls.last, 'stop');
+      },
+    );
+
+    test('playing again on its own (after a call) keeps the player', () async {
+      await handler.playEpisode(episodeId);
+      await engine.pause();
+      await engine.play();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(engine.calls.last, isNot('stop'));
+      expect(engine.state.playing, isTrue);
+    });
+  });
+
+  test('a skip button released while the audio stops ends the scan', () async {
+    await handler.playEpisode(episodeId);
+    final scan = handler.startScan(forward: true);
+    await handler.stopScan(); // let go at once
+    await scan;
+    expect(handler.isScanning, isFalse);
+    final position = handler.position;
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(handler.isScanning, isFalse);
+    expect(engine.state.playing, isTrue); // plays on
+    expect(handler.position - position, lessThan(PodcastAudioHandler.scanStep));
+  });
+
+  test(
+    'Play right after a cold start (media button) plays the last episode',
+    () async {
+      await settings.set(SettingsKeys.lastEpisodeId, '$episodeId');
+      // No restoreLastEpisode() before: the media button was faster.
+      await handler.play();
+      expect(engine.loadedUri, Uri.parse('https://example.com/1.mp3'));
+      expect(engine.state.playing, isTrue);
+    },
+  );
 }
 
 /// Ticks until a hang is detected (checks without progress, plus one to

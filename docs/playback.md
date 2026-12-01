@@ -26,12 +26,32 @@ UI (Mini-/Vollbild-Player, EpisodeTile)      Benachrichtigung / Sperrbildschirm 
 sonst bleibt der Play-Button auf „Play" stehen. Die `FakePlayerEngine` bildet dieses Verhalten bewusst nach;
 Regressionstest: „switching episodes while playing reports "playing"".
 
+### Anfragen während des Ladens (Bug 2026-12-01)
+Ein Stream braucht auf dem A05s oft Sekunden zum Laden. Was in dieser Zeit passiert, gewinnt – der Handler prüft nach
+jedem `await` erneut (C#: wie ein Task, der nach dem `await` seinen CancellationToken prüft):
+- **Andere Folge:** Das Laden der alten wird abgebrochen (`_engine.stop()`, just_audio meldet „Loading interrupted"),
+  dann wird die neue geladen. Es laufen nie zwei Ladevorgänge gleichzeitig (`_loadEpisode`, `_loadInFlight` mit
+  Folgen-ID). Früher spielte die alte Folge unter dem Titel der neuen und schrieb ihre Position in die neue.
+- **Pause/Stopp:** `_playIntent` zählt Play-, Pause- und Stopp-Anfragen; ein Play, das auf sein Laden wartete, startet
+  nur, wenn nichts Neueres kam. Früher spielte die Folge trotzdem los und stoppte 10 Minuten später mitten im Hören.
+- **Sprung (±15/30 s, Slider):** wird nach dem Laden nachgeholt (`_seekAfterLoad`).
+- **Abgebrochenes Laden ist kein Fehler** (`EngineErrorKind.interrupted`): Früher hielt die Fehlerbehandlung die
+  heruntergeladene Datei dann für kaputt und löschte sie.
+- **Kaltstart** (Bluetooth-/Auto-Taste startet die beendete App): `play()` holt erst die letzte Folge
+  (`restoreLastEpisode`, gemeinsamer Lauf mit dem App-Start) und spielt sie dann – früher tat „Play" nichts.
+Tests: Gruppe „requests during a slow load (bug 2026-12-01)" in `test/audio/podcast_audio_handler_test.dart`
+(`FakePlayerEngine.holdLoads`).
+
 ## Android-Besonderheiten
 - Manifest: Service `AudioService` (Typ `mediaPlayback`), `MediaButtonReceiver`, Rechte `WAKE_LOCK`, `FOREGROUND_SERVICE`,
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. `MainActivity` erbt von `AudioServiceActivity`.
 - `androidStopForegroundOnPause: false`: Der Dienst bleibt in der Pause im Vordergrund, weil Android 12+ (Samsung besonders)
   einen Neustart aus dem Hintergrund verbieten kann. Dafür beendet der Handler nach **10 Minuten Pause** selbst
-  (`stop()`): Player wird freigegeben, Benachrichtigung verschwindet, Position ist gespeichert.
+  (`stop()`): Player wird freigegeben, Benachrichtigung verschwindet, Position ist gespeichert. Das gilt auch für eine
+  Pause **durch das System** (Kopfhörer ab, Bluetooth weg, andere App, siehe „Audio-Fokus"): just_audio pausiert dann
+  selbst, am Handler vorbei; `_onEngineState` erkennt den Wechsel „spielt → pausiert" und macht dasselbe wie `pause()`
+  (Position mit der zuletzt gemeldeten Stelle speichern, 10-Minuten-Timer). Bis 2026-12-01 blieben Player und
+  Benachrichtigung danach bis zum Prozessende. Spielt es von selbst weiter (nach einem Anruf), endet der Timer.
 - App im Task-Switcher weggewischt: läuft weiter, wenn gerade gespielt wird, sonst `stop()`.
 - Benachrichtigungs-Symbole: `android/app/src/main/res/raw/keep.xml` verhindert, dass der Release-Build sie entfernt.
 - Cover in der Benachrichtigung kommen aus dem begrenzten `CoverCacheManager` und werden auf 512 px verkleinert.
@@ -216,6 +236,9 @@ VideoOutput.java (third_party/just_audio, PATCH.md) → SurfaceProducer → ders
     „Bild bei Video-Folgen" an ist).
   - Auf dem A05s geprüft (2026-11-12): Fenster erscheint, Tasten wirken, nach × spielt der Ton bis zum Folgenende.
   - Tests: Widget-Test „video episode: picture-in-picture only while a playing video is shown" (`FakePictureInPicture`).
+- **Vollbild schließt sich** erst, wenn das Bild **1 s** fehlt und weder ein Suchlauf noch ein Laden/eine Erholung läuft
+  (`videoCloseCheckDelay`, `handler.isScanning`/`isLoading`) – also bei einer Audio-Folge oder gestopptem Player, nicht
+  beim gedrückt gehaltenen Skip-Knopf oder nach einem Netz-Aussetzer (Bug 2026-12-01).
 - Tests: `test/audio/video_output_test.dart` (Anmelden, Hintergrund, Freigabe), Widget-Test „video episode: camera in
   the list, picture in the player, full screen" (`test/widget_test.dart`, mit `FakeVideoOutput`).
 
@@ -241,6 +264,8 @@ VideoOutput.java (third_party/just_audio, PATCH.md) → SurfaceProducer → ders
   Loslassen: Position wird **einmal** gespeichert (vorläufige Podcasts nichts) und, **wenn vorher Wiedergabe lief**, spielt
   sie exakt dort weiter (`_exactStart`); war sie pausiert, bleibt sie pausiert. Play/neue Folge während des Suchlaufs beenden
   ihn zuerst (`_finishScan`). Der Tooltip der Knöpfe löst nicht mehr per Langdruck aus (sonst gewänne er die Geste).
+  Wird der Knopf losgelassen, während das Audio noch gestoppt wird, endet der Suchlauf sofort (`_scanRequested`; bis
+  2026-12-01 lief er dann endlos weiter).
 
 ## Hörposition
 - Gespeichert: alle **5 s** während der Wiedergabe, bei Pause, Seek, Stopp und Folgenwechsel.

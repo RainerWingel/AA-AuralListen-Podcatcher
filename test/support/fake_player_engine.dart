@@ -48,6 +48,26 @@ class FakePlayerEngine implements PlayerEngine {
   /// Simulates slow loading (e.g. waiting for the network).
   Duration loadDelay = Duration.zero;
 
+  /// While true, loads wait until [finishLoad] – or are interrupted like
+  /// just_audio's by [stop] or the next [load] ("Loading interrupted").
+  bool holdLoads = false;
+  Completer<void>? _heldLoad;
+
+  /// Lets the held load go on.
+  void finishLoad() => _heldLoad?.complete();
+
+  /// A load is waiting for [finishLoad].
+  bool get loadHeld => _heldLoad != null && !_heldLoad!.isCompleted;
+
+  void _interruptHeldLoad() {
+    final held = _heldLoad;
+    if (held != null && !held.isCompleted) {
+      held.completeError(
+        const EngineException(EngineErrorKind.interrupted, 'interrupted'),
+      );
+    }
+  }
+
   EngineState _current = EngineState.idle;
   Duration _pos = Duration.zero;
   Duration? _dur;
@@ -107,7 +127,16 @@ class FakePlayerEngine implements PlayerEngine {
   }) async {
     calls.add('load');
     exactLoads.add(exactMp3Seeking);
+    _interruptHeldLoad();
     if (loadDelay > Duration.zero) await Future<void>.delayed(loadDelay);
+    if (holdLoads) {
+      final held = _heldLoad = Completer<void>();
+      try {
+        await held.future;
+      } finally {
+        if (identical(_heldLoad, held)) _heldLoad = null;
+      }
+    }
     final failOnce = failNextLoads > 0;
     if (failOnce) failNextLoads--;
     if (failOnce || failLoads || (failFileLoads && uri.isScheme('file'))) {
@@ -152,6 +181,7 @@ class FakePlayerEngine implements PlayerEngine {
   @override
   Future<void> stop() async {
     calls.add('stop');
+    _interruptHeldLoad();
     _dur = null;
     _setState(false, EngineProcessing.idle);
   }
