@@ -1,0 +1,7 @@
+• Novità: podcast video – immagine nel lettore, schermo intero, picture-in-picture; solo audio se vuoi
+• Novità: timer di spegnimento automatico di notte; scuoti per prolungare; «fino alla fine del capitolo»
+• Novità: salta intro/outro per podcast
+• Novità: orari cliccabili nelle note, capitoli nella barra
+• Novità: conduttori e ospiti, colore del lettore dalla copertina
+• Novità: pulsante segnalibro in Android Auto
+• Molte correzioni

@@ -1,0 +1,7 @@
+• Neu: Video-Podcasts – Bild im Player, Vollbild, Bild im Bild; auf Wunsch nur Ton
+• Neu: Auto-Sleep-Timer für die Nacht; Schütteln verlängert; „Bis Ende des Kapitels“
+• Neu: Intro/Outro je Podcast überspringen
+• Neu: Zeitstempel in Shownotes antippbar, Kapitel in der Suchleiste
+• Neu: Moderatoren und Gäste, Player-Farbe aus dem Cover
+• Neu: Lesezeichen-Taste in Android Auto
+• Viele Korrekturen für Player, Downloads und OPML-Import

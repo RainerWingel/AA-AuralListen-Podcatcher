@@ -1,0 +1,7 @@
+• New: video podcasts – picture in the player, full screen, picture-in-picture; sound only if you like
+• New: auto sleep timer for the night; shake to extend; "until end of chapter"
+• New: skip intro/outro per podcast
+• New: tappable timestamps in show notes, chapters in the seek bar
+• New: hosts and guests, player color from the cover
+• New: bookmark button in Android Auto
+• Many fixes for player, downloads and OPML import

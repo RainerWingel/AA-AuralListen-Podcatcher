@@ -1,0 +1,7 @@
+• Novo: podcasts em vídeo – imagem no player, tela cheia, picture-in-picture; só áudio se quiser
+• Novo: timer automático à noite; agitar para prolongar; "até o fim do capítulo"
+• Novo: pular abertura/encerramento por podcast
+• Novo: horários clicáveis nas notas, capítulos na barra de progresso
+• Novo: apresentadores e convidados, cor do player a partir da capa
+• Novo: botão de marcador no Android Auto
+• Muitas correções

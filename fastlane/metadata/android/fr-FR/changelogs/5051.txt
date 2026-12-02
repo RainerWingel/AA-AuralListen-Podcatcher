@@ -1,0 +1,7 @@
+• Nouveau : podcasts vidéo – image dans le lecteur, plein écran, image dans l'image ; son seul au choix
+• Nouveau : minuteur de sommeil automatique la nuit ; secouer pour prolonger ; « jusqu'à la fin du chapitre »
+• Nouveau : passer intro/outro par podcast
+• Nouveau : horodatages cliquables dans les notes, chapitres dans la barre de lecture
+• Nouveau : animateurs et invités, couleur du lecteur selon la pochette
+• Nouveau : bouton signet dans Android Auto
+• Nombreuses corrections

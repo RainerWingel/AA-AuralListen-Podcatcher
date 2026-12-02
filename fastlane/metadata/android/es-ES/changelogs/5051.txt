@@ -1,0 +1,7 @@
+• Nuevo: pódcasts de vídeo – imagen en el reproductor, pantalla completa, imagen en imagen; solo audio si quieres
+• Nuevo: temporizador automático por la noche; agitar para prolongar; «hasta el final del capítulo»
+• Nuevo: saltar intro/outro por pódcast
+• Nuevo: marcas de tiempo pulsables en las notas, capítulos en la barra
+• Nuevo: presentadores e invitados, color del reproductor según la portada
+• Nuevo: botón de marcador en Android Auto
+• Muchas correcciones
