@@ -1838,6 +1838,97 @@ void main() {
     });
   });
 
+  group('sleep timer until the chapter ends (user choice 2026-12-02)', () {
+    const starts = [Duration.zero, Duration(minutes: 2), Duration(minutes: 5)];
+    var lookups = 0;
+
+    Future<void> at(Duration position) async {
+      engine.emitPosition(position);
+      await pumpEventQueue();
+    }
+
+    setUp(() async {
+      await handler.dispose();
+      engine = FakePlayerEngine();
+      lookups = 0;
+      handler = PodcastAudioHandler(
+        engine: engine,
+        playback: PlaybackRepository(db, () => now),
+        settings: settings,
+        playlists: playlists,
+        chapterStarts: (_) async {
+          lookups++;
+          return starts;
+        },
+      );
+      await handler.playEpisode(episodeId);
+      handler.setSleepTimer(const SleepTimerAtChapterEnd());
+      await pumpEventQueue();
+    });
+
+    test('fades out in the last 30 s and pauses at the chapter end', () async {
+      await at(const Duration(minutes: 1));
+      expect(handler.sleepTimerState.remaining, const Duration(minutes: 1));
+      expect(engine.volumes, isEmpty, reason: 'no fade before the end');
+
+      await at(const Duration(minutes: 1, seconds: 45));
+      expect(engine.volume, inExclusiveRange(0, 1));
+      expect(handler.playbackState.value.playing, isTrue);
+
+      await at(const Duration(minutes: 2));
+      expect(handler.playbackState.value.playing, isFalse);
+      expect(handler.sleepTimerState.isActive, isFalse);
+      expect(engine.volume, 0, reason: 'full volume only with the next Play');
+      expect(lookups, 1);
+    });
+
+    test('the time left follows the speed', () async {
+      await handler.setSpeedChoice(2, forPodcastOnly: false);
+      await at(const Duration(minutes: 1));
+      expect(handler.sleepTimerState.remaining, const Duration(seconds: 30));
+    });
+
+    test('after a seek it waits for the end of the new chapter', () async {
+      await at(const Duration(minutes: 1));
+      await handler.seek(const Duration(minutes: 3));
+      await at(const Duration(minutes: 3));
+      expect(handler.sleepTimerState.remaining, const Duration(minutes: 2));
+      await at(const Duration(minutes: 4, seconds: 59));
+      expect(handler.playbackState.value.playing, isTrue);
+      await at(const Duration(minutes: 5));
+      expect(handler.playbackState.value.playing, isFalse);
+    });
+
+    test('a skipped next chapter: pauses before it, no jump', () async {
+      await handler.setChapterSkipped(
+        episodeId,
+        2 * 60000,
+        endMs: 5 * 60000,
+        skipped: true,
+      );
+      await at(const Duration(minutes: 2));
+      expect(handler.playbackState.value.playing, isFalse);
+      expect(engine.position, const Duration(minutes: 2));
+    });
+
+    test('in the last chapter it ends with the episode', () async {
+      final playlistId = (await db.select(db.playlists).getSingle()).id;
+      final ep2 = await addEpisode('2');
+      await playlists.add(playlistId, episodeId);
+      await playlists.add(playlistId, ep2);
+      await handler.playEpisode(episodeId, playlistId: playlistId);
+      await handler.seek(const Duration(minutes: 6));
+      await at(const Duration(minutes: 6));
+      expect(handler.playbackState.value.playing, isTrue);
+
+      engine.complete();
+      await pumpEventQueue();
+      expect((await episode()).status, EpisodeStatus.played);
+      expect(handler.currentEpisodeId, episodeId, reason: 'no next episode');
+      expect(handler.sleepTimerState.isActive, isFalse);
+    });
+  });
+
   group('skipped chapters (in memory)', () {
     Future<void> skip(int startMin, int? endMin, [int? id]) =>
         handler.setChapterSkipped(

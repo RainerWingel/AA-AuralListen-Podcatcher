@@ -3140,10 +3140,19 @@ void main() {
         '15 Minuten',
         '30 Minuten',
         '60 Minuten',
+        // The episode has chapters (user choice 2026-12-02).
+        'Bis Ende des Kapitels',
         'Bis Ende der Folge',
       ]) {
         expect(find.text(option), findsOneWidget);
       }
+      await tester.tap(find.text('Bis Ende des Kapitels'));
+      await settle(tester);
+      expect(handler.sleepTimerState.timer, isA<SleepTimerAtChapterEnd>());
+      // The test handler reads no chapters: no countdown yet.
+      expect(find.text('Bis Kapitelende'), findsOneWidget);
+      await tester.tap(find.text('Bis Kapitelende'));
+      await settle(tester);
       await tester.tap(find.text('15 Minuten'));
       await settle(tester);
       // Paused: the countdown waits.

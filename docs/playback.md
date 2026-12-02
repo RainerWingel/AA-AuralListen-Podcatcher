@@ -60,7 +60,8 @@ Tests: Gruppe „requests during a slow load (bug 2026-12-01)" in `test/audio/po
 Code: `lib/audio/sleep_timer.dart` (Einstellung), `PodcastAudioHandler` (Abschnitt „sleep timer"),
 Knopf in der festen Knopfreihe des Vollbild-Players (`PlayerActionBar`, `ui-ux.md`; Auswahl: `SleepTimerButton.choose`).
 - Auswahl: Aus · 5 · 15 · 30 · 60 Minuten · **Eigene Zeit…** (Zahlenfeld, ganze Minuten 1–3600, „Starten" nur bei
-  gültigem Wert; gesetzt steht dort „Eigene Zeit: n Minuten") · Bis Ende der Folge. Nur im Arbeitsspeicher.
+  gültigem Wert; gesetzt steht dort „Eigene Zeit: n Minuten") · **Bis Ende des Kapitels** (nur im Player, nur bei Folgen
+  mit Kapiteln) · Bis Ende der Folge. Nur im Arbeitsspeicher.
 - Auch der schon gewählte Eintrag reagiert auf Tippen (`toggleable`): „Eigene Zeit" lässt sich so ändern, eine feste
   Zeit startet neu.
 - **Minuten = Spielzeit:** Eine `Stopwatch` läuft nur während der Wiedergabe; in der Pause steht der Countdown.
@@ -80,6 +81,16 @@ Knopf in der festen Knopfreihe des Vollbild-Players (`PlayerActionBar`, `ui-ux.m
   Der 10-Minuten-Pause-Stopp gilt wie sonst; der Timer steht nach Ablauf auf „Aus"
 - **Bis Ende der Folge:** Die Folge endet regulär (gespielt, raus aus Playlists), aber die nächste Playlist-Folge startet
   **nicht**; danach „Aus". Gilt auch, wenn das Ende durch ein übersprungenes letztes Kapitel kommt.
+- **Bis Ende des Kapitels** (Benutzerwahl 2026-12-02, Recherche „I3", `SleepTimerAtChapterEnd`): pausiert, wo das
+  laufende Kapitel endet (Start des nächsten), danach „Aus". Kapitel-Starts liefert `ChapterService.chapterStarts`
+  (gleiche Quelle wie die Liste, also auch Kapitel aus den Shownotes); der Handler hält nur die Liste der aktuellen Folge
+  (`_sleepStarts`) und liest sie beim Setzen des Timers und bei Folgenwechsel neu. **Positionsbasiert, ohne eigenen
+  Timer:** `_onPosition` prüft vor dem Kapitel-Überspringen (ein übersprungenes nächstes Kapitel beendet das laufende
+  trotzdem – Pause vor dem Sprung). Ausblenden wie oben in den letzten 30 s **Spielzeit** (Restposition ÷ Tempo), nur
+  bei echten Stufen (≥ 0,5 %) wird `setVolume` gerufen; am Ende ggf. noch hart 0 %, dann Pause. Spulen/Kapitel antippen
+  (`seek`) → der Timer gilt für das Kapitel an der neuen Stelle. Restzeit (`sleepTimerState.remaining`) bis
+  Kapitelende ÷ Tempo – der Knopf zeigt „noch mm:ss", vor dem Laden der Kapitel „Bis Kapitelende". Im **letzten Kapitel**
+  endet er mit der Folge wie „Bis Ende der Folge" (keine nächste Playlist-Folge). Nicht beim Auto-Sleep-Timer wählbar.
 - Folgenwechsel lässt den Timer weiterlaufen. „Aus" bricht ihn ab.
 - **Verfällt nach 1 Stunde Stillstand** (Benutzerwunsch 2026-10-18): Wurde die Wiedergabe gestoppt und lief danach eine Stunde
   lang nichts (`sleepIdleExpiry`), gilt der Timer als abgelaufen – egal ob Minuten oder „Bis Ende der Folge". Sonst

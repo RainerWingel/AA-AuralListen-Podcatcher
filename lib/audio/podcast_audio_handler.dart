@@ -34,6 +34,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     this._onFinished,
     this._car,
     this._carConnected,
+    this._chapterStarts,
     DateTime Function()? now,
     this.stopAfterPause = const Duration(minutes: 10),
     this.stallCheckInterval = const Duration(seconds: 10),
@@ -82,6 +83,10 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Whether the phone is connected to Android Auto (CarConnection); the
   /// Auto-Sleep-Timer never starts then. Null = never connected (tests).
   final Future<bool> Function()? _carConnected;
+
+  /// Chapter starts of an episode (ChapterService.chapterStarts), for the
+  /// sleep timer "Bis Ende des Kapitels". Null in tests that do not need it.
+  final Future<List<Duration>> Function(int episodeId)? _chapterStarts;
 
   /// Wall-clock time (tests set it).
   final DateTime Function() _now;
@@ -195,6 +200,19 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// (no timer): see [_sleepTimerStale].
   DateTime? _sleepIdleSince;
   bool _volumeLowered = false;
+  double? _fadeVolumeSet;
+  bool _sleepAlarmRunning = false;
+
+  // Sleep timer "Bis Ende des Kapitels": the chapter starts of one episode
+  // (only the current one is kept) and which of them ends the timer.
+  List<Duration> _sleepStarts = const [];
+  int? _sleepStartsOf;
+  Future<void>? _sleepStartsLoading;
+
+  /// Index into [_sleepStarts] of the start that ends the timer; the length
+  /// means the end of the episode; null = decide at the next position
+  /// (after setting the timer, a seek or new chapters).
+  int? _sleepEndIndex;
   final _sleepStates = StreamController<SleepTimerState>.broadcast();
 
   /// Auto-Sleep-Timer: the night whose timer is running (null = the current
@@ -326,6 +344,10 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
                 ? duration - _sleepPlayed.elapsed
                 : Duration.zero,
           ),
+          SleepTimerAtChapterEnd() => SleepTimerState(
+            _sleepTimer,
+            remaining: _chapterSleepLeft(position, orEpisodeEnd: true),
+          ),
           final timer => SleepTimerState(timer),
         };
 
@@ -368,6 +390,11 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       ..reset();
     _sleepIdleSince = null; // a new timer starts the idle clock afresh
     _sleepTimer = timer;
+    _sleepEndIndex = null;
+    if (timer is SleepTimerAtChapterEnd) {
+      // Read anew: chapters may have arrived since (JSON after notes).
+      if (_episodeId case final id?) _loadSleepStarts(id, force: true);
+    }
     _updateSleepTimer(_engine.state.playing && _loaded);
     _emitSleepState();
   }
@@ -877,6 +904,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> seek(Duration position) async {
     final id = _episodeId;
     if (id == null) return;
+    _sleepEndIndex = null; // the chapter timer follows to the new chapter
     if (_loaded) {
       _knownPosition = position;
       try {
@@ -1377,6 +1405,13 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     if (id == null || !_loaded || _markedPlayed) return;
 
     final duration = _engine.duration;
+    // Before the chapter skip: a skipped next chapter still ends the
+    // chapter that is playing.
+    if (_sleepTimer is SleepTimerAtChapterEnd &&
+        _engine.state.playing &&
+        _chapterSleepReached(id, position)) {
+      return _onSleepAlarm();
+    }
     if (!_skipping) {
       final skip = chapterSkips.target(id, position);
       if (skip != null) return _skipTo(skip.to, duration);
@@ -1493,7 +1528,10 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       final id = _episodeId;
       // Sleep timer "Bis Ende der Folge": stay stopped, then it is off.
-      final sleepAtEnd = _sleepTimer is SleepTimerAtEpisodeEnd;
+      // The chapter timer in the last chapter ends with the episode too.
+      final sleepAtEnd =
+          _sleepTimer is SleepTimerAtEpisodeEnd ||
+          _sleepTimer is SleepTimerAtChapterEnd;
       final next = sleepAtEnd || !continuePlaylist
           ? null
           : await _nextInPlaylist();
@@ -1588,9 +1626,12 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> _volumeBeforePlay() async {
     if (!_volumeLowered) return;
     final timer = _sleepTimer;
-    final left = timer is SleepTimerAfter
-        ? timer.duration - _sleepPlayed.elapsed
-        : null;
+    final left = switch (timer) {
+      SleepTimerAfter(:final duration) => duration - _sleepPlayed.elapsed,
+      SleepTimerAtChapterEnd() => _chapterSleepLeft(position),
+      _ => null,
+    };
+    _fadeVolumeSet = null;
     if (left != null && left <= sleepFadeDuration) {
       await _engine.setVolume(_fadeVolumeFor(left));
     } else {
@@ -1618,8 +1659,93 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Pause (the volume is 0 already), then switch the timer off. Full volume
   /// comes back with the next Play.
   Future<void> _onSleepAlarm() async {
-    await pause();
-    _applySleepTimer(const SleepTimerOff());
+    // Position updates keep coming until the pause has taken effect.
+    if (_sleepAlarmRunning) return;
+    _sleepAlarmRunning = true;
+    try {
+      await pause();
+      _applySleepTimer(const SleepTimerOff());
+    } finally {
+      _sleepAlarmRunning = false;
+    }
+  }
+
+  /// Sleep timer "Bis Ende des Kapitels" while playing: fades out in the
+  /// last [sleepFadeDuration] before the chapter end; true when the end is
+  /// reached. Position based, so speed and seeking are taken into account
+  /// without a timer of its own.
+  bool _chapterSleepReached(int id, Duration position) {
+    if (_sleepStartsOf != id) {
+      _loadSleepStarts(id);
+      return false;
+    }
+    final left = _chapterSleepLeft(position);
+    if (left == null) return false; // ends with the episode (_complete)
+    if (left <= sleepFadeDuration) {
+      final volume = left <= Duration.zero ? 0.0 : _fadeVolumeFor(left);
+      final set = _fadeVolumeSet;
+      // Position updates come many times per second: only real steps.
+      if (set == null ||
+          (set - volume).abs() >= 0.005 ||
+          (volume == 0 && set > 0)) {
+        _fadeVolumeSet = volume;
+        _volumeLowered = true;
+        unawaited(_engine.setVolume(volume));
+      }
+    }
+    // Silent before the pause even if the updates came sparsely.
+    return left <= Duration.zero;
+  }
+
+  /// Playing time (at the current speed) until the chapter end the timer
+  /// waits for. Null when that is the end of the episode – with
+  /// [orEpisodeEnd] the time until then, if the length is known – or when
+  /// the chapters are not read yet.
+  Duration? _chapterSleepLeft(Duration position, {bool orEpisodeEnd = false}) {
+    if (_sleepStartsOf != _episodeId) return null;
+    final starts = _sleepStarts;
+    final index = _sleepEndIndex ??= switch (starts.indexWhere(
+      (s) => s > position,
+    )) {
+      -1 => starts.length,
+      final i => i,
+    };
+    final Duration end;
+    if (index < starts.length) {
+      end = starts[index];
+    } else {
+      final duration = _engine.duration ?? mediaItem.value?.duration;
+      if (!orEpisodeEnd || duration == null) return null;
+      end = duration;
+    }
+    final left = end - position;
+    return left.isNegative ? Duration.zero : left * (1 / _speed);
+  }
+
+  /// Reads the chapter starts of [id] for the chapter timer (only one list
+  /// is kept: the current episode's).
+  void _loadSleepStarts(int id, {bool force = false}) {
+    final source = _chapterStarts;
+    if (source == null || _sleepStartsLoading != null) return;
+    if (!force && _sleepStartsOf == id) return;
+    _sleepStartsLoading = () async {
+      try {
+        final starts = await source(id);
+        if (_episodeId != id) return;
+        _sleepStarts = starts;
+        _sleepStartsOf = id;
+        _sleepEndIndex = null;
+        _emitSleepState();
+      } on Exception {
+        // Chapters are optional: the timer then ends with the episode.
+        if (_episodeId == id) {
+          _sleepStarts = const [];
+          _sleepStartsOf = id;
+        }
+      } finally {
+        _sleepStartsLoading = null;
+      }
+    }();
   }
 
   void _cancelSleepTimers() {
@@ -1632,6 +1758,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   void _restoreVolume() {
     if (!_volumeLowered) return;
     _volumeLowered = false;
+    _fadeVolumeSet = null;
     unawaited(_engine.setVolume(1));
   }
 

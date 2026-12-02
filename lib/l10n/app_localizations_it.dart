@@ -1226,6 +1226,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sleepTimerInfoOff => 'Il timer di spegnimento è disattivato';
 
   @override
+  String get sleepTimerChapterEnd => 'Fino alla fine del capitolo';
+
+  @override
+  String get sleepTimerChapterEndShort => 'Fine capitolo';
+
+  @override
+  String get sleepTimerInfoChapterEnd =>
+      'Timer di spegnimento: fino alla fine del capitolo';
+
+  @override
   String get playbackBrokenDownload =>
       'Il download era danneggiato ed è stato eliminato. Ora l’episodio viene riprodotto in streaming.';
 

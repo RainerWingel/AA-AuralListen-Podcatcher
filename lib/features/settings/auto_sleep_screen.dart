@@ -19,6 +19,7 @@ String sleepTimerName(AppLocalizations l10n, SleepTimer timer) =>
         duration.inMinutes,
       ),
       SleepTimerAtEpisodeEnd() => l10n.sleepTimerEpisodeEnd,
+      SleepTimerAtChapterEnd() => l10n.sleepTimerChapterEnd,
       SleepTimerOff() => l10n.sleepTimerOff,
     };
 

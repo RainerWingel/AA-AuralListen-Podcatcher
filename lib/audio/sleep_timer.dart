@@ -20,8 +20,16 @@ class SleepTimerAtEpisodeEnd extends SleepTimer {
   const SleepTimerAtEpisodeEnd();
 }
 
-/// What the UI shows: the chosen timer and, for [SleepTimerAfter], the
-/// playing time left.
+/// Pause at the end of the chapter that is playing (user choice 2026-12-02,
+/// research "I3"). The last chapter ends with the episode: then it works
+/// like [SleepTimerAtEpisodeEnd].
+class SleepTimerAtChapterEnd extends SleepTimer {
+  const SleepTimerAtChapterEnd();
+}
+
+/// What the UI shows: the chosen timer and, for [SleepTimerAfter] and
+/// [SleepTimerAtChapterEnd] (once its chapters are known), the playing time
+/// left.
 class SleepTimerState {
   const SleepTimerState(this.timer, {this.remaining});
 

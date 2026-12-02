@@ -92,7 +92,17 @@ class SleepTimerButton {
 
   static Future<void> choose(BuildContext context, WidgetRef ref) async {
     final handler = ref.read(audioHandlerProvider);
-    final chosen = await pick(context, current: handler.sleepTimerState.timer);
+    final id = handler.currentEpisodeId;
+    // "Bis Ende des Kapitels" only for an episode with chapters (the player
+    // shows them, so they are loaded).
+    final hasChapters =
+        id != null &&
+        (ref.read(chaptersProvider(id)).value?.isNotEmpty ?? false);
+    final chosen = await pick(
+      context,
+      current: handler.sleepTimerState.timer,
+      chapterChoice: hasChapters,
+    );
     if (chosen != null) handler.setSleepTimer(chosen);
   }
 
@@ -111,16 +121,20 @@ class SleepTimerButton {
         ),
       ),
       SleepTimerAtEpisodeEnd() => l10n.sleepTimerInfoEpisodeEnd,
+      SleepTimerAtChapterEnd() => l10n.sleepTimerInfoChapterEnd,
     };
     showInfoSnackBar(ScaffoldMessenger.of(context), text);
   }
 
   /// The choice dialog; null = cancelled. Without [offChoice] there is no
-  /// "Aus" (Optionen → Auto-Sleep-Timer: its duration).
+  /// "Aus" (Optionen → Auto-Sleep-Timer: its duration). [chapterChoice]
+  /// offers "Bis Ende des Kapitels" (only in the player, for an episode with
+  /// chapters).
   static Future<SleepTimer?> pick(
     BuildContext context, {
     required SleepTimer current,
     bool offChoice = true,
+    bool chapterChoice = false,
     String? title,
   }) async {
     final l10n = AppLocalizations.of(context);
@@ -136,6 +150,7 @@ class SleepTimerButton {
       SleepTimerAfter() when customMinutes != null => 'custom',
       SleepTimerAfter(:final duration) => '${duration.inMinutes}',
       SleepTimerAtEpisodeEnd() => 'end',
+      SleepTimerAtChapterEnd() => 'chapter',
     };
     final chosen = await showDialog<String>(
       context: context,
@@ -170,6 +185,12 @@ class SleepTimerButton {
                         : l10n.sleepTimerCustomSet(customMinutes),
                   ),
                 ),
+                if (chapterChoice)
+                  RadioListTile(
+                    value: 'chapter',
+                    toggleable: true,
+                    title: Text(l10n.sleepTimerChapterEnd),
+                  ),
                 RadioListTile(
                   value: 'end',
                   toggleable: true,
@@ -197,6 +218,7 @@ class SleepTimerButton {
     return switch (chosen) {
       'off' => const SleepTimerOff(),
       'end' => const SleepTimerAtEpisodeEnd(),
+      'chapter' => const SleepTimerAtChapterEnd(),
       _ => SleepTimerAfter(Duration(minutes: int.parse(chosen))),
     };
   }

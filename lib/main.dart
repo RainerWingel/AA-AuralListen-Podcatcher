@@ -84,6 +84,8 @@ Future<void> main() async {
         coverUri: CoverCacheManager.instance.carCoverUri,
       ),
       carConnected: CarConnection.isConnected,
+      chapterStarts: (id) =>
+          container.read(chapterServiceProvider).chapterStarts(id),
     ),
     // Reuse the bounded cover cache instead of a second, separate image cache.
     cacheManager: CoverCacheManager.instance,

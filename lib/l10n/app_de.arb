@@ -723,6 +723,18 @@
     "description": "Info line on a long press of the sleep timer button."
   },
   "sleepTimerInfoOff": "Sleep-Timer ist aus",
+  "sleepTimerChapterEnd": "Bis Ende des Kapitels",
+  "@sleepTimerChapterEnd": {
+    "description": "Sleep timer choice: pause when the current chapter ends (offered only for episodes with chapters)."
+  },
+  "sleepTimerChapterEndShort": "Bis Kapitelende",
+  "@sleepTimerChapterEndShort": {
+    "description": "Sleep timer button label while the chapter-end timer runs and its time is not known yet."
+  },
+  "sleepTimerInfoChapterEnd": "Sleep-Timer: bis Ende des Kapitels",
+  "@sleepTimerInfoChapterEnd": {
+    "description": "Info line on a long press of the sleep timer button."
+  },
   "playbackBrokenDownload": "Der Download war beschädigt und wurde gelöscht. Die Folge wird jetzt gestreamt.",
   "playbackEpisodeGone": "Diese Folge ist beim Anbieter nicht mehr verfügbar.",
   "playbackUnsupported": "Diese Folge liegt in einem Format vor, das nicht abgespielt werden kann.",

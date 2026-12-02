@@ -1240,6 +1240,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sleepTimerInfoOff => 'Таймер сна выключен';
 
   @override
+  String get sleepTimerChapterEnd => 'До конца главы';
+
+  @override
+  String get sleepTimerChapterEndShort => 'До конца главы';
+
+  @override
+  String get sleepTimerInfoChapterEnd => 'Таймер сна: до конца главы';
+
+  @override
   String get playbackBrokenDownload =>
       'Загрузка была повреждена и удалена. Теперь выпуск воспроизводится онлайн.';
 

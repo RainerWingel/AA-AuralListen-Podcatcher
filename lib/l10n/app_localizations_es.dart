@@ -1228,6 +1228,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sleepTimerInfoOff => 'El temporizador está desactivado';
 
   @override
+  String get sleepTimerChapterEnd => 'Hasta el final del capítulo';
+
+  @override
+  String get sleepTimerChapterEndShort => 'Fin del capítulo';
+
+  @override
+  String get sleepTimerInfoChapterEnd =>
+      'Temporizador: hasta el final del capítulo';
+
+  @override
   String get playbackBrokenDownload =>
       'La descarga estaba dañada y se eliminó. Ahora el episodio se escucha en streaming.';
 

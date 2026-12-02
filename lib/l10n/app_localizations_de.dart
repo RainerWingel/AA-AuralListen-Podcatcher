@@ -1219,6 +1219,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sleepTimerInfoOff => 'Sleep-Timer ist aus';
 
   @override
+  String get sleepTimerChapterEnd => 'Bis Ende des Kapitels';
+
+  @override
+  String get sleepTimerChapterEndShort => 'Bis Kapitelende';
+
+  @override
+  String get sleepTimerInfoChapterEnd => 'Sleep-Timer: bis Ende des Kapitels';
+
+  @override
   String get playbackBrokenDownload =>
       'Der Download war beschädigt und wurde gelöscht. Die Folge wird jetzt gestreamt.';
 

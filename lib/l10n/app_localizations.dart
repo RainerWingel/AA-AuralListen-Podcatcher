@@ -2076,6 +2076,24 @@ abstract class AppLocalizations {
   /// **'Sleep-Timer ist aus'**
   String get sleepTimerInfoOff;
 
+  /// Sleep timer choice: pause when the current chapter ends (offered only for episodes with chapters).
+  ///
+  /// In de, this message translates to:
+  /// **'Bis Ende des Kapitels'**
+  String get sleepTimerChapterEnd;
+
+  /// Sleep timer button label while the chapter-end timer runs and its time is not known yet.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis Kapitelende'**
+  String get sleepTimerChapterEndShort;
+
+  /// Info line on a long press of the sleep timer button.
+  ///
+  /// In de, this message translates to:
+  /// **'Sleep-Timer: bis Ende des Kapitels'**
+  String get sleepTimerInfoChapterEnd;
+
   /// No description provided for @playbackBrokenDownload.
   ///
   /// In de, this message translates to:

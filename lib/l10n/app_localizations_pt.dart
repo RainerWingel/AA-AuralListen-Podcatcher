@@ -1218,6 +1218,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sleepTimerInfoOff => 'O timer de desligamento está desligado';
 
   @override
+  String get sleepTimerChapterEnd => 'Até o fim do capítulo';
+
+  @override
+  String get sleepTimerChapterEndShort => 'Fim do capítulo';
+
+  @override
+  String get sleepTimerInfoChapterEnd =>
+      'Timer de desligamento: até o fim do capítulo';
+
+  @override
   String get playbackBrokenDownload =>
       'O download estava corrompido e foi excluído. Agora o episódio é ouvido por streaming.';
 

@@ -1234,6 +1234,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sleepTimerInfoOff => 'Le minuteur de mise en veille est désactivé';
 
   @override
+  String get sleepTimerChapterEnd => 'Jusqu’à la fin du chapitre';
+
+  @override
+  String get sleepTimerChapterEndShort => 'Fin du chapitre';
+
+  @override
+  String get sleepTimerInfoChapterEnd =>
+      'Minuteur de mise en veille : jusqu’à la fin du chapitre';
+
+  @override
   String get playbackBrokenDownload =>
       'Le téléchargement était endommagé et a été supprimé. L’épisode est désormais lu en streaming.';
 

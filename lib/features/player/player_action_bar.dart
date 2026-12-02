@@ -93,6 +93,10 @@ class PlayerActionBar extends ConsumerWidget {
       SleepTimerOff() => l10n.sleepTimer,
       SleepTimerAfter() => l10n.sleepTimerLeft(formatClock(sleep.remaining!)),
       SleepTimerAtEpisodeEnd() => l10n.sleepTimerEpisodeEndShort,
+      SleepTimerAtChapterEnd() => switch (sleep.remaining) {
+        final left? => l10n.sleepTimerLeft(formatClock(left)),
+        null => l10n.sleepTimerChapterEndShort,
+      },
     };
 
     final speed = ref.watch(speedSettingProvider(podcastId)).speed;
