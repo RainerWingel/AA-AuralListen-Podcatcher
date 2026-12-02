@@ -95,7 +95,7 @@ war viel zu dünn und zu dunkel). **Abstände:** Play-Zeile → Knopfreihe 1 →
     Slider mit „verstrichen" / „-verbleibend" (Tippen auf die rechte Zeit wechselt zur Gesamtlänge und zurück, gemerkt
     in `settings['player.showTotalTime']`, Benutzerwunsch 2026-10-03; bei Tempo ≠ 1 zusätzlich „(-tatsächliche
     Restzeit)"). **Kapitel im Slider** (Benutzerwahl 2026-12-02, Recherche „D1", `chapter_track_shape.dart`): Hat die
-    Folge Kapitel (auch aus den Shownotes), ist die Leiste in Stücke je Kapitel geteilt – 2 px Lücke (nicht bei Stücken
+    Folge Kapitel (auch aus den Shownotes), ist die Leiste in **eckige** Stücke je Kapitel geteilt (Benutzerwunsch 2026-12-02: nicht gerundet) – 2 px Lücke (nicht bei Stücken
     unter 6 px), das laufende Kapitel 2 px dicker, „Skip"-Kapitel blass (35 %). Beim Ziehen zeigt eine Blase „Zeit ·
     Kapitel" (gekürzt auf 40 Zeichen, `RectangularSliderValueIndicatorShape`, bleibt am Rand im Bild). Ohne Kapitel
     die normale Leiste ohne Blase. Gilt auch im Vollbild-Video. Darunter −15 s / Play / +30 s (**gedrückt halten spult** alle 100 ms um 15 s, `playback.md`) und darunter **eine Reihe mit vier Knöpfen** (`PlayerActionBar`):

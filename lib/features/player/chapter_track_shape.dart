@@ -7,7 +7,8 @@ typedef ChapterSegment = ({Rect rect, bool current, bool skipped});
 
 /// Seek bar track split into the episode's chapters (user choice
 /// 2026-12-02, research "D1", docs/ui-ux.md): small gaps between chapters,
-/// the chapter playing a little thicker, chapters marked "Skip" faint.
+/// the chapter playing a little thicker, chapters marked "Skip" faint. The
+/// pieces are square, not rounded (user wish 2026-12-02).
 /// Only used for episodes with chapters; otherwise the normal track.
 class ChapterTrackShape extends SliderTrackShape with BaseSliderTrackShape {
   const ChapterTrackShape({
@@ -36,7 +37,7 @@ class ChapterTrackShape extends SliderTrackShape with BaseSliderTrackShape {
   static const skippedOpacity = 0.35;
 
   @override
-  bool get isRounded => true;
+  bool get isRounded => false;
 
   /// The pieces of [track] (ltr or rtl), with the thumb at [thumbX].
   static List<ChapterSegment> segments({
@@ -137,13 +138,9 @@ class ChapterTrackShape extends SliderTrackShape with BaseSliderTrackShape {
     )) {
       final rect = s.rect;
       if (rect.width <= 0) continue;
-      final radius = Radius.circular(rect.height / 2);
       Color faint(Color c) =>
           s.skipped ? c.withValues(alpha: c.a * skippedOpacity) : c;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, radius),
-        Paint()..color = faint(inactive),
-      );
+      canvas.drawRect(rect, Paint()..color = faint(inactive));
       // The heard part (towards the start of the episode).
       final heard = ltr
           ? Rect.fromLTRB(
@@ -159,10 +156,7 @@ class ChapterTrackShape extends SliderTrackShape with BaseSliderTrackShape {
               rect.bottom,
             );
       if (heard.width > 0) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(heard, radius),
-          Paint()..color = faint(active),
-        );
+        canvas.drawRect(heard, Paint()..color = faint(active));
       }
     }
   }
