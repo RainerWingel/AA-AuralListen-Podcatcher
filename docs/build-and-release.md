@@ -19,6 +19,9 @@
 - Verbindung per **WLAN-Debugging** (Kopplung einmalig mit `adb pair`). Nach Handy-Neustart oder WLAN-Wechsel
   „USB-Debugging über WLAN" wieder einschalten; `adb` findet das Gerät per mDNS. Prüfen: `adb devices`.
   Fehlt ein Gerät trotz eingeschaltetem WLAN-Debugging: `adb kill-server && adb start-server`, dann `adb connect`.
+  Meldet `adb pair <IP>:<Koppel-Port> <Code>` „protocol fault (couldn't read status message)": erst
+  `adb kill-server && adb start-server`, dann erneut koppeln (2026-12-02, half sofort). Danach liefert
+  `adb mdns services` den `_adb-tls-connect`-Dienst mit dem Verbindungs-Port für `adb connect`.
 - Per USB meldet das S25 kein ADB, solange die Samsung-Funktion „Automatische Blockierung" aktiv ist.
 - Samsung-Akkuoptimierung kann Hintergrund-Wiedergabe beenden: App unter
   Einstellungen → Akku → Hintergrundnutzungsgrenzen als „Nie im Standby" eintragen.
