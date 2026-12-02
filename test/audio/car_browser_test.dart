@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:aapodcastguru/audio/car_browser.dart';
+import 'package:aapodcastguru/data/bookmark_repository.dart';
 import 'package:aapodcastguru/data/car_repository.dart';
 import 'package:aapodcastguru/data/db/app_database.dart';
 import 'package:aapodcastguru/data/playback_repository.dart';
@@ -75,6 +76,57 @@ void main() {
   });
 
   tearDown(() => db.close());
+
+  test('bookmark from the car: date and time in the app language', () async {
+    final podcastId = await db
+        .into(db.podcasts)
+        .insert(
+          PodcastsCompanion.insert(
+            feedUrl: 'https://example.com/b',
+            title: 'B',
+            subscribedAt: now,
+          ),
+        );
+    final episodeId = await db
+        .into(db.episodes)
+        .insert(
+          EpisodesCompanion.insert(
+            podcastId: podcastId,
+            guid: 'b',
+            title: 'B1',
+            audioUrl: 'https://example.com/b.mp3',
+            addedAt: now,
+          ),
+        );
+    var language = 'de';
+    final withBookmarks = CarBrowser(
+      cars: CarRepository(db),
+      playlists: playlists,
+      playback: PlaybackRepository(db, () => now),
+      settings: settings,
+      l10n: () async => lookupAppLocalizations(Locale(language)),
+      coverUri: (_) async => null,
+      bookmarks: BookmarkRepository(db, () => now),
+      now: () => DateTime(2026, 12, 2, 21, 40),
+    );
+    expect(
+      await withBookmarks.addBookmark(episodeId, const Duration(seconds: 65)),
+      'Lesezeichen bei 1:05 gesetzt',
+    );
+    language = 'en';
+    await withBookmarks.addBookmark(episodeId, const Duration(seconds: 70));
+    final notes = [
+      for (final b in await (db.select(
+        db.bookmarks,
+      )..orderBy([(b) => OrderingTerm(expression: b.positionMs)])).get())
+        b.note,
+    ];
+    expect(notes.first, '2.12.2026 21:40');
+    // English: month first, 12-hour clock (intl may use a narrow space).
+    expect(notes.last, matches(RegExp(r'^12/2/2026 9:40\sPM$')));
+    // The button's label follows the language too.
+    expect(withBookmarks.bookmarkLabel, 'Add bookmark');
+  });
 
   test('the root has four tabs, none playable', () async {
     final tabs = await car.children(AudioService.browsableRootId);

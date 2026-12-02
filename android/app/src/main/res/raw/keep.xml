@@ -2,6 +2,7 @@
 <!-- Release builds strip resources that look unused. audio_service looks up its
      notification icons (play, pause, −15 s, +30 s) and our status bar icon by
      name at runtime, so keep them. Android Auto loads the tab icons by
-     address (android.resource://…/drawable/ic_car_*). -->
+     address (android.resource://…/drawable/ic_car_*); the bookmark button
+     (ic_car_bookmark) is looked up by name like the notification icons. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
     tools:keep="@drawable/audio_service_*,@drawable/ic_stat_podcast,@drawable/ic_car_*" />

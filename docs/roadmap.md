@@ -239,7 +239,8 @@ Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I
 - [x] Manifest-`meta-data` + `automotive_app_desc.xml`
 - [x] Menübaum: `getChildren` / `getMediaItem` / `playFromMediaId` im `PodcastAudioHandler`, „Weiterhören" (`recentRootId`)
 - [x] Tasten im Auto: −15 s / +30 s / Nächste Folge (−15/+30 liefert `audio_service` ab Android 13 als Custom Actions)
-- [ ] Optional: „Lesezeichen setzen" als Taste im Auto
+- [x] „Lesezeichen setzen" als Taste im Auto, Notiz = Datum + Uhrzeit (2026-12-02, `playback.md`)
+- [ ] Test der Lesezeichen-Taste mit der DHU (Benutzer, 2026-12-02)
 - [x] Cover per `ContentProvider` aus dem Cover-Cache
 - [x] Tests (Menübaum, Playlist wird aktiv, Listen, IDs); keine Streams/Timer → kein eigener Leak-Test nötig
 - [x] Datenschutzerklärung de/en: Übergabe von Titel/Cover an Android Auto auf dem Gerät

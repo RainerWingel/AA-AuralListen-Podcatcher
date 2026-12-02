@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Lesezeichen setzen" in Android Auto (Material Icons bookmark_add, Apache
+     License 2.0). Kept in release builds by res/raw/keep.xml (ic_car_*). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M21,7h-2v2h-2V7h-2V5h2V3h2v2h2V7zM19,21l-7,-3 -7,3V5c0,-1.1 0.9,-2 2,-2l7,0c-0.46,0.59 -0.82,1.25 -1.04,2H7v12.97l5,-2.14 5,2.14V11c0.71,0 1.37,-0.13 2,-0.36V21z"/>
+</vector>

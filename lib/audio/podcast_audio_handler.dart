@@ -724,6 +724,41 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     _broadcastState();
   }
 
+  /// Name of the car's bookmark button ([MediaControl.custom]).
+  static const bookmarkAction = 'bookmark';
+
+  /// Its icon (`res/drawable`, kept by `res/raw/keep.xml`).
+  static const bookmarkIcon = 'drawable/ic_car_bookmark';
+
+  /// How long the car shows "Lesezeichen bei … gesetzt".
+  static const carNoticeDuration = Duration(seconds: 4);
+
+  Timer? _carNoticeTimer;
+
+  @override
+  Future<dynamic> customAction(
+    String name, [
+    Map<String, dynamic>? extras,
+  ]) async {
+    if (name != bookmarkAction) return super.customAction(name, extras);
+    final episodeId = _episodeId;
+    final car = _car;
+    if (episodeId == null || !_loaded || car == null) return null;
+    // The position of the tap, before the database work.
+    final message = await car.addBookmark(episodeId, position);
+    await _showInCar(message);
+    // A confirmation, not an error: gone again after a moment, so the car
+    // does not show it with every later state change.
+    _carNoticeTimer?.cancel();
+    _carNoticeTimer = Timer(carNoticeDuration, () {
+      _carNoticeTimer = null;
+      if (_carError?.message != message) return;
+      _carError = null;
+      _broadcastState();
+    });
+    return null;
+  }
+
   @override
   Future<void> skipToNext() async {
     final next = await _nextInPlaylist();
@@ -1004,6 +1039,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Releases everything (tests and app shutdown).
   Future<void> dispose() async {
     _scanTimer?.cancel();
+    _carNoticeTimer?.cancel();
     _pauseTimer?.cancel();
     _finishedCleanUp?.cancel();
     _cancelSleepTimers();
@@ -2104,6 +2140,14 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
           if (playing) MediaControl.pause else MediaControl.play,
           MediaControl.fastForward,
           if (_activePlaylistId != null) MediaControl.skipToNext,
+          // Android Auto's bookmark button (user wish 2026-12-02); a custom
+          // action, so it is no notification button on older Android.
+          if (_car case final car? when _loaded)
+            MediaControl.custom(
+              androidIcon: bookmarkIcon,
+              label: car.bookmarkLabel,
+              name: bookmarkAction,
+            ),
         ],
         systemActions: {
           MediaAction.seek,

@@ -9,6 +9,7 @@ import 'package:aapodcastguru/audio/player_engine.dart';
 import 'package:aapodcastguru/audio/podcast_audio_handler.dart';
 import 'package:aapodcastguru/audio/sleep_timer.dart';
 import 'package:aapodcastguru/audio/stream_check.dart';
+import 'package:aapodcastguru/data/bookmark_repository.dart';
 import 'package:aapodcastguru/data/car_repository.dart';
 import 'package:aapodcastguru/data/db/app_database.dart';
 import 'package:aapodcastguru/data/playback_repository.dart';
@@ -2750,9 +2751,52 @@ void main() {
             settings: settings,
             l10n: () async => lookupAppLocalizations(const Locale('de')),
             coverUri: (_) async => null,
+            bookmarks: BookmarkRepository(db, () => now),
+            now: () => DateTime(2026, 12, 2, 21, 40),
           ),
         );
       });
+
+      MediaControl? bookmarkButton() => handler.playbackState.value.controls
+          .where(
+            (c) => c.customAction?.name == PodcastAudioHandler.bookmarkAction,
+          )
+          .firstOrNull;
+
+      test(
+        'bookmark button: date and time as the note, confirmation in the car '
+        '(user wish 2026-12-02)',
+        () async {
+          // Nothing loaded: no button, and a tap does nothing.
+          expect(bookmarkButton(), isNull);
+          await handler.customAction(PodcastAudioHandler.bookmarkAction);
+          expect(await db.select(db.bookmarks).get(), isEmpty);
+
+          await handler.playEpisode(episodeId);
+          final button = bookmarkButton()!;
+          expect(button.label, 'Lesezeichen setzen');
+          expect(button.androidIcon, PodcastAudioHandler.bookmarkIcon);
+
+          engine.emitPosition(const Duration(minutes: 12, seconds: 34));
+          await handler.customAction(PodcastAudioHandler.bookmarkAction);
+          final bookmark = await db.select(db.bookmarks).getSingle();
+          expect(bookmark.episodeId, episodeId);
+          expect(
+            bookmark.positionMs,
+            const Duration(minutes: 12, seconds: 34).inMilliseconds,
+          );
+          expect(bookmark.note, '2.12.2026 21:40');
+          final state = handler.playbackState.value;
+          expect(state.errorMessage, 'Lesezeichen bei 12:34 gesetzt');
+          // Only a notice: playback goes on.
+          expect(state.playing, isTrue);
+          expect(state.processingState, isNot(AudioProcessingState.error));
+
+          // Other custom actions are not bookmarks.
+          await handler.customAction('other');
+          expect(await db.select(db.bookmarks).get(), hasLength(1));
+        },
+      );
 
       test(
         '"Hey Google, spiele AuralListen": the last episode goes on',

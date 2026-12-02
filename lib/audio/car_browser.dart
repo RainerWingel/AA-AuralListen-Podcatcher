@@ -1,5 +1,9 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 
+import '../core/formatting.dart';
+import '../data/bookmark_repository.dart';
 import '../data/car_repository.dart';
 import '../data/db/app_database.dart';
 import '../data/playback_repository.dart';
@@ -29,7 +33,10 @@ class CarBrowser {
     required this._settings,
     required this._l10n,
     required this._coverUri,
-  });
+    this._bookmarks,
+    DateTime Function()? now,
+    this._bookmarkLabel = 'Lesezeichen setzen',
+  }) : _now = now ?? DateTime.now;
 
   final CarRepository _cars;
   final PlaylistRepository _playlists;
@@ -42,6 +49,28 @@ class CarBrowser {
   /// A `content://` address the car can load for a cover, or null when the
   /// cover is not in the cover cache (nothing is downloaded for the car).
   final Future<Uri?> Function(String imageUrl) _coverUri;
+
+  final BookmarkRepository? _bookmarks;
+  final DateTime Function() _now;
+
+  /// Label of the bookmark button in the car. The handler builds its buttons
+  /// synchronously, so the text in the current language is kept here and
+  /// refreshed whenever the car reads texts.
+  String get bookmarkLabel => _bookmarkLabel;
+  String _bookmarkLabel;
+
+  /// The car's bookmark button (user wish 2026-12-02, docs/playback.md):
+  /// a bookmark at [position] with the date and time as its note, written
+  /// in the app's language – nobody types a note while driving. Returns the
+  /// confirmation the car shows.
+  Future<String> addBookmark(int episodeId, Duration position) async {
+    final l10n = await _l10n();
+    _bookmarkLabel = l10n.bookmarkAdd;
+    await initializeDateFormatting(l10n.localeName);
+    final note = DateFormat.yMd(l10n.localeName).add_jm().format(_now());
+    await _bookmarks?.add(episodeId, position, note: note);
+    return l10n.bookmarkAdded(formatClock(position));
+  }
 
   /// Most episodes per list; the car shortens long lists while driving anyway.
   static const maxEpisodes = 50;
@@ -327,6 +356,7 @@ class CarBrowser {
 
   Future<List<MediaItem>> _tabs() async {
     final l10n = await _l10n();
+    _bookmarkLabel = l10n.bookmarkAdd;
     MediaItem tab(String id, String title, String icon, {int? style}) =>
         MediaItem(
           id: id,

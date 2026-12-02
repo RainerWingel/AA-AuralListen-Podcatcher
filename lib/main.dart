@@ -16,6 +16,7 @@ import 'audio/shake_sensor.dart';
 import 'audio/stream_check.dart';
 import 'core/app_language.dart';
 import 'core/error_log.dart';
+import 'data/bookmark_repository.dart';
 import 'data/car_repository.dart';
 import 'data/db/app_database.dart';
 import 'data/history_repository.dart';
@@ -83,6 +84,8 @@ Future<void> main() async {
         // The language may change while the app runs.
         l10n: currentL10n,
         coverUri: CoverCacheManager.instance.carCoverUri,
+        bookmarks: BookmarkRepository(db, DateTime.now),
+        bookmarkLabel: l10n.bookmarkAdd,
       ),
       carConnected: CarConnection.isConnected,
       chapterStarts: (id) =>

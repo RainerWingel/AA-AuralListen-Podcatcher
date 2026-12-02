@@ -491,6 +491,8 @@ die geladene Folge. Vorläufige Podcasts haben keine Einstellungen, also nichts 
   Tippen spielt die Folge **genau** ab dieser Stelle (`playEpisode(startAt:)`, auch wenn sie schon gespielt war).
 - Langes Drücken bearbeitet die Notiz, Papierkorb löscht – **nach Rückfrage** „Lesezeichen löschen? „Notiz/Zeit“ wirklich
   löschen?" (Benutzerwunsch 2026-10-10), danach Infobox. Gilt in der Folgen- und der globalen Liste (`BookmarkTile`).
+- Im **Android Auto** setzt eine eigene Taste ein Lesezeichen ohne Rückfrage, Notiz = Datum und Uhrzeit (siehe
+  „Android Auto").
 - Lesezeichen bleiben erhalten, wenn die Audiodatei per Eviction gelöscht wurde (dann wird gestreamt); beim Abo-Kündigen
   werden sie mit den Folgen gelöscht.
 
@@ -530,7 +532,15 @@ Gruppe „Android Auto" in `podcast_audio_handler_test.dart`.
 - **Tasten im Auto:** Play/Pause, −15 s, +30 s, mit aktiver Playlist zusätzlich ⏮ ⏭. −15/+30 macht `audio_service`
   ab Android 13 selbst zu „Custom Actions" – genau die zeigt Android Auto. `MediaAction.skipToNext` wird nur mit aktiver
   Playlist gemeldet (vorher immer): ohne Playlist tat ⏭ nichts, stand aber im Auto und in den System-Mediensteuerungen.
-  „Lesezeichen setzen" im Auto: noch nicht (optional, `roadmap.md`).
+- **Lesezeichen-Taste im Auto** (Benutzerwunsch 2026-12-02): eigene Taste (`MediaControl.custom`, Name `bookmark`,
+  Symbol `drawable/ic_car_bookmark`, über `res/raw/keep.xml` im Release-Build behalten), sobald eine Folge geladen ist.
+  Tippen setzt sofort ein Lesezeichen an der aktuellen Stelle, **Notiz = Datum und Uhrzeit in der App-Sprache**
+  (`DateFormat.yMd().add_jm()`, z. B. „2.12.2026 21:40" bzw. „12/2/2026 9:40 PM"; tippen kann man beim Fahren nicht),
+  `CarBrowser.addBookmark`. Bestätigung „Lesezeichen bei 12:34 gesetzt" als Meldung im Auto (nicht-fatale
+  Fehlermeldung der Mediensitzung, Wiedergabe läuft weiter), nach 4 s wieder entfernt. Die Beschriftung folgt der
+  App-Sprache (aktualisiert, sobald das Auto Texte liest). Wo Android Auto die Taste zeigt (Leiste oder Überlauf „…"),
+  entscheidet es selbst nach Platz. Als Custom Action erscheint sie ab Android 13 auch in den Mediensteuerungen des
+  Handys (Benachrichtigung, Sperrbildschirm); auf älterem Android nicht.
 - **Texte** der Reiter folgen der App-Sprache, auch nach einem Wechsel ohne Neustart (`l10n` wird je Abruf gelesen).
 - **Bewusst nicht im Auto:** Downloads starten/löschen, als gespielt markieren, Einstellungen, Suche nach neuen Podcasts.
 - **Cover:** Android Auto lädt Bilder nur über `content://`. `CoverProvider` (Kotlin) liefert Dateien **nur** aus dem

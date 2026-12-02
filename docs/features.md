@@ -44,7 +44,7 @@ Portugiesisch (Brasilien), Russisch und Italienisch (Abfrage beim ersten Start, 
 | F37 | Bedienfeld-Farbe aus dem Cover | Optionen → Design: Aus dem Cover (Standard) / App-Farbe; blasse Cover behalten die App-Farbe → `ui-ux.md` |
 | F36 | Kapitel im Slider | Suchleiste in Kapitel-Stücke geteilt, laufendes dicker, „Skip" blass, Blase „Zeit · Kapitel" beim Ziehen → `ui-ux.md` |
 | F35 | Intro/Outro überspringen | je Podcast 10–120 s oder eigene Zeit; Start hinter dem Intro, am Outro zu Ende gehört → `playback.md` |
-| F31 | Android Auto | Menü Playlists / Neu / Downloads / Abos, Player-Tasten im Auto, Cover aus dem Cache → `playback.md` |
+| F31 | Android Auto | Menü Playlists / Neu / Downloads / Abos, Player-Tasten im Auto (auch Lesezeichen, Notiz = Datum + Uhrzeit), Cover aus dem Cache → `playback.md` |
 
 ## Soll (M6–M7)
 | # | Funktion | Details |
