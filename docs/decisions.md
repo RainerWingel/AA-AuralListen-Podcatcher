@@ -315,4 +315,5 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-02 · **Cover-Farbe selbst bestimmen statt `ColorScheme.fromImageProvider`** (Benutzerwahl D2) · Flutters
   Funktion fällt bei grauen Covern stillschweigend auf Google-Blau zurück – nicht unterscheidbar von einem blauen Cover.
   Eigene kleine Auswertung (`seedFromRgba`, kein Paket) erkennt blasse Cover und lässt dann die App-Farbe; das Schema
-  entsteht wie bei der App-Farbe mit `ColorScheme.fromSeed`. Standard bleibt „App-Farbe".
+  entsteht wie bei der App-Farbe mit `ColorScheme.fromSeed`. Standard zuerst „App-Farbe", auf Benutzerwunsch
+  (2026-12-02, nach dem Praxistest) „Aus dem Cover"; gespeichert wird nur die Abweichung `app`.

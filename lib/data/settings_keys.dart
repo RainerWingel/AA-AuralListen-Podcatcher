@@ -43,8 +43,9 @@ abstract final class SettingsKeys {
   /// timer). Missing = on, every night 22:00–04:00, 30 minutes.
   static const autoSleep = 'player.autoSleep';
 
-  /// Color of the player's control panel: `cover` = main color of the cover
-  /// (Optionen → Design, docs/ui-ux.md); missing = app color.
+  /// Color of the player's control panel: `app` = app color; missing = main
+  /// color of the cover (Optionen → Design, docs/ui-ux.md; default since the
+  /// user's wish 2026-12-02).
   static const panelColor = 'ui.panelColor';
 
   /// Shaking the phone extends a running sleep timer: `false` = off

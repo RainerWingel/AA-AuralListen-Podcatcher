@@ -282,7 +282,7 @@ Cover-Farben (grell, sehr dunkel, sehr blass) hält
   die Textfarbe auf jedem 12-px-Bereich mindestens 6:1 Kontrast (`panel_background_test.dart`, WCAG AA wäre 4,5:1).
   Neue Designs: in `PanelDesign` und `PanelDesignPainter` ergänzen, Namen in beiden ARB-Dateien, Test läuft automatisch.
 - **„Farbe des Bedienfelds"** (Benutzerwahl 2026-12-02, Recherche „D2"; unter den Bedienfeld-Designs): **App-Farbe**
-  (Standard) / **Aus dem Cover** (`settings['ui.panelColor']` = `cover`). Mit „Aus dem Cover" bekommt das Bedienfeld im
+  (`settings['ui.panelColor']` = `app`) / **Aus dem Cover** (Standard seit Benutzerwunsch 2026-12-02, Schlüssel fehlt). Mit „Aus dem Cover" bekommt das Bedienfeld im
   Vollbild-Player (Play-Knopf, Regler mit Kapitel-Stücken, Kapitel-Zeile, Knopfreihe, Muster des Designs) ein Farbschema
   aus der Hauptfarbe des **Folgen-Covers** (`ColorScheme.fromSeed`, wie die App-Farbe – also dieselben Kontrast-Regeln);
   der Rest des Players (Titel, Beschreibung, geblurrter Hintergrund) bleibt wie er ist. Farbwechsel beim Folgenwechsel

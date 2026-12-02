@@ -244,7 +244,7 @@ class _PanelColorChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final fromCover = ref.watch(panelColorFromCoverProvider).value ?? false;
+    final fromCover = ref.watch(panelColorFromCoverProvider).value ?? true;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
@@ -270,8 +270,8 @@ class _PanelColorChoice extends ConsumerWidget {
               final settings = ref.read(settingsRepositoryProvider);
               unawaited(
                 v.single
-                    ? settings.set(SettingsKeys.panelColor, 'cover')
-                    : settings.remove(SettingsKeys.panelColor),
+                    ? settings.remove(SettingsKeys.panelColor)
+                    : settings.set(SettingsKeys.panelColor, 'app'),
               );
             },
           ),

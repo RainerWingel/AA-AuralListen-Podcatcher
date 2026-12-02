@@ -2775,18 +2775,10 @@ void main() {
         ).read(podcastRepositoryProvider).subscribe('https://example.com/feed'),
       );
       await settle(tester);
-      await tester.tap(find.widgetWithText(NavigationDestination, 'Optionen'));
-      await settle(tester);
-      await openDesign(tester);
-      final cover = find.text('Aus dem Cover');
-      await tester.scrollUntilVisible(cover, 200);
-      await settle(tester);
-      await tester.tap(cover);
-      await settle(tester);
-      expect(await stored(), 'cover');
-
-      // A cover that cannot be read (no network in tests) keeps the app
-      // color – the player opens normally.
+      // Default (nothing stored) = cover color. A cover that cannot be read
+      // (no network in tests) keeps the app color – the player opens
+      // normally.
+      expect(await stored(), isNull);
       await tester.tap(find.widgetWithText(NavigationDestination, 'Start'));
       await settle(tester);
       await tester.tap(find.text('Erste Folge'));
@@ -2804,10 +2796,16 @@ void main() {
 
       await tester.tap(find.widgetWithText(NavigationDestination, 'Optionen'));
       await settle(tester);
-      final app = find.text('App-Farbe');
-      await tester.scrollUntilVisible(app, 200);
+      await openDesign(tester);
+      final cover = find.text('Aus dem Cover');
+      await tester.scrollUntilVisible(cover, 200);
       await settle(tester);
-      await tester.tap(app);
+      // "App-Farbe" is also the heading of the app color section above.
+      await tester.tap(find.text('App-Farbe').last);
+      await settle(tester);
+      expect(await stored(), 'app');
+
+      await tester.tap(cover);
       await settle(tester);
       expect(await stored(), isNull);
 
