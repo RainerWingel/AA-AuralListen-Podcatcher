@@ -107,6 +107,7 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.go(Routes.history),
           ),
           const _AutoSleepTile(),
+          const _SleepShakeTile(),
           const _FinishedRemovalTile(),
           const _VideoPictureTile(),
           const _VideoPipTile(),
@@ -238,6 +239,32 @@ class _VideoPipTile extends ConsumerWidget {
                     : settings.set(SettingsKeys.videoPip, 'false'),
               );
             },
+    );
+  }
+}
+
+/// "Schütteln verlängert den Sleep-Timer" (docs/playback.md).
+class _SleepShakeTile extends ConsumerWidget {
+  const _SleepShakeTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final on = ref.watch(sleepShakeOnProvider).value ?? true;
+    return SwitchListTile(
+      secondary: const Icon(Icons.vibration),
+      title: Text(l10n.sleepShake),
+      subtitle: Text(l10n.sleepShakeHint),
+      isThreeLine: true,
+      value: on,
+      onChanged: (value) {
+        final settings = ref.read(settingsRepositoryProvider);
+        unawaited(
+          value
+              ? settings.remove(SettingsKeys.sleepShake)
+              : settings.set(SettingsKeys.sleepShake, 'false'),
+        );
+      },
     );
   }
 }

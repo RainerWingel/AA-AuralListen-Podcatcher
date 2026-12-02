@@ -1236,6 +1236,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Timer di spegnimento: fino alla fine del capitolo';
 
   @override
+  String get sleepTimerExtended => 'Timer di spegnimento prolungato';
+
+  @override
+  String get sleepShake => 'Scuoti per prolungare il timer';
+
+  @override
+  String get sleepShakeHint =>
+      'Mentre il timer di spegnimento è attivo, una breve scossa del telefono fa ripartire il tempo – con «Fino alla fine del capitolo» un capitolo in più.';
+
+  @override
   String get playbackBrokenDownload =>
       'Il download era danneggiato ed è stato eliminato. Ora l’episodio viene riprodotto in streaming.';
 

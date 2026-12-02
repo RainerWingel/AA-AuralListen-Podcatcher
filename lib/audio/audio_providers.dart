@@ -105,6 +105,27 @@ final autoSleepStartsProvider = StreamProvider.autoDispose<AutoSleepStart>(
       ref.watch(audioHandlerProvider).autoSleepStarts.map(AutoSleepStart.new),
 );
 
+/// Shaking extended the sleep timer (info box, haptic feedback).
+final sleepExtensionsProvider = StreamProvider.autoDispose<SleepExtension>(
+  (ref) =>
+      ref.watch(audioHandlerProvider).sleepExtensions.map(SleepExtension.new),
+);
+
+/// One extension; without `==` so two in a row both show.
+class SleepExtension {
+  SleepExtension(this.timer);
+
+  final SleepTimer timer;
+}
+
+/// "Schütteln verlängert den Sleep-Timer" (Optionen → Hören); missing = on.
+final sleepShakeOnProvider = StreamProvider<bool>(
+  (ref) => ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsKeys.sleepShake)
+      .map((value) => value != 'false'),
+);
+
 /// One automatic start; without `==` so two starts in a row both show.
 class AutoSleepStart {
   AutoSleepStart(this.timer);

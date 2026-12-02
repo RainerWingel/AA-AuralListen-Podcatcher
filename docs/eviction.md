@@ -157,6 +157,13 @@ Downloads-Tab: „x von y belegt" + Balken, jede Datei mit Größe, 🧹 „Jetz
   innerhalb einer Minute nur einmal. Nur auf dem Gerät; Optionen → Info → „Fehlerprotokoll speichern" (Speichern-Dialog). ✅
 - Sleep-Timer: ein `Timer` bis 30 s vor Ablauf, dann einer fürs Ausblenden – beide nur während der Wiedergabe,
   in `dispose()` beendet; Stream in `dispose()` geschlossen. ✅
+- Sleep-Timer „Bis Ende des Kapitels": **kein** eigener Timer (prüft in `_onPosition`); gemerkt wird nur die
+  Kapitel-Start-Liste der aktuellen Folge (eine Liste, beim Folgenwechsel ersetzt). ✅
+- Schütteln (`ShakeDetector.kt`): Sensor nur angemeldet, solange `ShakeSensor.shakes` einen Zuhörer hat (nur bei
+  Minuten-/Kapitel-Timer während der Wiedergabe), Abo in `dispose()` beendet (Test `dispose switches the sensor off`).
+  Das Kotlin-Objekt hält nur den App-Kontext und den Kanal der Engine – **nie die Activity** –, damit es bei
+  ausgeschaltetem Bildschirm weiterläuft, ohne sie festzuhalten; ein einziger Engine-Lebenszyklus-Zuhörer meldet den
+  Sensor ab, wenn die Engine endet. ✅
 - Auto-Sleep-Timer: **kein** eigener Timer – geprüft wird nur beim Play in der App; gemerkt werden zwei
   Zeitpunkte (Fensterbeginn); der `autoSleepStarts`-Stream wird in `dispose()` geschlossen (Test). ✅
 - Hänger-Erkennung: Timer existiert nur während der Wiedergabe; Timer und `problems`-Stream werden in `dispose()`

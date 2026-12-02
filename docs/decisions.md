@@ -303,3 +303,8 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   Kapitel werden nicht neu gesucht). Berechnet beim Anzeigen aus `episode_notes` (kurz, eine Abfrage). Mindestens 3
   Zeilen, streng aufsteigend, damit verstreute Zeiten im Fließtext keine Kapitel werden. Uhrzeiten („20:15 Uhr“) und
   Zeiten hinter dem Ende werden nicht antippbar.
+- 2026-12-02 · **Schütteln ohne Paket und ohne Berechtigung** (Benutzerwahl I2) · Beschleunigungssensor direkt in
+  Kotlin (`ShakeDetector.kt`) statt `sensors_plus`/`shake`-Paket; Bestätigung per System-Haptik (`HapticFeedback`) statt
+  `Vibrator` – Letzteres bräuchte die Berechtigung `VIBRATE`, der Bericht versprach „keine Berechtigung". Nachteil: Bei
+  ausgeschalteter „Berührungsvibration" im System fehlt das Ruckeln; die Lautstärke springt aber hörbar auf 100 %.
+  Sensor nur bei laufendem Minuten-/Kapitel-Timer während der Wiedergabe.

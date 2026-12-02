@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -67,6 +70,12 @@ class AppShell extends ConsumerWidget {
           onPressed: ref.read(audioHandlerProvider).cancelAutoSleepTimer,
         ),
       );
+    });
+    ref.listen(sleepExtensionsProvider, (_, next) {
+      if (next.value == null) return;
+      // Felt even with the screen off (system haptics, no permission).
+      unawaited(HapticFeedback.heavyImpact());
+      showInfoSnackBar(ScaffoldMessenger.of(context), l10n.sleepTimerExtended);
     });
     final progress = ref.watch(refreshProgressProvider).value;
     return Scaffold(

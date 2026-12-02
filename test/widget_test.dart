@@ -856,7 +856,8 @@ void main() {
       await tester.tap(find.widgetWithText(NavigationDestination, 'Optionen'));
       await settle(tester);
       final tile = find.text('Fertige Folgen aus Playlist entfernen');
-      await tester.ensureVisible(tile);
+      // Further down the lazy list (built only when scrolled to).
+      await tester.scrollUntilVisible(tile, 200);
       await settle(tester);
       expect(
         find.descendant(
@@ -3733,6 +3734,9 @@ void main() {
         'Bild bei Video-Folgen',
       );
       await tester.scrollUntilVisible(pictureSwitch, 200);
+      // Away from the mini player at the bottom edge.
+      await tester.drag(pictureSwitch, const Offset(0, -150));
+      await settle(tester);
       await tester.tap(pictureSwitch);
       await settle(tester);
       expect(
@@ -3755,6 +3759,37 @@ void main() {
       await settle(tester);
       expect(find.byType(VideoPicture), findsOneWidget);
       expect(video.users, 1);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'Optionen: shaking extends the sleep timer (switch)',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await tester.tap(find.text('Optionen'));
+      await settle(tester);
+      final shakeSwitch = find.widgetWithText(
+        SwitchListTile,
+        'Schütteln verlängert den Sleep-Timer',
+      );
+      await tester.scrollUntilVisible(shakeSwitch, 200);
+      expect(tester.widget<SwitchListTile>(shakeSwitch).value, isTrue);
+      await tester.tap(shakeSwitch);
+      await settle(tester);
+      expect(
+        await tester.runAsync(
+          () => SettingsRepository(db).get(SettingsKeys.sleepShake),
+        ),
+        'false',
+      );
+      expect(tester.widget<SwitchListTile>(shakeSwitch).value, isFalse);
 
       await disposeApp(tester);
     },

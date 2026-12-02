@@ -1929,6 +1929,107 @@ void main() {
     });
   });
 
+  group('shaking extends the sleep timer (user choice 2026-12-02)', () {
+    const starts = [Duration.zero, Duration(minutes: 2), Duration(minutes: 5)];
+    late StreamController<void> shakes;
+    late List<SleepTimer> extended;
+
+    Future<void> shake() async {
+      shakes.add(null);
+      await pumpEventQueue();
+    }
+
+    setUp(() async {
+      await handler.dispose();
+      engine = FakePlayerEngine();
+      shakes = StreamController<void>.broadcast();
+      handler = PodcastAudioHandler(
+        engine: engine,
+        playback: PlaybackRepository(db, () => now),
+        settings: settings,
+        playlists: playlists,
+        chapterStarts: (_) async => starts,
+        shakes: shakes.stream,
+      );
+      extended = [];
+      handler.sleepExtensions.listen(extended.add);
+      await handler.playEpisode(episodeId);
+    });
+
+    tearDown(() => shakes.close());
+
+    test('the sensor runs only while a timer runs and audio plays', () async {
+      expect(shakes.hasListener, isFalse, reason: 'no timer');
+      handler.setSleepTimer(const SleepTimerAfter(Duration(minutes: 10)));
+      expect(shakes.hasListener, isTrue);
+      await handler.pause();
+      expect(shakes.hasListener, isFalse, reason: 'paused');
+      await handler.play();
+      expect(shakes.hasListener, isTrue);
+      handler.setSleepTimer(const SleepTimerAtEpisodeEnd());
+      expect(shakes.hasListener, isFalse, reason: 'nothing to extend');
+      handler.setSleepTimer(const SleepTimerAtChapterEnd());
+      expect(shakes.hasListener, isTrue);
+      handler.setSleepTimer(const SleepTimerOff());
+      expect(shakes.hasListener, isFalse);
+    });
+
+    test('not with the setting off', () async {
+      await settings.set(SettingsKeys.sleepShake, 'false');
+      await pumpEventQueue();
+      handler.setSleepTimer(const SleepTimerAfter(Duration(minutes: 10)));
+      expect(shakes.hasListener, isFalse);
+      await settings.remove(SettingsKeys.sleepShake);
+      await pumpEventQueue();
+      expect(shakes.hasListener, isTrue);
+    });
+
+    test('minutes start again with their full time', () async {
+      handler.setSleepTimer(const SleepTimerAfter(Duration(minutes: 10)));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(
+        handler.sleepTimerState.remaining,
+        lessThan(const Duration(minutes: 10)),
+      );
+      await shake();
+      expect(
+        handler.sleepTimerState.remaining,
+        greaterThan(const Duration(minutes: 9, seconds: 59)),
+      );
+      expect(extended.single, isA<SleepTimerAfter>());
+    });
+
+    test('the chapter timer waits one chapter longer, full volume', () async {
+      handler.setSleepTimer(const SleepTimerAtChapterEnd());
+      await pumpEventQueue();
+      engine.emitPosition(const Duration(minutes: 1, seconds: 45));
+      await pumpEventQueue();
+      expect(engine.volume, lessThan(1));
+
+      await shake();
+      expect(engine.volume, 1);
+      expect(
+        handler.sleepTimerState.remaining,
+        const Duration(minutes: 3, seconds: 15),
+      );
+      engine.emitPosition(const Duration(minutes: 2));
+      await pumpEventQueue();
+      expect(handler.playbackState.value.playing, isTrue);
+
+      // In the last chapter there is nothing to add.
+      await shake();
+      expect(extended, hasLength(2));
+      await shake();
+      expect(extended, hasLength(2));
+    });
+
+    test('dispose switches the sensor off', () async {
+      handler.setSleepTimer(const SleepTimerAfter(Duration(minutes: 10)));
+      await handler.dispose();
+      expect(shakes.hasListener, isFalse);
+    });
+  });
+
   group('skipped chapters (in memory)', () {
     Future<void> skip(int startMin, int? endMin, [int? id]) =>
         handler.setChapterSkipped(

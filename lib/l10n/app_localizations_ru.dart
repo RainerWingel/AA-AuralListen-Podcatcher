@@ -1249,6 +1249,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sleepTimerInfoChapterEnd => 'Таймер сна: до конца главы';
 
   @override
+  String get sleepTimerExtended => 'Таймер сна продлён';
+
+  @override
+  String get sleepShake => 'Встряхивание продлевает таймер сна';
+
+  @override
+  String get sleepShakeHint =>
+      'Пока работает таймер сна, короткое встряхивание телефона запускает отсчёт заново, а при «До конца главы» добавляет ещё одну главу.';
+
+  @override
   String get playbackBrokenDownload =>
       'Загрузка была повреждена и удалена. Теперь выпуск воспроизводится онлайн.';
 

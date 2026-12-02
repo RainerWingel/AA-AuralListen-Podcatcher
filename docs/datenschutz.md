@@ -10,7 +10,7 @@ permalink: /datenschutz/
 **App:** AA-AuralListen Podcatcher (Android, Paketname `io.github.rainerwingel.aurallisten`)
 **Entwickler:** Artem A. · Kontakt: über die
 [Issues des GitHub-Projekts](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Stand:** 1. Dezember 2026
+**Stand:** 2. Dezember 2026
 
 ## Kurz gesagt
 
@@ -74,6 +74,10 @@ Auto und die Spracherkennung ist Google verantwortlich; es gilt die
 
 Ohne eigene Berechtigung fragt die App beim Abspielen ab, ob das Handy gerade mit Android Auto verbunden ist – nur
 damit der Auto-Sleep-Timer im Auto nicht startet. Diese Information wird weder gespeichert noch weitergegeben.
+
+Ebenfalls ohne eigene Berechtigung liest die App den Bewegungssensor (Beschleunigung) – nur solange ein Sleep-Timer
+läuft und eine Folge spielt –, um Schütteln zu erkennen, das den Timer verlängert. Abschaltbar in den Optionen. Die
+Messwerte werden sofort ausgewertet und weder gespeichert noch weitergegeben.
 
 Die App liest keine Kontakte, keinen Standort, keine Fotos und keine anderen Dateien. Dateien (Backup, OPML) werden
 nur geöffnet oder gespeichert, wenn du sie selbst im Android-Dateidialog auswählst.

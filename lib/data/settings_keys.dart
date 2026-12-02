@@ -43,6 +43,10 @@ abstract final class SettingsKeys {
   /// timer). Missing = on, every night 22:00–04:00, 30 minutes.
   static const autoSleep = 'player.autoSleep';
 
+  /// Shaking the phone extends a running sleep timer: `false` = off
+  /// (Optionen → Hören); missing = on.
+  static const sleepShake = 'player.sleepShake';
+
   /// Playlist the current episode was started from (null = none).
   static const activePlaylistId = 'player.activePlaylistId';
 

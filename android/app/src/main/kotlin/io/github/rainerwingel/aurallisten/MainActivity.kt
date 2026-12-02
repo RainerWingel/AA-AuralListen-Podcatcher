@@ -112,6 +112,10 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Shaking extends the sleep timer. Not one of the own channels: it
+        // keeps working after the activity is gone (screen off) and holds
+        // no reference to it (ShakeDetector.kt).
+        ShakeDetector.attach(this, flutterEngine)
         // Android Auto connected? The Auto-Sleep-Timer never starts in the
         // car, see docs/playback.md.
         ownChannel(flutterEngine, "aurallisten/car")

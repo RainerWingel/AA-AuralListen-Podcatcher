@@ -1244,6 +1244,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Minuteur de mise en veille : jusqu’à la fin du chapitre';
 
   @override
+  String get sleepTimerExtended => 'Minuteur de mise en veille prolongé';
+
+  @override
+  String get sleepShake => 'Secouer pour prolonger le minuteur';
+
+  @override
+  String get sleepShakeHint =>
+      'Pendant que le minuteur tourne, secouer brièvement le téléphone relance sa durée – avec « Jusqu’à la fin du chapitre », un chapitre de plus.';
+
+  @override
   String get playbackBrokenDownload =>
       'Le téléchargement était endommagé et a été supprimé. L’épisode est désormais lu en streaming.';
 

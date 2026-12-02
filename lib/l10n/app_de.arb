@@ -735,6 +735,18 @@
   "@sleepTimerInfoChapterEnd": {
     "description": "Info line on a long press of the sleep timer button."
   },
+  "sleepTimerExtended": "Sleep-Timer verlängert",
+  "@sleepTimerExtended": {
+    "description": "Info box after shaking the phone extended the sleep timer."
+  },
+  "sleepShake": "Schütteln verlängert den Sleep-Timer",
+  "@sleepShake": {
+    "description": "Switch in Optionen → Hören."
+  },
+  "sleepShakeHint": "Läuft ein Sleep-Timer, startet kurzes Schütteln des Handys die Zeit neu – bei „Bis Ende des Kapitels“ ein Kapitel mehr.",
+  "@sleepShakeHint": {
+    "description": "Subtitle of the shake switch."
+  },
   "playbackBrokenDownload": "Der Download war beschädigt und wurde gelöscht. Die Folge wird jetzt gestreamt.",
   "playbackEpisodeGone": "Diese Folge ist beim Anbieter nicht mehr verfügbar.",
   "playbackUnsupported": "Diese Folge liegt in einem Format vor, das nicht abgespielt werden kann.",

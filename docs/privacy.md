@@ -10,7 +10,7 @@ permalink: /privacy/
 **App:** AA-AuralListen Podcatcher (Android, package name `io.github.rainerwingel.aurallisten`)
 **Developer:** Artem A. · Contact: via the
 [issues of the GitHub project](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Last updated:** December 1, 2026
+**Last updated:** December 2, 2026
 
 ## In short
 
@@ -72,6 +72,10 @@ on the device. Google is responsible for Android Auto and speech recognition; th
 
 Without any extra permission, the app checks while starting playback whether the phone is connected to Android Auto –
 only so that the auto sleep timer does not start in the car. This information is neither stored nor passed on.
+
+Also without any extra permission, the app reads the motion sensor (acceleration) – only while a sleep timer runs and an
+episode plays – to notice a shake, which extends the timer. This can be switched off in the options. The readings are
+evaluated at once and neither stored nor passed on.
 
 The app does not read contacts, location, photos or any other files. Files (backup, OPML) are only opened or saved
 when you select them yourself in the Android file dialog.

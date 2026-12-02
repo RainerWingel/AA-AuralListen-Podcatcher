@@ -35,6 +35,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     this._car,
     this._carConnected,
     this._chapterStarts,
+    this._shakes,
     DateTime Function()? now,
     this.stopAfterPause = const Duration(minutes: 10),
     this.stallCheckInterval = const Duration(seconds: 10),
@@ -55,6 +56,14 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       )
       ..add(_engine.durationStream.listen(_onDuration))
       ..add(_engine.errorStream.listen((e) => unawaited(_onEngineError(e))));
+    if (_shakes != null) {
+      _subscriptions.add(
+        _settings.watch(SettingsKeys.sleepShake).listen((value) {
+          _shakeEnabled = value != 'false';
+          _updateShakeListening(_engine.state.playing && _loaded);
+        }),
+      );
+    }
     _broadcastState();
   }
 
@@ -87,6 +96,10 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Chapter starts of an episode (ChapterService.chapterStarts), for the
   /// sleep timer "Bis Ende des Kapitels". Null in tests that do not need it.
   final Future<List<Duration>> Function(int episodeId)? _chapterStarts;
+
+  /// Shakes of the phone (ShakeSensor.shakes); listening switches the
+  /// sensor on. Null in tests that do not need it.
+  final Stream<void>? _shakes;
 
   /// Wall-clock time (tests set it).
   final DateTime Function() _now;
@@ -214,6 +227,11 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// (after setting the timer, a seek or new chapters).
   int? _sleepEndIndex;
   final _sleepStates = StreamController<SleepTimerState>.broadcast();
+
+  // Shaking extends the sleep timer (setting "Schütteln verlängert …").
+  bool _shakeEnabled = true;
+  StreamSubscription<void>? _shakeSubscription;
+  final _sleepExtensions = StreamController<SleepTimer>.broadcast();
 
   /// Auto-Sleep-Timer: the night whose timer is running (null = the current
   /// timer was not set automatically) …
@@ -360,6 +378,9 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// The Auto-Sleep-Timer started a timer (info box with "Abbrechen").
   Stream<SleepTimer> get autoSleepStarts => _autoSleepStarts.stream;
+
+  /// Shaking extended the sleep timer (info box, short haptic feedback).
+  Stream<SleepTimer> get sleepExtensions => _sleepExtensions.stream;
 
   /// Sets or clears the sleep timer by the user (docs/playback.md). Minutes
   /// count only while playing; [SleepTimerAtEpisodeEnd] stops after this
@@ -963,6 +984,8 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     _pauseTimer?.cancel();
     _finishedCleanUp?.cancel();
     _cancelSleepTimers();
+    await _shakeSubscription?.cancel();
+    _shakeSubscription = null;
     _watchdog?.cancel();
     _retryTimer?.cancel();
     for (final s in _subscriptions) {
@@ -974,6 +997,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     await _problems.close();
     await _sleepStates.close();
     await _autoSleepStarts.close();
+    await _sleepExtensions.close();
     await chapterSkips.dispose();
     await _engine.dispose();
   }
@@ -1570,6 +1594,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// playing. The fade-out starts [sleepFadeDuration] before the end.
   void _updateSleepTimer(bool playing) {
     _sleepIdleSince = playing ? null : (_sleepIdleSince ?? DateTime.now());
+    _updateShakeListening(playing);
     final timer = _sleepTimer;
     if (timer is! SleepTimerAfter) return;
     if (playing && !_sleepPlayed.isRunning) {
@@ -1746,6 +1771,43 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
         _sleepStartsLoading = null;
       }
     }();
+  }
+
+  /// The shake sensor runs only while a minutes or chapter timer is set and
+  /// audio plays, and only with the setting on (docs/eviction.md).
+  void _updateShakeListening(bool playing) {
+    final shakes = _shakes;
+    final wanted =
+        shakes != null &&
+        _shakeEnabled &&
+        playing &&
+        (_sleepTimer is SleepTimerAfter ||
+            _sleepTimer is SleepTimerAtChapterEnd);
+    if (wanted) {
+      _shakeSubscription ??= shakes.listen((_) => _onShake());
+    } else if (_shakeSubscription case final subscription?) {
+      _shakeSubscription = null;
+      unawaited(subscription.cancel());
+    }
+  }
+
+  /// Shaking (research "I2"): minutes start again with their full time; the
+  /// chapter timer waits one chapter longer. Full volume comes back at once.
+  void _onShake() {
+    if (_sleepAlarmRunning) return; // pausing already
+    final timer = _sleepTimer;
+    switch (timer) {
+      case SleepTimerAfter():
+        _applySleepTimer(timer, autoNight: _autoSleepNight);
+      case SleepTimerAtChapterEnd():
+        if (_chapterSleepLeft(position) == null) return; // last chapter
+        _sleepEndIndex = _sleepEndIndex! + 1;
+        _restoreVolume();
+        _emitSleepState();
+      default:
+        return;
+    }
+    if (!_sleepExtensions.isClosed) _sleepExtensions.add(timer);
   }
 
   void _cancelSleepTimers() {

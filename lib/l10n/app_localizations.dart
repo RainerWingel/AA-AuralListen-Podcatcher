@@ -2094,6 +2094,24 @@ abstract class AppLocalizations {
   /// **'Sleep-Timer: bis Ende des Kapitels'**
   String get sleepTimerInfoChapterEnd;
 
+  /// Info box after shaking the phone extended the sleep timer.
+  ///
+  /// In de, this message translates to:
+  /// **'Sleep-Timer verlängert'**
+  String get sleepTimerExtended;
+
+  /// Switch in Optionen → Hören.
+  ///
+  /// In de, this message translates to:
+  /// **'Schütteln verlängert den Sleep-Timer'**
+  String get sleepShake;
+
+  /// Subtitle of the shake switch.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft ein Sleep-Timer, startet kurzes Schütteln des Handys die Zeit neu – bei „Bis Ende des Kapitels“ ein Kapitel mehr.'**
+  String get sleepShakeHint;
+
   /// No description provided for @playbackBrokenDownload.
   ///
   /// In de, this message translates to:

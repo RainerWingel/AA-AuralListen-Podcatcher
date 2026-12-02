@@ -91,6 +91,17 @@ Knopf in der festen Knopfreihe des Vollbild-Players (`PlayerActionBar`, `ui-ux.m
   (`seek`) → der Timer gilt für das Kapitel an der neuen Stelle. Restzeit (`sleepTimerState.remaining`) bis
   Kapitelende ÷ Tempo – der Knopf zeigt „noch mm:ss", vor dem Laden der Kapitel „Bis Kapitelende". Im **letzten Kapitel**
   endet er mit der Folge wie „Bis Ende der Folge" (keine nächste Playlist-Folge). Nicht beim Auto-Sleep-Timer wählbar.
+- **Schütteln verlängert** (Benutzerwahl 2026-12-02, Recherche „I2"; Schalter Optionen → Hören, Standard an,
+  `settings['player.sleepShake']`): Bei laufendem Minuten- oder Kapitel-Timer startet kurzes Schütteln die Minuten neu
+  (volle Dauer, Auto-Timer bleibt automatisch) bzw. wartet ein Kapitel länger (im letzten Kapitel: nichts mehr zu
+  verlängern). Die Lautstärke geht sofort auf 100 % – mitten im Ausblenden ist das selbst die hörbare Bestätigung. Dazu
+  ein kurzes **System-Haptik-Signal** (`HapticFeedback`, keine Berechtigung; wirkt nur, wenn „Berührungsvibration" im
+  System an ist) und die Infobox „Sleep-Timer verlängert" (`sleepExtensions`-Stream → `app_shell.dart`).
+  „Bis Ende der Folge" lässt sich nicht verlängern. **Sensor nur bei Bedarf:** `ShakeDetector.kt` (Beschleunigungssensor,
+  `SENSOR_DELAY_GAME`) läuft nur, solange der Handler `ShakeSensor.shakes` abonniert – also nur bei Minuten-/Kapitel-Timer
+  **und** laufender Wiedergabe **und** Schalter an (`_updateShakeListening`); Pause, „Aus", Ablauf oder `dispose` melden
+  ihn ab. Erkennung wie Squares „seismic": ≥ 3/4 der Messwerte der letzten 0,5 s über 13 m/s² (Ruhe ≈ 9,8), danach 2 s
+  Sperre. Funktioniert bei ausgeschaltetem Bildschirm (Vordergrunddienst der Wiedergabe). Kein Paket, keine Berechtigung.
 - Folgenwechsel lässt den Timer weiterlaufen. „Aus" bricht ihn ab.
 - **Verfällt nach 1 Stunde Stillstand** (Benutzerwunsch 2026-10-18): Wurde die Wiedergabe gestoppt und lief danach eine Stunde
   lang nichts (`sleepIdleExpiry`), gilt der Timer als abgelaufen – egal ob Minuten oder „Bis Ende der Folge". Sonst

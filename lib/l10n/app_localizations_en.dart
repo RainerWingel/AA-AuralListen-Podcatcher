@@ -1226,6 +1226,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepTimerInfoChapterEnd => 'Sleep timer: until end of chapter';
 
   @override
+  String get sleepTimerExtended => 'Sleep timer extended';
+
+  @override
+  String get sleepShake => 'Shake to extend the sleep timer';
+
+  @override
+  String get sleepShakeHint =>
+      'While a sleep timer runs, a short shake of the phone restarts its time – with “Until end of chapter” one more chapter.';
+
+  @override
   String get playbackBrokenDownload =>
       'The download was damaged and has been deleted. The episode is now streamed.';
 

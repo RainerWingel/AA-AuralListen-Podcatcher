@@ -1228,6 +1228,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Timer de desligamento: até o fim do capítulo';
 
   @override
+  String get sleepTimerExtended => 'Timer de desligamento prolongado';
+
+  @override
+  String get sleepShake => 'Agitar para prolongar o timer';
+
+  @override
+  String get sleepShakeHint =>
+      'Com o timer de desligamento ativo, agitar o celular rapidamente reinicia o tempo – com “Até o fim do capítulo”, um capítulo a mais.';
+
+  @override
   String get playbackBrokenDownload =>
       'O download estava corrompido e foi excluído. Agora o episódio é ouvido por streaming.';
 

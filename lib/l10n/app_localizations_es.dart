@@ -1238,6 +1238,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Temporizador: hasta el final del capítulo';
 
   @override
+  String get sleepTimerExtended => 'Temporizador prolongado';
+
+  @override
+  String get sleepShake => 'Agitar para prolongar el temporizador';
+
+  @override
+  String get sleepShakeHint =>
+      'Con el temporizador en marcha, agitar brevemente el teléfono reinicia su tiempo; con «Hasta el final del capítulo», un capítulo más.';
+
+  @override
   String get playbackBrokenDownload =>
       'La descarga estaba dañada y se eliminó. Ahora el episodio se escucha en streaming.';
 

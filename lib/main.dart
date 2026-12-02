@@ -12,6 +12,7 @@ import 'audio/car_browser.dart';
 import 'audio/car_connection.dart';
 import 'audio/player_engine.dart';
 import 'audio/podcast_audio_handler.dart';
+import 'audio/shake_sensor.dart';
 import 'audio/stream_check.dart';
 import 'core/app_language.dart';
 import 'core/error_log.dart';
@@ -86,6 +87,7 @@ Future<void> main() async {
       carConnected: CarConnection.isConnected,
       chapterStarts: (id) =>
           container.read(chapterServiceProvider).chapterStarts(id),
+      shakes: ShakeSensor().shakes,
     ),
     // Reuse the bounded cover cache instead of a second, separate image cache.
     cacheManager: CoverCacheManager.instance,

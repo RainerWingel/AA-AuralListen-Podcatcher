@@ -281,7 +281,7 @@ sonst z. B. `tel:` oder `intent:` starten), darunter **„Fehlerprotokoll speich
 (Speichern-Dialog mit `AA-AuralListen-Fehlerprotokoll-JJJJ-MM-TT.txt`; leer → Infobox „Bisher wurden keine Fehler
 aufgezeichnet.", `eviction.md`). **Kein Zahlungslink in der App** –
 freiwillige Unterstützung (PayPal) steht auf GitHub (README „Unterstützen", Sponsor-Knopf via `.github/FUNDING.yml`). Abschnitt „Hören": Lesezeichen (alle), **„Abspielverlauf"** (`playback.md`), **„Auto-Sleep-Timer"** (eigene Seite,
-siehe unten), „Hintergrund-Wiedergabe" (Akku-Status, → `playback.md`). Abschnitt „Abos": OPML-Import. Abschnitt „Downloads": Speicherlimit (1–20 GB), „Jetzt aufräumen".
+siehe unten), **„Schütteln verlängert den Sleep-Timer"** (Schalter, Standard an; Infobox „Sleep-Timer verlängert"), „Hintergrund-Wiedergabe" (Akku-Status, → `playback.md`). Abschnitt „Abos": OPML-Import. Abschnitt „Downloads": Speicherlimit (1–20 GB), „Jetzt aufräumen".
 Abschnitt „Sicherung": Abos als OPML exportieren, Backup erstellen, Backup wiederherstellen (`backup.md`).
 
 ### Bild bei Video-Folgen (Benutzerwunsch 2026-11-12)
