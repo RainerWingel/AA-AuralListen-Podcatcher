@@ -335,6 +335,7 @@ class _VideoFullscreenScreenState extends ConsumerState<VideoFullscreenScreen> {
                             PlayerSeekBar(
                               total: item.duration,
                               podcastId: item.extras?['podcastId'] as int?,
+                              episodeId: item.extras?['episodeId'] as int?,
                             ),
                         ],
                       ),

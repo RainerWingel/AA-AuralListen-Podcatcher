@@ -207,10 +207,12 @@ Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I
 - [x] I3 Sleep-Timer „Bis Ende des Kapitels" (`playback.md`)
 - [x] I2 Schütteln verlängert den Sleep-Timer, Schalter in Optionen → Hören (`playback.md`)
 - [x] I4 Intro/Outro je Podcast überspringen (Schema v31, `playback.md`)
+- [x] D1 Kapitel-Stücke in der Suchleiste, Blase beim Ziehen (`ui-ux.md`)
 - [ ] Praxistest auf dem A05s (Benutzer): Folge mit Zeitstempeln in der Beschreibung, Antippen im Player und im
   Beschreibungs-Blatt, Kapitel-Liste; Sleep-Timer „Bis Ende des Kapitels" (Ausblenden, Pause genau am Kapitelende); Schütteln bei
   ausgeschaltetem Bildschirm (löst es zuverlässig aus, aber nicht beim Umdrehen im Bett? Haptik spürbar?);
-  Intro/Outro bei einem Podcast mit festem Jingle (gestreamt und heruntergeladen)
+  Intro/Outro bei einem Podcast mit festem Jingle (gestreamt und heruntergeladen); Kapitel-Stücke im Slider
+  (hell/dunkel, alle Bedienfeld-Designs, Blase beim Ziehen am linken/rechten Rand)
 
 ## Zusatz – Playlist fortsetzen (2026-09-29)
 - [x] Jede Playlist merkt sich die zuletzt daraus gespielte Folge (Schema v7), ▶ und „Fortsetzen" spielen sie weiter

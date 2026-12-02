@@ -13,12 +13,15 @@ import '../../core/formatting.dart';
 import '../../core/panel_design.dart';
 import '../../core/perceived_brightness.dart';
 import '../../core/widgets/info_snack_bar.dart';
-import '../../data/db/app_database.dart' show DownloadState, EpisodeStatus;
+import '../../data/chapters/chapter_service.dart' show currentChapter;
+import '../../data/db/app_database.dart'
+    show Chapter, DownloadState, EpisodeStatus;
 import '../../data/playlist_repository.dart' show PlaylistEntry;
 import '../../data/providers.dart';
 import '../../data/settings_keys.dart';
 import '../../l10n/app_localizations.dart';
 import '../episodes/episode_description.dart';
+import 'chapter_track_shape.dart';
 import 'chapters_and_bookmarks.dart';
 import 'panel_background.dart';
 import 'player_action_bar.dart';
@@ -342,6 +345,7 @@ class _PlayerControls extends StatelessWidget {
           child: PlayerSeekBar(
             total: item.duration,
             podcastId: item.extras?['podcastId'] as int?,
+            episodeId: episodeId,
           ),
         ),
         const SizedBox(height: 8),
@@ -457,11 +461,15 @@ class PlayerSeekBar extends ConsumerStatefulWidget {
   const PlayerSeekBar({
     required this.total,
     required this.podcastId,
+    required this.episodeId,
     super.key,
   });
 
   /// The podcast playing: its own speed counts for the real remaining time.
   final int? podcastId;
+
+  /// Its chapters split the bar (ChapterTrackShape).
+  final int? episodeId;
 
   final Duration? total;
 
@@ -484,21 +492,58 @@ class _PlayerSeekBarState extends ConsumerState<PlayerSeekBar> {
     );
     final shown = Duration(milliseconds: value.round());
 
+    // Chapters as pieces of the bar (user choice 2026-12-02, "D1"); while
+    // dragging a bubble names the time and chapter there.
+    final episodeId = widget.episodeId;
+    final chapters = episodeId == null
+        ? const <Chapter>[]
+        : ref.watch(chaptersProvider(episodeId)).value ?? const <Chapter>[];
+    final segmented =
+        max > 0 && chapters.any((c) => c.startMs > 0 && c.startMs < max);
+    final skipped = segmented
+        ? ref.watch(skippedChaptersProvider(episodeId!)).value ?? const <int>{}
+        : const <int>{};
+    String? label;
+    if (segmented && _dragValue != null) {
+      final chapter = currentChapter(chapters, shown);
+      label = chapter == null
+          ? formatClock(shown)
+          : _shortLabel('${formatClock(shown)} · ${chapter.title}');
+    }
+
+    Widget slider = Slider(
+      max: max > 0 ? max : 1.0,
+      value: value,
+      label: label,
+      onChanged: max > 0 ? (v) => setState(() => _dragValue = v) : null,
+      onChangeEnd: (v) {
+        // Release the finger value right away: without network the
+        // player may never confirm the seek, and waiting for it froze
+        // the time display (bug 2026-09-28). The position stream shows
+        // the new place immediately anyway.
+        unawaited(handler.seek(Duration(milliseconds: v.round())));
+        setState(() => _dragValue = null);
+      },
+    );
+    if (segmented) {
+      slider = SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackShape: ChapterTrackShape(
+            startsMs: [for (final c in chapters) c.startMs],
+            totalMs: max.round(),
+            skippedStarts: skipped,
+          ),
+          showValueIndicator: ShowValueIndicator.onDrag,
+          // Grows with the text and stays on screen (long chapter titles).
+          valueIndicatorShape: const RectangularSliderValueIndicatorShape(),
+        ),
+        child: slider,
+      );
+    }
+
     return Column(
       children: [
-        Slider(
-          max: max > 0 ? max : 1.0,
-          value: value,
-          onChanged: max > 0 ? (v) => setState(() => _dragValue = v) : null,
-          onChangeEnd: (v) {
-            // Release the finger value right away: without network the
-            // player may never confirm the seek, and waiting for it froze
-            // the time display (bug 2026-09-28). The position stream shows
-            // the new place immediately anyway.
-            unawaited(handler.seek(Duration(milliseconds: v.round())));
-            setState(() => _dragValue = null);
-          },
-        ),
+        slider,
         Padding(
           // Right side 8 less: the tappable time brings its own padding.
           padding: const EdgeInsets.only(left: 24, right: 16),
@@ -527,6 +572,10 @@ class _PlayerSeekBarState extends ConsumerState<PlayerSeekBar> {
     );
   }
 }
+
+/// The drag bubble stays short: long chapter titles are cut.
+String _shortLabel(String text, {int max = 40}) =>
+    text.length <= max ? text : '${text.substring(0, max - 1).trimRight()}…';
 
 /// Right time under the slider: remaining time ("-12:34", default) or the
 /// total length. A tap switches; the choice is stored (settings).

@@ -29,6 +29,7 @@ import 'package:aapodcastguru/data/settings_keys.dart';
 import 'package:aapodcastguru/data/settings_repository.dart';
 import 'package:aapodcastguru/features/episodes/episode_description.dart';
 import 'package:aapodcastguru/features/player/chapter_cover.dart';
+import 'package:aapodcastguru/features/player/chapter_track_shape.dart';
 import 'package:aapodcastguru/features/player/chapters_and_bookmarks.dart';
 import 'package:aapodcastguru/features/player/mini_player.dart';
 import 'package:aapodcastguru/features/player/panel_background.dart';
@@ -1584,6 +1585,8 @@ void main() {
               .subscribe('https://example.com/feed'),
     );
     await settle(tester);
+    // Longer than both chapters (0:00 and 10:00).
+    engine.fakeDuration = const Duration(minutes: 30);
     await tester.tap(find.text('Erste Folge'));
     await settle(tester);
     await tester.tap(find.byType(MiniPlayer));
@@ -1591,6 +1594,25 @@ void main() {
 
     // Chapters from the feed.
     expect(find.text('Kapitel 1/2: Begrüßung'), findsOneWidget);
+    // They split the seek bar (user choice 2026-12-02, "D1").
+    final sliderTheme = tester.widget<SliderTheme>(
+      find
+          .ancestor(of: find.byType(Slider), matching: find.byType(SliderTheme))
+          .first,
+    );
+    final track = sliderTheme.data.trackShape;
+    expect(track, isA<ChapterTrackShape>());
+    expect((track! as ChapterTrackShape).startsMs, [0, 600000]);
+    // Dragging names time and chapter in a bubble.
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byType(Slider)),
+    );
+    await drag.moveBy(const Offset(-5, 0));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).label, contains('·'));
+    await drag.cancel();
+    await settle(tester);
+    expect(tester.widget<Slider>(find.byType(Slider)).label, isNull);
     await handlerSeek(tester, handler, const Duration(minutes: 5));
     await tester.ensureVisible(find.text('Kapitel 1/2: Begrüßung'));
     await tester.tap(find.text('Kapitel 1/2: Begrüßung'));
