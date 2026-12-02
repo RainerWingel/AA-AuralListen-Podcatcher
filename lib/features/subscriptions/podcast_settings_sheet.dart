@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio/audio_providers.dart';
 import '../../core/clock.dart';
 import '../../core/formatting.dart';
 import '../../core/widgets/cover_image.dart';
 import '../../core/widgets/info_snack_bar.dart';
+import '../../core/widgets/text_input_dialog.dart';
 import '../../data/db/app_database.dart';
 import '../../data/feed/rss_parser.dart' show themeDisplayName;
 import '../../data/podcast_repository.dart';
@@ -185,6 +187,8 @@ class _PodcastSettingsSheet extends ConsumerWidget {
             if (themes.length >= 2)
               _ThemeFilter(podcast: podcast, themes: themes),
             const Divider(height: 24),
+            _IntroOutroSettings(podcast: podcast),
+            const Divider(height: 24),
             _EpisodeCounterSettings(podcast: podcast),
             const Divider(height: 24),
             ListTile(
@@ -309,6 +313,130 @@ class _ThemeFilter extends ConsumerWidget {
 }
 
 /// "Folgennummer am Cover": on/off and the counting offset (docs/ui-ux.md).
+/// Choices for skipping intro and outro, in seconds (0 = off).
+const introOutroChoices = <int>[0, 10, 15, 20, 30, 45, 60, 90, 120];
+
+/// Limits for an own number of seconds.
+const introOutroCustomMax = 900;
+
+/// "Intro und Outro überspringen" (docs/playback.md).
+class _IntroOutroSettings extends ConsumerWidget {
+  const _IntroOutroSettings({required this.podcast});
+
+  final Podcast podcast;
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool intro,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final current = intro ? podcast.skipIntroSeconds : podcast.skipOutroSeconds;
+    final seconds = await pickIntroOutroSeconds(
+      context,
+      title: intro ? l10n.skipIntro : l10n.skipOutro,
+      current: current,
+    );
+    if (seconds == null || seconds == current) return;
+    await ref
+        .read(audioHandlerProvider)
+        .setPodcastSkips(
+          podcast.id,
+          intro: intro ? seconds : null,
+          outro: intro ? null : seconds,
+        );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    String value(int seconds) =>
+        seconds == 0 ? l10n.skipOff : l10n.skipSeconds(seconds);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.skipIntroOutro, style: theme.textTheme.titleSmall),
+        Text(l10n.skipIntroOutroHint, style: theme.textTheme.bodySmall),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.start),
+          title: Text(l10n.skipIntro),
+          subtitle: Text(value(podcast.skipIntroSeconds)),
+          onTap: () => _choose(context, ref, intro: true),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.last_page),
+          title: Text(l10n.skipOutro),
+          subtitle: Text(value(podcast.skipOutroSeconds)),
+          onTap: () => _choose(context, ref, intro: false),
+        ),
+      ],
+    );
+  }
+}
+
+/// The choice of seconds; null = cancelled.
+Future<int?> pickIntroOutroSeconds(
+  BuildContext context, {
+  required String title,
+  required int current,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final own = !introOutroChoices.contains(current);
+  final chosen = await showDialog<String>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(title),
+      children: [
+        RadioGroup<String>(
+          groupValue: own ? 'custom' : '$current',
+          // Only "custom" is toggleable: null = it was tapped again.
+          onChanged: (v) => Navigator.of(context).pop(v ?? 'custom'),
+          child: Column(
+            children: [
+              for (final s in introOutroChoices)
+                RadioListTile(
+                  value: '$s',
+                  title: Text(s == 0 ? l10n.skipOff : l10n.skipSeconds(s)),
+                ),
+              RadioListTile(
+                value: 'custom',
+                // The selected own time can be changed by tapping it.
+                toggleable: true,
+                title: Text(
+                  own
+                      ? '${l10n.skipCustom} ${l10n.skipSeconds(current)}'
+                      : l10n.skipCustom,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  if (chosen == null) return null;
+  if (chosen != 'custom') return int.tryParse(chosen);
+  if (!context.mounted) return null;
+  final range = l10n.skipCustomRange(1, introOutroCustomMax);
+  final text = await showTextInputDialog(
+    context,
+    title: title,
+    confirmLabel: l10n.save,
+    initialValue: own ? '$current' : '',
+    label: range,
+    validate: (text) {
+      final value = int.tryParse(text);
+      return value == null || value < 1 || value > introOutroCustomMax
+          ? range
+          : null;
+    },
+  );
+  return text == null ? null : int.parse(text);
+}
+
 class _EpisodeCounterSettings extends ConsumerWidget {
   const _EpisodeCounterSettings({required this.podcast});
 

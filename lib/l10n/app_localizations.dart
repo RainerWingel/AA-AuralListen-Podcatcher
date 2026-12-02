@@ -1074,6 +1074,54 @@ abstract class AppLocalizations {
   /// **'96 Stunden nachdem eine Folge zu Ende gespielt wurde'**
   String get autoDeletePlayedHint;
 
+  /// Section title in the podcast settings sheet.
+  ///
+  /// In de, this message translates to:
+  /// **'Intro und Outro überspringen'**
+  String get skipIntroOutro;
+
+  /// Explanation under the section title.
+  ///
+  /// In de, this message translates to:
+  /// **'Folgen starten von Anfang an hinter dem Intro; am Outro gelten sie als zu Ende gehört und die Playlist geht weiter. Nicht bei Folgen, die kaum länger sind.'**
+  String get skipIntroOutroHint;
+
+  /// Row and dialog title: seconds skipped at the start.
+  ///
+  /// In de, this message translates to:
+  /// **'Intro überspringen'**
+  String get skipIntro;
+
+  /// Row and dialog title: seconds skipped at the end.
+  ///
+  /// In de, this message translates to:
+  /// **'Outro überspringen'**
+  String get skipOutro;
+
+  /// Intro/outro skipping is off.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus'**
+  String get skipOff;
+
+  /// Intro/outro length.
+  ///
+  /// In de, this message translates to:
+  /// **'{seconds} Sekunden'**
+  String skipSeconds(int seconds);
+
+  /// Choice that asks for a number of seconds.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Zeit…'**
+  String get skipCustom;
+
+  /// Allowed range of the own number of seconds.
+  ///
+  /// In de, this message translates to:
+  /// **'{min} bis {max} Sekunden'**
+  String skipCustomRange(int min, int max);
+
   /// No description provided for @settingsSectionDownloads.
   ///
   /// In de, this message translates to:

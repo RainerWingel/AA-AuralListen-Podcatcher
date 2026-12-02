@@ -454,6 +454,24 @@ Viele Podcasts schreiben Kapitel nur als Text in die Beschreibung („00:00 Intr
 - Kein Netz, kein Paket, keine Schemaänderung. Tests: Gruppe „show notes“ in `test/core/text_utils_test.dart`, Gruppe
   „chapters from times in the show notes“ in `test/data/chapters/chapter_service_test.dart`.
 
+### Intro/Outro überspringen (Benutzerwahl 2026-12-02, Recherche „I4")
+Je Podcast in den Podcast-Einstellungen (`ui-ux.md`): „Intro überspringen" / „Outro überspringen", Auswahl Aus · 10 ·
+15 · 20 · 30 · 45 · 60 · 90 · 120 Sekunden · Eigene Zeit (1–900 s). Gespeichert in `podcasts.skipIntroSeconds` /
+`skipOutroSeconds` (v31, 0 = aus, im Backup). Geändert über `PodcastAudioHandler.setPodcastSkips` – gilt **sofort** auch für
+die geladene Folge. Vorläufige Podcasts haben keine Einstellungen, also nichts davon.
+- **Intro:** Startet eine Folge **von Anfang an** (gespeicherte Stelle unter 15 s, neu, oder erneutes Hören einer
+  gespielten Folge), lädt `_load` sie gleich hinter dem Intro (`_behindIntro`). Eine gespeicherte Stelle, Lesezeichen,
+  Zeitstempel, Spulen im Pausenzustand („genau hier", `_exactStart`) bleiben unverändert – auch ein Sprung auf 0:00.
+- **Outro:** Erreicht die Wiedergabe `Länge − Outro`, endet die Folge dort wie bei einem übersprungenen letzten Kapitel
+  (`_skipTo` → `_complete`: gespielt, raus aus Playlists, nächste Playlist-Folge; Sleep-Timer „Bis Ende der Folge/des
+  Kapitels" stoppen dort). Positionsbasiert in `_onPosition`, nur während der Wiedergabe – Spulen ins Outro beendet die
+  Folge also, sobald sie spielt.
+- **Nur bei verlässlicher Länge** (`_lengthTrusted`): genau geladene MP3 (Download, oder Stream nach dem exakten
+  Neuladen, „VBR-MP3"), andere Formate, oder ein MP3-Stream, dessen Länge auf 5 s zur Feed-Länge passt. Sonst greift
+  das Outro nicht – eine geschätzte Länge könnte Minuten zu früh abschneiden.
+- **Kurze Folgen:** beides nur, wenn die Folge mehr als Intro + Outro + 60 s lang ist (`skipMinRest`; Länge unbekannt =
+  gilt). Nachrichten-Kurzfolgen und Trailer bleiben so ganz.
+
 ### Kapitel überspringen („Skip", Benutzerwunsch)
 - In der Kapitel-Liste hat jedes Kapitel einen Umschalt-Chip **„Skip"**; übersprungene Kapitel sind durchgestrichen.
 - Nur im Arbeitsspeicher (`lib/audio/chapter_skips.dart`, gehört dem `PodcastAudioHandler`), **nicht** in der DB,

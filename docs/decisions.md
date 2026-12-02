@@ -308,3 +308,7 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   `Vibrator` – Letzteres bräuchte die Berechtigung `VIBRATE`, der Bericht versprach „keine Berechtigung". Nachteil: Bei
   ausgeschalteter „Berührungsvibration" im System fehlt das Ruckeln; die Lautstärke springt aber hörbar auf 100 %.
   Sensor nur bei laufendem Minuten-/Kapitel-Timer während der Wiedergabe.
+- 2026-12-02 · **Outro nur bei verlässlicher Länge** (Benutzerwahl I4) · Das Outro endet die Folge bei `Länge − Outro`.
+  Bei gestreamten MP3 ist die Länge des Players oft nur geschätzt (VBR, Bug „Sternenkraft"); dann griffe es Minuten zu
+  früh. Deshalb nur bei exakt geladenen MP3, anderen Formaten oder Übereinstimmung mit der Feed-Länge auf 5 s. Intro und
+  Outro nicht bei Folgen, die kaum länger sind als beides zusammen (+ 60 s).

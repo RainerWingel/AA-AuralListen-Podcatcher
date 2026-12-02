@@ -579,6 +579,35 @@ class AppLocalizationsIt extends AppLocalizations {
       '96 ore dopo che un episodio è stato ascoltato fino alla fine';
 
   @override
+  String get skipIntroOutro => 'Salta intro e outro';
+
+  @override
+  String get skipIntroOutroHint =>
+      'Gli episodi riprodotti dall’inizio partono dopo l’intro; all’outro contano come ascoltati e la playlist continua. Non per episodi poco più lunghi.';
+
+  @override
+  String get skipIntro => 'Salta intro';
+
+  @override
+  String get skipOutro => 'Salta outro';
+
+  @override
+  String get skipOff => 'Disattivato';
+
+  @override
+  String skipSeconds(int seconds) {
+    return '$seconds secondi';
+  }
+
+  @override
+  String get skipCustom => 'Tempo personalizzato…';
+
+  @override
+  String skipCustomRange(int min, int max) {
+    return 'Da $min a $max secondi';
+  }
+
+  @override
   String get settingsSectionDownloads => 'Download';
 
   @override

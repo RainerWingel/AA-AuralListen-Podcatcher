@@ -206,9 +206,11 @@ Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I
 - [x] I1 Zeitstempel in Shownotes antippbar, Kapitel aus Zeitstempel-Zeilen (`playback.md`)
 - [x] I3 Sleep-Timer „Bis Ende des Kapitels" (`playback.md`)
 - [x] I2 Schütteln verlängert den Sleep-Timer, Schalter in Optionen → Hören (`playback.md`)
+- [x] I4 Intro/Outro je Podcast überspringen (Schema v31, `playback.md`)
 - [ ] Praxistest auf dem A05s (Benutzer): Folge mit Zeitstempeln in der Beschreibung, Antippen im Player und im
   Beschreibungs-Blatt, Kapitel-Liste; Sleep-Timer „Bis Ende des Kapitels" (Ausblenden, Pause genau am Kapitelende); Schütteln bei
-  ausgeschaltetem Bildschirm (löst es zuverlässig aus, aber nicht beim Umdrehen im Bett? Haptik spürbar?)
+  ausgeschaltetem Bildschirm (löst es zuverlässig aus, aber nicht beim Umdrehen im Bett? Haptik spürbar?);
+  Intro/Outro bei einem Podcast mit festem Jingle (gestreamt und heruntergeladen)
 
 ## Zusatz – Playlist fortsetzen (2026-09-29)
 - [x] Jede Playlist merkt sich die zuletzt daraus gespielte Folge (Schema v7), ▶ und „Fortsetzen" spielen sie weiter

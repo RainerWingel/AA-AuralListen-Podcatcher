@@ -578,6 +578,35 @@ class AppLocalizationsPt extends AppLocalizations {
       '96 horas depois de um episódio ser ouvido até o fim';
 
   @override
+  String get skipIntroOutro => 'Pular introdução e encerramento';
+
+  @override
+  String get skipIntroOutroHint =>
+      'Episódios tocados desde o início começam após a introdução; no encerramento contam como concluídos e a playlist continua. Não em episódios pouco mais longos.';
+
+  @override
+  String get skipIntro => 'Pular introdução';
+
+  @override
+  String get skipOutro => 'Pular encerramento';
+
+  @override
+  String get skipOff => 'Desligado';
+
+  @override
+  String skipSeconds(int seconds) {
+    return '$seconds segundos';
+  }
+
+  @override
+  String get skipCustom => 'Tempo próprio…';
+
+  @override
+  String skipCustomRange(int min, int max) {
+    return 'De $min a $max segundos';
+  }
+
+  @override
   String get settingsSectionDownloads => 'Downloads';
 
   @override

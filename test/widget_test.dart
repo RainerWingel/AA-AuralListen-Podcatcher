@@ -1332,6 +1332,76 @@ void main() {
   });
 
   testWidgets(
+    'podcast settings: skip intro and outro (user choice 2026-12-02)',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await tester.runAsync(
+        () => ProviderScope.containerOf(
+          tester.element(find.byType(NavigationBar)),
+        ).read(podcastRepositoryProvider).subscribe('https://example.com/feed'),
+      );
+      await settle(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Abos'));
+      await settle(tester);
+      await tester.tap(find.text('Widget-Podcast'));
+      await settle(tester);
+      await tester.tap(find.byType(PopupMenuButton<void>));
+      await settle(tester);
+      await tester.tap(find.text('Podcast-Einstellungen'));
+      await settle(tester);
+
+      final intro = find.widgetWithText(ListTile, 'Intro überspringen');
+      await tester.ensureVisible(intro);
+      await settle(tester);
+      expect(
+        find.descendant(of: intro, matching: find.text('Aus')),
+        findsOneWidget,
+      );
+      await tester.tap(intro);
+      await settle(tester);
+      await tester.tap(find.text('30 Sekunden'));
+      await settle(tester);
+      expect(
+        find.descendant(of: intro, matching: find.text('30 Sekunden')),
+        findsOneWidget,
+      );
+
+      // Own time for the outro: 1 to 900 seconds.
+      final outro = find.widgetWithText(ListTile, 'Outro überspringen');
+      await tester.tap(outro);
+      await settle(tester);
+      await tester.tap(find.text('Eigene Zeit…'));
+      await settle(tester);
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, '901');
+      await tester.tap(find.text('Speichern'));
+      await settle(tester);
+      expect(find.text('1 bis 900 Sekunden'), findsWidgets);
+      await tester.enterText(field, '42');
+      await tester.tap(find.text('Speichern'));
+      await settle(tester);
+      expect(
+        find.descendant(of: outro, matching: find.text('42 Sekunden')),
+        findsOneWidget,
+      );
+      final podcast = await tester.runAsync(
+        () => db.select(db.podcasts).getSingle(),
+      );
+      expect((podcast!.skipIntroSeconds, podcast.skipOutroSeconds), (30, 42));
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
     'a target playlist for auto-downloads can be chosen',
     timeout: timeout,
     (tester) async {

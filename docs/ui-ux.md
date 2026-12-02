@@ -150,7 +150,10 @@ leichtem Schatten, von unten nach oben
 gelesen, in allen Folgenlisten (nicht im Player). Regeln: Hat der Feed eigene Nummern (`itunes:episode`), werden die
 gezeigt – Folgen ohne Nummer bekommen dann keine (keine Kollision mit Bonusfolgen). Sonst zählt die App über den ganzen
 Feed nach Veröffentlichungsdatum (älteste = 1, bei gleichem Datum der ältere DB-Eintrag zuerst) plus Versatz; Folgen
-ohne Datum bekommen keine Nummer. Podcast-Einstellungen: Schalter „Folgennummer am Cover" (Standard an); bei Feeds
+ohne Datum bekommen keine Nummer. Podcast-Einstellungen (Reihenfolge: Auto-Download, Themen, **„Intro und Outro
+überspringen"** – zwei Zeilen „Intro überspringen"/„Outro überspringen" mit Wert als Untertitel, Tippen öffnet die
+Auswahl Aus/10…120 Sekunden/„Eigene Zeit…" (1–900 s), Benutzerwahl 2026-12-02, `playback.md` –, Zählung, Feed-Adresse):
+Schalter „Folgennummer am Cover" (Standard an); bei Feeds
 mit eigenen Nummern Auswahl **„Nummerierung: Feed-Nummern | Eigene Zählung"** (Standard Feed-Nummern; fast alle
 Podcasts liefern `itunes:episode`, Benutzerwunsch 2026-10-01); „Versatz der Zählung" als − [Feld] + (−9999…9999,
 Eingabe mit „Fertig" oder beim Verlassen übernommen) gilt **nur für die eigene Zählung** – bei Feed-Nummern

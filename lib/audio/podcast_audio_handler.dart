@@ -288,6 +288,19 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Chapters marked "Skip" – in memory only (docs/playback.md).
   final chapterSkips = ChapterSkips();
+
+  /// Intro and outro skipped in the loaded episode: its podcast's setting
+  /// (docs/playback.md "Intro/Outro überspringen").
+  Duration _introSkip = Duration.zero;
+  Duration _outroSkip = Duration.zero;
+
+  /// Intro and outro are skipped only in episodes at least this much
+  /// longer than both together (short news, trailers).
+  static const skipMinRest = Duration(seconds: 60);
+
+  /// An MP3 stream's length counts as exact for the outro only if it agrees
+  /// with the feed's this closely.
+  static const outroLengthTolerance = Duration(seconds: 5);
   Duration _lastSaved = Duration.zero;
 
   /// Last position the player reported while loaded. After a playback error
@@ -374,6 +387,16 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   Stream<SleepTimerState> get sleepTimerStream async* {
     yield sleepTimerState;
     yield* _sleepStates.stream;
+  }
+
+  /// Intro/outro skipping of a podcast (its settings sheet), in seconds; 0
+  /// = off, null = unchanged. Applies at once if one of its episodes is
+  /// loaded.
+  Future<void> setPodcastSkips(int podcastId, {int? intro, int? outro}) async {
+    await _playback.setPodcastSkips(podcastId, intro: intro, outro: outro);
+    if (_currentPodcastId != podcastId) return;
+    if (intro != null) _introSkip = Duration(seconds: intro);
+    if (outro != null) _outroSkip = Duration(seconds: outro);
   }
 
   /// The Auto-Sleep-Timer started a timer (info box with "Abbrechen").
@@ -1229,7 +1252,13 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
         : Duration.zero;
     // Exact after an interruption or a seek while unloaded; otherwise
     // [resumeStart] (under 15 s → from the beginning).
-    final start = _exactStart ? saved : resumeStart(saved);
+    _introSkip = Duration(seconds: row.podcast.skipIntroSeconds);
+    _outroSkip = Duration(seconds: row.podcast.skipOutroSeconds);
+    // From the beginning: behind the intro – but not after "exactly here"
+    // (a seek or a jump mark to 0:00).
+    final start = _exactStart
+        ? saved
+        : _behindIntro(resumeStart(saved), episode.durationMs);
     _exactStart = false;
     _seekAfterLoad = null; // already part of [start]
 
@@ -1436,6 +1465,16 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
         _chapterSleepReached(id, position)) {
       return _onSleepAlarm();
     }
+    // Outro reached: finished there, like a skipped last chapter.
+    if (!_skipping &&
+        _outroSkip > Duration.zero &&
+        _engine.state.playing &&
+        duration != null &&
+        _skipsFit(duration) &&
+        position >= duration - _outroSkip &&
+        _lengthTrusted) {
+      return _skipTo(null, duration);
+    }
     if (!_skipping) {
       final skip = chapterSkips.target(id, position);
       if (skip != null) return _skipTo(skip.to, duration);
@@ -1444,6 +1483,38 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       _lastSaved = position;
       await _persistPosition(id, position);
     }
+  }
+
+  /// [start] or, from the beginning of an episode long enough, the end of
+  /// the podcast's intro.
+  Duration _behindIntro(Duration start, int? lengthMs) =>
+      start == Duration.zero &&
+          _introSkip > Duration.zero &&
+          _skipsFit(lengthMs == null ? null : Duration(milliseconds: lengthMs))
+      ? _introSkip
+      : start;
+
+  /// Unknown length, or long enough to skip intro and outro.
+  bool _skipsFit(Duration? length) =>
+      length == null ||
+      length <= Duration.zero ||
+      length > _introSkip + _outroSkip + skipMinRest;
+
+  /// The player's length is exact enough to end the episode by it before
+  /// its end (outro): an exact MP3 load (downloads, estimated streams after
+  /// the reload), other formats, or an MP3 stream that agrees with the
+  /// feed. A wrong estimate would otherwise cut minutes off.
+  bool get _lengthTrusted {
+    if (_durationDecided || _sourceIsLocal) return true;
+    final episode = _loadingEpisode;
+    if (episode == null) return false;
+    if (!_isMp3(episode)) return true;
+    final feedMs = episode.durationMs;
+    final length = _engine.duration;
+    return feedMs != null &&
+        length != null &&
+        (length.inMilliseconds - feedMs).abs() <=
+            outroLengthTolerance.inMilliseconds;
   }
 
   /// Leaves a skipped chapter: seek behind it, or finish the episode if it

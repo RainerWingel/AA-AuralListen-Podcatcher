@@ -277,6 +277,30 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _skipIntroSecondsMeta = const VerificationMeta(
+    'skipIntroSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> skipIntroSeconds = GeneratedColumn<int>(
+    'skip_intro_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _skipOutroSecondsMeta = const VerificationMeta(
+    'skipOutroSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> skipOutroSeconds = GeneratedColumn<int>(
+    'skip_outro_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _autoPlaylistIdMeta = const VerificationMeta(
     'autoPlaylistId',
   );
@@ -381,6 +405,8 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
     autoDeletePlayed,
     boostDb,
     speed,
+    skipIntroSeconds,
+    skipOutroSeconds,
     autoPlaylistId,
     autoPlaylistName,
     episodeCounter,
@@ -571,6 +597,24 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
         speed.isAcceptableOrUnknown(data['speed']!, _speedMeta),
       );
     }
+    if (data.containsKey('skip_intro_seconds')) {
+      context.handle(
+        _skipIntroSecondsMeta,
+        skipIntroSeconds.isAcceptableOrUnknown(
+          data['skip_intro_seconds']!,
+          _skipIntroSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skip_outro_seconds')) {
+      context.handle(
+        _skipOutroSecondsMeta,
+        skipOutroSeconds.isAcceptableOrUnknown(
+          data['skip_outro_seconds']!,
+          _skipOutroSecondsMeta,
+        ),
+      );
+    }
     if (data.containsKey('auto_playlist_id')) {
       context.handle(
         _autoPlaylistIdMeta,
@@ -732,6 +776,14 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
         DriftSqlType.double,
         data['${effectivePrefix}speed'],
       ),
+      skipIntroSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}skip_intro_seconds'],
+      )!,
+      skipOutroSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}skip_outro_seconds'],
+      )!,
       autoPlaylistId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}auto_playlist_id'],
@@ -820,6 +872,14 @@ class Podcast extends DataClass implements Insertable<Podcast> {
   /// Playback speed of this podcast (v29); null = use the global speed.
   final double? speed;
 
+  /// Seconds skipped at the start of each episode (v31, docs/playback.md
+  /// "Intro/Outro überspringen"); 0 = off.
+  final int skipIntroSeconds;
+
+  /// Seconds skipped at the end: the episode counts as finished there
+  /// (v31); 0 = off.
+  final int skipOutroSeconds;
+
   /// Auto-downloaded episodes are also added to this playlist – schema v10.
   /// Null = none. No foreign key on purpose: if the playlist was deleted,
   /// the next auto-download creates it again under [autoPlaylistName].
@@ -864,6 +924,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     required this.autoDeletePlayed,
     this.boostDb,
     this.speed,
+    required this.skipIntroSeconds,
+    required this.skipOutroSeconds,
     this.autoPlaylistId,
     this.autoPlaylistName,
     required this.episodeCounter,
@@ -930,6 +992,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     if (!nullToAbsent || speed != null) {
       map['speed'] = Variable<double>(speed);
     }
+    map['skip_intro_seconds'] = Variable<int>(skipIntroSeconds);
+    map['skip_outro_seconds'] = Variable<int>(skipOutroSeconds);
     if (!nullToAbsent || autoPlaylistId != null) {
       map['auto_playlist_id'] = Variable<int>(autoPlaylistId);
     }
@@ -995,6 +1059,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       speed: speed == null && nullToAbsent
           ? const Value.absent()
           : Value(speed),
+      skipIntroSeconds: Value(skipIntroSeconds),
+      skipOutroSeconds: Value(skipOutroSeconds),
       autoPlaylistId: autoPlaylistId == null && nullToAbsent
           ? const Value.absent()
           : Value(autoPlaylistId),
@@ -1044,6 +1110,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       autoDeletePlayed: serializer.fromJson<bool>(json['autoDeletePlayed']),
       boostDb: serializer.fromJson<double?>(json['boostDb']),
       speed: serializer.fromJson<double?>(json['speed']),
+      skipIntroSeconds: serializer.fromJson<int>(json['skipIntroSeconds']),
+      skipOutroSeconds: serializer.fromJson<int>(json['skipOutroSeconds']),
       autoPlaylistId: serializer.fromJson<int?>(json['autoPlaylistId']),
       autoPlaylistName: serializer.fromJson<String?>(json['autoPlaylistName']),
       episodeCounter: serializer.fromJson<bool>(json['episodeCounter']),
@@ -1086,6 +1154,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       'autoDeletePlayed': serializer.toJson<bool>(autoDeletePlayed),
       'boostDb': serializer.toJson<double?>(boostDb),
       'speed': serializer.toJson<double?>(speed),
+      'skipIntroSeconds': serializer.toJson<int>(skipIntroSeconds),
+      'skipOutroSeconds': serializer.toJson<int>(skipOutroSeconds),
       'autoPlaylistId': serializer.toJson<int?>(autoPlaylistId),
       'autoPlaylistName': serializer.toJson<String?>(autoPlaylistName),
       'episodeCounter': serializer.toJson<bool>(episodeCounter),
@@ -1120,6 +1190,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     bool? autoDeletePlayed,
     Value<double?> boostDb = const Value.absent(),
     Value<double?> speed = const Value.absent(),
+    int? skipIntroSeconds,
+    int? skipOutroSeconds,
     Value<int?> autoPlaylistId = const Value.absent(),
     Value<String?> autoPlaylistName = const Value.absent(),
     bool? episodeCounter,
@@ -1158,6 +1230,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     autoDeletePlayed: autoDeletePlayed ?? this.autoDeletePlayed,
     boostDb: boostDb.present ? boostDb.value : this.boostDb,
     speed: speed.present ? speed.value : this.speed,
+    skipIntroSeconds: skipIntroSeconds ?? this.skipIntroSeconds,
+    skipOutroSeconds: skipOutroSeconds ?? this.skipOutroSeconds,
     autoPlaylistId: autoPlaylistId.present
         ? autoPlaylistId.value
         : this.autoPlaylistId,
@@ -1221,6 +1295,12 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           : this.autoDeletePlayed,
       boostDb: data.boostDb.present ? data.boostDb.value : this.boostDb,
       speed: data.speed.present ? data.speed.value : this.speed,
+      skipIntroSeconds: data.skipIntroSeconds.present
+          ? data.skipIntroSeconds.value
+          : this.skipIntroSeconds,
+      skipOutroSeconds: data.skipOutroSeconds.present
+          ? data.skipOutroSeconds.value
+          : this.skipOutroSeconds,
       autoPlaylistId: data.autoPlaylistId.present
           ? data.autoPlaylistId.value
           : this.autoPlaylistId,
@@ -1269,6 +1349,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           ..write('autoDeletePlayed: $autoDeletePlayed, ')
           ..write('boostDb: $boostDb, ')
           ..write('speed: $speed, ')
+          ..write('skipIntroSeconds: $skipIntroSeconds, ')
+          ..write('skipOutroSeconds: $skipOutroSeconds, ')
           ..write('autoPlaylistId: $autoPlaylistId, ')
           ..write('autoPlaylistName: $autoPlaylistName, ')
           ..write('episodeCounter: $episodeCounter, ')
@@ -1305,6 +1387,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     autoDeletePlayed,
     boostDb,
     speed,
+    skipIntroSeconds,
+    skipOutroSeconds,
     autoPlaylistId,
     autoPlaylistName,
     episodeCounter,
@@ -1340,6 +1424,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           other.autoDeletePlayed == this.autoDeletePlayed &&
           other.boostDb == this.boostDb &&
           other.speed == this.speed &&
+          other.skipIntroSeconds == this.skipIntroSeconds &&
+          other.skipOutroSeconds == this.skipOutroSeconds &&
           other.autoPlaylistId == this.autoPlaylistId &&
           other.autoPlaylistName == this.autoPlaylistName &&
           other.episodeCounter == this.episodeCounter &&
@@ -1373,6 +1459,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
   final Value<bool> autoDeletePlayed;
   final Value<double?> boostDb;
   final Value<double?> speed;
+  final Value<int> skipIntroSeconds;
+  final Value<int> skipOutroSeconds;
   final Value<int?> autoPlaylistId;
   final Value<String?> autoPlaylistName;
   final Value<bool> episodeCounter;
@@ -1404,6 +1492,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     this.autoDeletePlayed = const Value.absent(),
     this.boostDb = const Value.absent(),
     this.speed = const Value.absent(),
+    this.skipIntroSeconds = const Value.absent(),
+    this.skipOutroSeconds = const Value.absent(),
     this.autoPlaylistId = const Value.absent(),
     this.autoPlaylistName = const Value.absent(),
     this.episodeCounter = const Value.absent(),
@@ -1436,6 +1526,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     this.autoDeletePlayed = const Value.absent(),
     this.boostDb = const Value.absent(),
     this.speed = const Value.absent(),
+    this.skipIntroSeconds = const Value.absent(),
+    this.skipOutroSeconds = const Value.absent(),
     this.autoPlaylistId = const Value.absent(),
     this.autoPlaylistName = const Value.absent(),
     this.episodeCounter = const Value.absent(),
@@ -1470,6 +1562,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     Expression<bool>? autoDeletePlayed,
     Expression<double>? boostDb,
     Expression<double>? speed,
+    Expression<int>? skipIntroSeconds,
+    Expression<int>? skipOutroSeconds,
     Expression<int>? autoPlaylistId,
     Expression<String>? autoPlaylistName,
     Expression<bool>? episodeCounter,
@@ -1504,6 +1598,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
       if (autoDeletePlayed != null) 'auto_delete_played': autoDeletePlayed,
       if (boostDb != null) 'boost_db': boostDb,
       if (speed != null) 'speed': speed,
+      if (skipIntroSeconds != null) 'skip_intro_seconds': skipIntroSeconds,
+      if (skipOutroSeconds != null) 'skip_outro_seconds': skipOutroSeconds,
       if (autoPlaylistId != null) 'auto_playlist_id': autoPlaylistId,
       if (autoPlaylistName != null) 'auto_playlist_name': autoPlaylistName,
       if (episodeCounter != null) 'episode_counter': episodeCounter,
@@ -1539,6 +1635,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     Value<bool>? autoDeletePlayed,
     Value<double?>? boostDb,
     Value<double?>? speed,
+    Value<int>? skipIntroSeconds,
+    Value<int>? skipOutroSeconds,
     Value<int?>? autoPlaylistId,
     Value<String?>? autoPlaylistName,
     Value<bool>? episodeCounter,
@@ -1572,6 +1670,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
       autoDeletePlayed: autoDeletePlayed ?? this.autoDeletePlayed,
       boostDb: boostDb ?? this.boostDb,
       speed: speed ?? this.speed,
+      skipIntroSeconds: skipIntroSeconds ?? this.skipIntroSeconds,
+      skipOutroSeconds: skipOutroSeconds ?? this.skipOutroSeconds,
       autoPlaylistId: autoPlaylistId ?? this.autoPlaylistId,
       autoPlaylistName: autoPlaylistName ?? this.autoPlaylistName,
       episodeCounter: episodeCounter ?? this.episodeCounter,
@@ -1660,6 +1760,12 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     if (speed.present) {
       map['speed'] = Variable<double>(speed.value);
     }
+    if (skipIntroSeconds.present) {
+      map['skip_intro_seconds'] = Variable<int>(skipIntroSeconds.value);
+    }
+    if (skipOutroSeconds.present) {
+      map['skip_outro_seconds'] = Variable<int>(skipOutroSeconds.value);
+    }
     if (autoPlaylistId.present) {
       map['auto_playlist_id'] = Variable<int>(autoPlaylistId.value);
     }
@@ -1708,6 +1814,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
           ..write('autoDeletePlayed: $autoDeletePlayed, ')
           ..write('boostDb: $boostDb, ')
           ..write('speed: $speed, ')
+          ..write('skipIntroSeconds: $skipIntroSeconds, ')
+          ..write('skipOutroSeconds: $skipOutroSeconds, ')
           ..write('autoPlaylistId: $autoPlaylistId, ')
           ..write('autoPlaylistName: $autoPlaylistName, ')
           ..write('episodeCounter: $episodeCounter, ')
@@ -5961,6 +6069,8 @@ typedef $$PodcastsTableCreateCompanionBuilder = PodcastsCompanion Function({
   Value<bool> autoDeletePlayed,
   Value<double?> boostDb,
   Value<double?> speed,
+  Value<int> skipIntroSeconds,
+  Value<int> skipOutroSeconds,
   Value<int?> autoPlaylistId,
   Value<String?> autoPlaylistName,
   Value<bool> episodeCounter,
@@ -5993,6 +6103,8 @@ typedef $$PodcastsTableUpdateCompanionBuilder = PodcastsCompanion Function({
   Value<bool> autoDeletePlayed,
   Value<double?> boostDb,
   Value<double?> speed,
+  Value<int> skipIntroSeconds,
+  Value<int> skipOutroSeconds,
   Value<int?> autoPlaylistId,
   Value<String?> autoPlaylistName,
   Value<bool> episodeCounter,
@@ -6152,6 +6264,16 @@ class $$PodcastsTableFilterComposer
 
   ColumnFilters<double> get speed => $composableBuilder(
     column: $table.speed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get skipIntroSeconds => $composableBuilder(
+    column: $table.skipIntroSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get skipOutroSeconds => $composableBuilder(
+    column: $table.skipOutroSeconds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6340,6 +6462,16 @@ class $$PodcastsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get skipIntroSeconds => $composableBuilder(
+    column: $table.skipIntroSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get skipOutroSeconds => $composableBuilder(
+    column: $table.skipOutroSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get autoPlaylistId => $composableBuilder(
     column: $table.autoPlaylistId,
     builder: (column) => ColumnOrderings(column),
@@ -6479,6 +6611,16 @@ class $$PodcastsTableAnnotationComposer
   GeneratedColumn<double> get speed =>
       $composableBuilder(column: $table.speed, builder: (column) => column);
 
+  GeneratedColumn<int> get skipIntroSeconds => $composableBuilder(
+    column: $table.skipIntroSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get skipOutroSeconds => $composableBuilder(
+    column: $table.skipOutroSeconds,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get autoPlaylistId => $composableBuilder(
     column: $table.autoPlaylistId,
     builder: (column) => column,
@@ -6587,6 +6729,8 @@ class $$PodcastsTableTableManager
                 Value<bool> autoDeletePlayed = const Value.absent(),
                 Value<double?> boostDb = const Value.absent(),
                 Value<double?> speed = const Value.absent(),
+                Value<int> skipIntroSeconds = const Value.absent(),
+                Value<int> skipOutroSeconds = const Value.absent(),
                 Value<int?> autoPlaylistId = const Value.absent(),
                 Value<String?> autoPlaylistName = const Value.absent(),
                 Value<bool> episodeCounter = const Value.absent(),
@@ -6618,6 +6762,8 @@ class $$PodcastsTableTableManager
                 autoDeletePlayed: autoDeletePlayed,
                 boostDb: boostDb,
                 speed: speed,
+                skipIntroSeconds: skipIntroSeconds,
+                skipOutroSeconds: skipOutroSeconds,
                 autoPlaylistId: autoPlaylistId,
                 autoPlaylistName: autoPlaylistName,
                 episodeCounter: episodeCounter,
@@ -6651,6 +6797,8 @@ class $$PodcastsTableTableManager
                 Value<bool> autoDeletePlayed = const Value.absent(),
                 Value<double?> boostDb = const Value.absent(),
                 Value<double?> speed = const Value.absent(),
+                Value<int> skipIntroSeconds = const Value.absent(),
+                Value<int> skipOutroSeconds = const Value.absent(),
                 Value<int?> autoPlaylistId = const Value.absent(),
                 Value<String?> autoPlaylistName = const Value.absent(),
                 Value<bool> episodeCounter = const Value.absent(),
@@ -6682,6 +6830,8 @@ class $$PodcastsTableTableManager
                 autoDeletePlayed: autoDeletePlayed,
                 boostDb: boostDb,
                 speed: speed,
+                skipIntroSeconds: skipIntroSeconds,
+                skipOutroSeconds: skipOutroSeconds,
                 autoPlaylistId: autoPlaylistId,
                 autoPlaylistName: autoPlaylistName,
                 episodeCounter: episodeCounter,

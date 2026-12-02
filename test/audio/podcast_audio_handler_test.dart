@@ -2030,6 +2030,82 @@ void main() {
     });
   });
 
+  group('intro and outro per podcast (user choice 2026-12-02)', () {
+    Future<void> skips(int intro, int outro) =>
+        handler.setPodcastSkips(podcastId, intro: intro, outro: outro);
+
+    Future<int> fresh(String guid, {int? lengthMs}) async {
+      final id = await addEpisode(guid);
+      if (lengthMs != null) {
+        await (db.update(db.episodes)..where((e) => e.id.equals(id))).write(
+          EpisodesCompanion(durationMs: Value(lengthMs)),
+        );
+      }
+      return id;
+    }
+
+    test('from the beginning it starts behind the intro', () async {
+      await skips(30, 0);
+      await handler.playEpisode(await fresh('n'));
+      expect(engine.loadedAt, const Duration(seconds: 30));
+    });
+
+    test('a saved place and "exactly here" stay as they are', () async {
+      await skips(30, 0);
+      await handler.playEpisode(episodeId);
+      expect(engine.loadedAt, const Duration(seconds: 57));
+      await handler.playEpisode(await fresh('n'), startAt: Duration.zero);
+      expect(engine.loadedAt, Duration.zero);
+    });
+
+    test('not in episodes hardly longer than intro and outro', () async {
+      await skips(30, 30);
+      await handler.playEpisode(await fresh('s', lengthMs: 100000));
+      expect(engine.loadedAt, Duration.zero);
+    });
+
+    test('the outro finishes the episode, the playlist goes on', () async {
+      await skips(0, 30);
+      final id = await fresh('n', lengthMs: 600000);
+      final next = await fresh('m');
+      final playlistId = (await db.select(db.playlists).getSingle()).id;
+      await playlists.add(playlistId, id);
+      await playlists.add(playlistId, next);
+      await handler.playEpisode(id, playlistId: playlistId);
+
+      engine.emitPosition(const Duration(minutes: 9, seconds: 29));
+      await pumpEventQueue();
+      expect(handler.currentEpisodeId, id);
+      engine.emitPosition(const Duration(minutes: 9, seconds: 30));
+      await pumpEventQueue();
+      expect((await episode(id)).status, EpisodeStatus.played);
+      expect(handler.currentEpisodeId, next);
+    });
+
+    test('no outro when the length is only an estimate', () async {
+      await skips(0, 30);
+      final id = await fresh('u'); // MP3 stream, no length in the feed
+      await handler.playEpisode(id);
+      engine.emitPosition(const Duration(minutes: 9, seconds: 45));
+      await pumpEventQueue();
+      expect((await episode(id)).status, isNot(EpisodeStatus.played));
+      expect(handler.currentEpisodeId, id);
+    });
+
+    test('a change applies to the loaded episode at once', () async {
+      final id = await fresh('n', lengthMs: 600000);
+      await handler.playEpisode(id);
+      await skips(0, 30);
+      engine.emitPosition(const Duration(minutes: 9, seconds: 40));
+      await pumpEventQueue();
+      expect((await episode(id)).status, EpisodeStatus.played);
+      final podcast = await (db.select(
+        db.podcasts,
+      )..where((p) => p.id.equals(podcastId))).getSingle();
+      expect((podcast.skipIntroSeconds, podcast.skipOutroSeconds), (0, 30));
+    });
+  });
+
   group('skipped chapters (in memory)', () {
     Future<void> skip(int startMin, int? endMin, [int? id]) =>
         handler.setChapterSkipped(

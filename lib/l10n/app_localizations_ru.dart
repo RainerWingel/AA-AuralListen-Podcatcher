@@ -583,6 +583,35 @@ class AppLocalizationsRu extends AppLocalizations {
       'Через 96 часов после того, как выпуск прослушан до конца';
 
   @override
+  String get skipIntroOutro => 'Пропускать вступление и концовку';
+
+  @override
+  String get skipIntroOutroHint =>
+      'Выпуски, начатые сначала, стартуют после вступления; на концовке они считаются прослушанными, и плейлист продолжается. Не для выпусков, которые едва длиннее.';
+
+  @override
+  String get skipIntro => 'Пропускать вступление';
+
+  @override
+  String get skipOutro => 'Пропускать концовку';
+
+  @override
+  String get skipOff => 'Выкл.';
+
+  @override
+  String skipSeconds(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get skipCustom => 'Своё время…';
+
+  @override
+  String skipCustomRange(int min, int max) {
+    return 'От $min до $max секунд';
+  }
+
+  @override
   String get settingsSectionDownloads => 'Загрузки';
 
   @override

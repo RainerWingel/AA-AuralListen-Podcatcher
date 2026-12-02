@@ -326,6 +326,16 @@ class PlaybackRepository {
         PodcastsCompanion(speed: Value(speed)),
       );
 
+  /// Skipping intro and outro of this podcast's episodes, in seconds
+  /// (0 = off); null leaves a value as it is.
+  Future<void> setPodcastSkips(int podcastId, {int? intro, int? outro}) =>
+      (_db.update(_db.podcasts)..where((p) => p.id.equals(podcastId))).write(
+        PodcastsCompanion(
+          skipIntroSeconds: Value.absentIfNull(intro),
+          skipOutroSeconds: Value.absentIfNull(outro),
+        ),
+      );
+
   /// Per-podcast loudness boost; null = use the global default.
   Future<void> setPodcastBoost(int podcastId, double? boostDb) =>
       (_db.update(_db.podcasts)..where((p) => p.id.equals(podcastId))).write(

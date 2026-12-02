@@ -333,6 +333,51 @@
   "episodeNumberIncrease": "Erhöhen",
   "autoDeletePlayed": "Gespielte Folgen löschen",
   "autoDeletePlayedHint": "96 Stunden nachdem eine Folge zu Ende gespielt wurde",
+  "skipIntroOutro": "Intro und Outro überspringen",
+  "@skipIntroOutro": {
+    "description": "Section title in the podcast settings sheet."
+  },
+  "skipIntroOutroHint": "Folgen starten von Anfang an hinter dem Intro; am Outro gelten sie als zu Ende gehört und die Playlist geht weiter. Nicht bei Folgen, die kaum länger sind.",
+  "@skipIntroOutroHint": {
+    "description": "Explanation under the section title."
+  },
+  "skipIntro": "Intro überspringen",
+  "@skipIntro": {
+    "description": "Row and dialog title: seconds skipped at the start."
+  },
+  "skipOutro": "Outro überspringen",
+  "@skipOutro": {
+    "description": "Row and dialog title: seconds skipped at the end."
+  },
+  "skipOff": "Aus",
+  "@skipOff": {
+    "description": "Intro/outro skipping is off."
+  },
+  "skipSeconds": "{seconds} Sekunden",
+  "@skipSeconds": {
+    "description": "Intro/outro length.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "skipCustom": "Eigene Zeit…",
+  "@skipCustom": {
+    "description": "Choice that asks for a number of seconds."
+  },
+  "skipCustomRange": "{min} bis {max} Sekunden",
+  "@skipCustomRange": {
+    "description": "Allowed range of the own number of seconds.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "settingsSectionDownloads": "Downloads",
   "downloadLimit": "Speicherlimit für Downloads",
   "downloadLimitHint": "Ist das Limit erreicht, werden zuerst gespielte Folgen gelöscht. Ungespielte werden nie automatisch gelöscht – es wird nur nichts Neues mehr geladen.",

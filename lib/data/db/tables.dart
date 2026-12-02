@@ -74,6 +74,14 @@ class Podcasts extends Table {
   /// Playback speed of this podcast (v29); null = use the global speed.
   RealColumn get speed => real().nullable()();
 
+  /// Seconds skipped at the start of each episode (v31, docs/playback.md
+  /// "Intro/Outro überspringen"); 0 = off.
+  IntColumn get skipIntroSeconds => integer().withDefault(const Constant(0))();
+
+  /// Seconds skipped at the end: the episode counts as finished there
+  /// (v31); 0 = off.
+  IntColumn get skipOutroSeconds => integer().withDefault(const Constant(0))();
+
   /// Auto-downloaded episodes are also added to this playlist – schema v10.
   /// Null = none. No foreign key on purpose: if the playlist was deleted,
   /// the next auto-download creates it again under [autoPlaylistName].

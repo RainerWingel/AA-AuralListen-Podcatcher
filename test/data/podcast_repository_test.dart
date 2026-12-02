@@ -910,6 +910,8 @@ void main() {
       serial: false,
       rating: 0,
       provisional: false,
+      skipIntroSeconds: 0,
+      skipOutroSeconds: 0,
     );
     Episode added(DateTime at) => Episode(
       id: 1,

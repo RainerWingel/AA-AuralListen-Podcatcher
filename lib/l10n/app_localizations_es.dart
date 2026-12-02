@@ -581,6 +581,35 @@ class AppLocalizationsEs extends AppLocalizations {
       '96 horas después de escuchar un episodio hasta el final';
 
   @override
+  String get skipIntroOutro => 'Saltar intro y outro';
+
+  @override
+  String get skipIntroOutroHint =>
+      'Los episodios reproducidos desde el principio empiezan tras la intro; en el outro cuentan como terminados y la playlist continúa. No en episodios apenas más largos.';
+
+  @override
+  String get skipIntro => 'Saltar intro';
+
+  @override
+  String get skipOutro => 'Saltar outro';
+
+  @override
+  String get skipOff => 'Desactivado';
+
+  @override
+  String skipSeconds(int seconds) {
+    return '$seconds segundos';
+  }
+
+  @override
+  String get skipCustom => 'Tiempo propio…';
+
+  @override
+  String skipCustomRange(int min, int max) {
+    return 'De $min a $max segundos';
+  }
+
+  @override
   String get settingsSectionDownloads => 'Descargas';
 
   @override
