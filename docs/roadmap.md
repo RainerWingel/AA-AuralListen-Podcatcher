@@ -242,7 +242,8 @@ Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I
 - [x] „Lesezeichen setzen" als Taste im Auto, Notiz = Datum + Uhrzeit (2026-12-02, `playback.md`)
 - [x] Test der Lesezeichen-Taste mit der DHU (Benutzer, 2026-12-02): 4 Lesezeichen aus dem Auto (Freak Show, tagesthemen),
   Notiz „2.12.2026 21:51“ usw., keine Fehler im Log; im Handy (Android 15) steht die Taste in der aufgeklappten
-  Mediensteuerung, eingeklappt bleiben −15 / Play / +30
+  Mediensteuerung, eingeklappt bleiben −15 / Play / +30. Meldung „Lesezeichen bei … gesetzt“ kam im Auto, nur beim
+  allerersten Tippen nicht (Lesezeichen wurde trotzdem gesetzt; Ursache offen, beobachten)
 - [x] Cover per `ContentProvider` aus dem Cover-Cache
 - [x] Tests (Menübaum, Playlist wird aktiv, Listen, IDs); keine Streams/Timer → kein eigener Leak-Test nötig
 - [x] Datenschutzerklärung de/en: Übergabe von Titel/Cover an Android Auto auf dem Gerät
