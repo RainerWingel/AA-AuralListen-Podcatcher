@@ -42,6 +42,7 @@ import 'package:aapodcastguru/features/playlists/playlist_screen.dart';
 import 'package:aapodcastguru/features/settings/auto_sleep_screen.dart';
 import 'package:aapodcastguru/features/settings/opml_import_flow.dart';
 import 'package:aapodcastguru/features/settings/settings_screen.dart';
+import 'package:aapodcastguru/features/subscriptions/podcast_detail_screen.dart';
 import 'package:drift/drift.dart'
     show OrderingTerm, StringExpressionOperators, Value;
 import 'package:drift/native.dart';
@@ -2808,6 +2809,40 @@ void main() {
       await tester.tap(cover);
       await settle(tester);
       expect(await stored(), isNull);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'player: tapping the podcast name opens its page (user wish 2026-12-02)',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await tester.runAsync(
+        () => ProviderScope.containerOf(
+          tester.element(find.byType(NavigationBar)),
+        ).read(podcastRepositoryProvider).subscribe('https://example.com/feed'),
+      );
+      await settle(tester);
+      await tester.tap(find.text('Erste Folge'));
+      await settle(tester);
+      await tester.tap(find.byType(MiniPlayer));
+      await settle(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PlayerScreen),
+          matching: find.text('Widget-Podcast'),
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(PlayerScreen), findsNothing);
+      expect(find.byType(PodcastDetailScreen), findsOneWidget);
 
       await disposeApp(tester);
     },

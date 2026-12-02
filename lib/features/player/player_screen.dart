@@ -419,17 +419,30 @@ class _PlayerInfo extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleLarge,
         ),
-        const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (episodeId != null) _DownloadedIcon(episodeId: episodeId),
             Flexible(
-              child: Text(
-                item.album ?? '',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              // Tapping the podcast name closes the player and shows the
+              // podcast's page in the Abos tab (user wish 2026-12-02).
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: podcastId == null
+                    ? null
+                    : () => context.go(Routes.podcast(podcastId)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    item.album ?? '',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ),
             ),

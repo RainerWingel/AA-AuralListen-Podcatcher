@@ -83,7 +83,8 @@ war viel zu dünn und zu dunkel). **Abstände:** Play-Zeile → Knopfreihe 1 →
 - **Vollbild-Player** (`/player`, fährt von unten ein, verdeckt die Navigation), **zwei Bereiche** (Benutzerwunsch 2026-10-16):
   - **Oben, scrollbar:** großes Cover (nie höher als der sichtbare Bereich) – bei **Video-Folgen** stattdessen das Video
     (so breit wie möglich, ⛶ unten rechts, Tippen → Vollbild quer; `playback.md` „Video"), Titel, Podcast (davor ✓-Download-Symbol
-    „Heruntergeladen", wenn die Datei komplett auf dem Gerät ist), Playlist-Zeile, darunter „Kapitel x/n: Titel" (bzw.
+    „Heruntergeladen", wenn die Datei komplett auf dem Gerät ist; **Antippen des Podcast-Namens** schließt den Player und
+    zeigt die Podcast-Seite im Abos-Tab, Benutzerwunsch 2026-12-02), Playlist-Zeile, darunter „Kapitel x/n: Titel" (bzw.
     „Kapitel (n)" vor dem ersten Kapitel; tippen → Kapitel-Liste) und **eine Stufe darunter** der aufklappbare Bereich
     „Beschreibung" (Shownotes mit Links, zugeklappt; Benutzerwunsch 2026-10-01). Aufgeklappt steht oben „Folge 105 ·
     26. September 2025" – Nummer wie am Cover (eigene Zählung/Versatz/Staffel „S2·5" beachtet), Erscheinungsdatum aus
