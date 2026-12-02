@@ -53,6 +53,17 @@ Code: `lib/data/feed/` (`rss_parser.dart`, `feed_fetcher.dart`, `feed_dates.dart
   (Staffel-Chips, Hörreihenfolge – `ui-ux.md` „Staffeln und Serien").
 - Kanal-`<link>` → `podcasts.websiteUrl`, erstes `podcast:funding` (`url` + Text) → `podcasts.fundingUrl`/`fundingLabel`
   (v17). Nur http/https-Adressen werden übernommen (`isWebUrl`); angezeigt als Links im Podcast-Detail (`ui-ux.md`).
+- **`podcast:person`** (Benutzerwahl 2026-12-02, Recherche „I11") → Tabelle `people` (v32, `data-model.md`): im Kanal
+  die festen Personen des Podcasts (`episodeId` null), im `<item>` die der Folge. Laut Podcasting-2.0-Spezifikation
+  **ersetzen** die Personen einer Folge die des Podcasts (kein Zusammenführen; `PodcastRepository.episodePeople`).
+  Name = Text (bereinigt, max. 100 Zeichen, ohne Namen übersprungen), `role` klein geschrieben (fehlt = `host`), `img`
+  und `href` nur http/https; max. 20 je Podcast bzw. Folge, exakte Doppel einmal. `group` wird nicht gelesen.
+  Beim Refresh wird nur umgeschrieben, was sich geändert hat (`_storePeople`); Folgen, die aus dem Feed verschwinden,
+  behalten ihre Personen. Migration v32 löscht ETag/Last-Modified aller Abos, damit der nächste Refresh die Feeds
+  wirklich liest und die Personen findet.
+- Der `podcast:`-Namensraum wird an `podcastindex.org/namespace` **oder** an der alten GitHub-Adresse
+  (`github.com/Podcastindex-org/podcast-namespace/…`, z. B. der Feed von „Podcasting 2.0" selbst) erkannt; fehlt die
+  Deklaration, zählt das Präfix `podcast:` (gilt für alle `podcast:`-Tags, 2026-12-02).
 - HTML-Entities (`decodeHtmlEntities`): alle Latin-1-Namen plus typografische (`&rsquo;`, `&ldquo;`, `&laquo;`,
   `&euro;` …) und numerische. **Doppelt kodierte** wie `&amp;Uuml;` (Podlove/Freak Show in Linktiteln, Bug 2026-10-04)
   werden um eine Ebene zusammengefasst, wenn der innere Name bekannt ist; Unbekanntes bleibt Text.

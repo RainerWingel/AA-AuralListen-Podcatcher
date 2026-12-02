@@ -12,6 +12,7 @@ import '../../core/text_utils.dart';
 import '../../core/widgets/info_snack_bar.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'people_row.dart';
 
 /// Show notes of an episode in a bottom sheet (long press menu). A time in
 /// the notes ("12:34") plays the episode from there; [duration] (if known)
@@ -45,6 +46,18 @@ Future<void> showEpisodeDescriptionSheet(
       children: [
         Text(title, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
+        // Hosts and guests above the notes (podcast:person).
+        Consumer(
+          builder: (context, ref, _) {
+            final people =
+                ref.watch(episodePeopleProvider(episodeId)).value ?? const [];
+            if (people.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: PeopleRow(people),
+            );
+          },
+        ),
         Consumer(
           builder: (context, ref, _) {
             final notes = ref.watch(episodeNotesProvider(episodeId));
@@ -75,7 +88,8 @@ Future<void> showEpisodeDescriptionSheet(
 
 /// Collapsible "Description" section at the bottom of the full-screen player:
 /// episode number (as on the cover) and publication date on top (user wish
-/// 2026-10-04), then the show notes. Hidden when there is none of them.
+/// 2026-10-04), then hosts and guests (`podcast:person`, user wish
+/// 2026-12-02), then the show notes. Hidden when there is none of them.
 class EpisodeDescriptionSection extends ConsumerWidget {
   const EpisodeDescriptionSection({
     required this.episodeId,
@@ -108,7 +122,11 @@ class EpisodeDescriptionSection extends ConsumerWidget {
         DateFormat.yMMMMd(l10n.localeName).format(date.toLocal()),
     ].join(' · ');
     final hasNotes = notes != null && notes.isNotEmpty;
-    if (!hasNotes && facts.isEmpty) return const SizedBox.shrink();
+    final people =
+        ref.watch(episodePeopleProvider(episodeId)).value ?? const [];
+    if (!hasNotes && facts.isEmpty && people.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final theme = Theme.of(context);
     return ExpansionTile(
       // A new episode starts collapsed again.
@@ -124,13 +142,20 @@ class EpisodeDescriptionSection extends ConsumerWidget {
       children: [
         if (facts.isNotEmpty)
           Padding(
-            padding: EdgeInsets.only(bottom: hasNotes ? 12 : 0),
+            padding: EdgeInsets.only(
+              bottom: hasNotes || people.isNotEmpty ? 12 : 0,
+            ),
             child: Text(
               facts,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          ),
+        if (people.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: hasNotes ? 12 : 0),
+            child: PeopleRow(people),
           ),
         if (hasNotes)
           NotesText(

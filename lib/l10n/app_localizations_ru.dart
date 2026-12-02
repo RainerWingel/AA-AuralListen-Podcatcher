@@ -828,6 +828,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get episodeDescription => 'Описание';
 
   @override
+  String get personRoleHost => 'Ведущий';
+
+  @override
+  String get personRoleCohost => 'Соведущий';
+
+  @override
+  String get personRoleGuest => 'Гость';
+
+  @override
   String episodeNumberLabel(String number) {
     return 'Выпуск $number';
   }

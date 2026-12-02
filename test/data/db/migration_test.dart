@@ -260,6 +260,28 @@ void main() {
     await db.close();
   });
 
+  test('upgrade to v32: no people yet, feeds read in full', () async {
+    final schema = await verifier.schemaAt(31);
+    schema.rawDatabase.execute(
+      'INSERT INTO podcasts (feed_url, title, subscribed_at, etag, '
+      'last_modified) VALUES '
+      "('https://example.com/feed', 'P', 1767225600, '\"x\"', 'Mon')",
+    );
+    final db = AppDatabase.forTesting(schema.newConnection());
+    final podcast = await db.select(db.podcasts).getSingle();
+    expect(podcast.title, 'P');
+    expect((podcast.etag, podcast.lastModified), (null, null));
+    expect(await db.select(db.people).get(), isEmpty);
+    await db.close();
+  });
+
+  test('upgrade v31 → latest matches the current schema', () async {
+    final connection = await verifier.startAt(31);
+    final db = AppDatabase.forTesting(connection);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
+    await db.close();
+  });
+
   test('a new database has no video catch-up marker', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     expect(await db.select(db.settings).get(), isEmpty);

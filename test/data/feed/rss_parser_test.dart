@@ -210,6 +210,74 @@ void main() {
     });
   });
 
+  group('podcast:person (research "I11")', () {
+    test('channel and item people with role, photo and page', () {
+      final feed = parser.parse('''
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel><title>T</title>
+  <podcast:person href="https://example.com/tim" img="https://example.com/tim.jpg"> Tim  Pritlove </podcast:person>
+  <podcast:person role="Co-Host" img="ftp://example.com/x.jpg" href="javascript:x">Anna</podcast:person>
+  <podcast:person role="guest"></podcast:person>
+  <podcast:person>Tim Pritlove</podcast:person>
+  <item><title>A</title><guid>a</guid>
+    <enclosure url="https://example.com/a.mp3" type="audio/mpeg"/>
+    <podcast:person role="guest" group="cast">Gast &amp; Co</podcast:person>
+  </item>
+  <item><title>B</title><guid>b</guid>
+    <enclosure url="https://example.com/b.mp3" type="audio/mpeg"/>
+  </item>
+</channel></rss>''');
+      expect(feed.people, const [
+        ParsedPerson(
+          name: 'Tim Pritlove',
+          imageUrl: 'https://example.com/tim.jpg',
+          url: 'https://example.com/tim',
+        ),
+        // Lower-case role; no non-web links.
+        ParsedPerson(name: 'Anna', role: 'co-host'),
+        // Without a name: skipped. Tim again (same data, no photo): a
+        // second entry, as the data differ.
+        ParsedPerson(name: 'Tim Pritlove'),
+      ]);
+      expect(feed.episodes[0].people, const [
+        ParsedPerson(name: 'Gast & Co', role: 'guest'),
+      ]);
+      expect(feed.episodes[1].people, isEmpty);
+    });
+
+    test('at most $maxPeople people, names cut', () {
+      final many = [
+        for (var i = 0; i < 30; i++) '<podcast:person>P$i</podcast:person>',
+      ].join();
+      final feed = parser.parse('''
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel><title>T</title>
+  $many<podcast:person>${'x' * 300}</podcast:person>
+</channel></rss>''');
+      expect(feed.people, hasLength(maxPeople));
+      final long = parser.parse('''
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel><title>T</title>
+  <podcast:person>${'x' * 300}</podcast:person>
+</channel></rss>''');
+      expect(long.people.single.name, hasLength(maxPersonNameLength));
+    });
+
+    test('the old namespace address (GitHub page) counts too', () {
+      final feed = parser.parse(
+        '''
+<rss xmlns:podcast="https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/1.0.md">
+<channel><title>T</title><podcast:person role="host">Adam</podcast:person></channel></rss>''',
+      );
+      expect(feed.people, const [ParsedPerson(name: 'Adam')]);
+    });
+
+    test('a person of another namespace is ignored', () {
+      final feed = parser.parse('''
+<rss xmlns:x="https://example.com/ns"><channel><title>T</title>
+  <x:person>Nobody</x:person><person>Nobody</person>
+</channel></rss>''');
+      expect(feed.people, isEmpty);
+    });
+  });
+
   test('reads itunes:new-feed-url', () {
     final feed = parser.parse('''
 <rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>

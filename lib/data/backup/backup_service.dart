@@ -77,6 +77,7 @@ class BackupService {
     _db.playlistItems,
     _db.settings,
     _db.playHistory,
+    _db.people,
   ];
 
   // ------------------------------------------------------------------ backup

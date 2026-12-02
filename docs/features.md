@@ -40,6 +40,7 @@ Portugiesisch (Brasilien), Russisch und Italienisch (Abfrage beim ersten Start, 
 | F32 | Abspielgeschwindigkeit | Aus (1,0x) / 1,2x / 1,5x / 2,0x, global oder nur für einen Podcast → `playback.md` |
 | F33 | Video-Podcasts | Video-Folgen über denselben Player: Bild im Player und als Vollbild, im Hintergrund/Auto nur Ton, 🎥 in Listen, Auto-Download nur WLAN; Schalter „nur Ton", Download-Rückfrage, Bild im Bild → `playback.md` „Video“ |
 | F34 | Zeitstempel in Shownotes | „12:34“ antippen springt dorthin; ohne echte Kapitel werden Zeitstempel-Zeilen zu Kapiteln → `playback.md` „Zeitstempel in den Shownotes“ |
+| F38 | Personen (Moderation, Gäste) | `podcast:person` aus dem Feed als Reihe runder Fotos mit Name und Rolle in der Beschreibung; Antippen öffnet die Seite der Person → `ui-ux.md`, `feeds-and-directories.md` |
 | F37 | Bedienfeld-Farbe aus dem Cover | Optionen → Design: Aus dem Cover (Standard) / App-Farbe; blasse Cover behalten die App-Farbe → `ui-ux.md` |
 | F36 | Kapitel im Slider | Suchleiste in Kapitel-Stücke geteilt, laufendes dicker, „Skip" blass, Blase „Zeit · Kapitel" beim Ziehen → `ui-ux.md` |
 | F35 | Intro/Outro überspringen | je Podcast 10–120 s oder eigene Zeit; Start hinter dem Intro, am Outro zu Ende gehört → `playback.md` |

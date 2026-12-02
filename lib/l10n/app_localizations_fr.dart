@@ -827,6 +827,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get episodeDescription => 'Description';
 
   @override
+  String get personRoleHost => 'Animation';
+
+  @override
+  String get personRoleCohost => 'Coanimation';
+
+  @override
+  String get personRoleGuest => 'Invité·e';
+
+  @override
   String episodeNumberLabel(String number) {
     return 'Épisode $number';
   }

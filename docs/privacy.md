@@ -23,6 +23,9 @@ reports and no server of the developer. Everything you create in the app stays o
   episodes played to the end, can be cleared in the options) and settings – in a database in the
   app's private storage.
 - Downloaded episodes and cached cover images – also in the app's private storage.
+- Names, roles, photo and web addresses of hosts and guests, if the podcast lists them in its feed (Podcasting 2.0
+  element `podcast:person`) – they come from the podcast provider, not from you, and are kept in the same database;
+  their photos in the cover cache.
 - A small error log (at most 256 KB) with technical error messages of the app, e.g. when a feed could not be loaded –
   it may contain feed addresses too. It is never transmitted automatically.
 
@@ -38,6 +41,9 @@ The app connects **directly** to the following – never through a server of the
 
 - **Servers of the podcast providers**, to load feeds, episodes, cover images and chapters. Which servers these are is
   determined by your subscriptions.
+- **Servers with photos of people:** If a podcast lists hosts or guests with a photo, the app loads these photos when you
+  open the description of an episode. They are often on other servers than the feed (e.g. a website of the person);
+  which ones is determined by the podcast provider. Tapping a person opens their page in the browser.
 - **Apple iTunes Search API** and **fyyd.de**, when you search for podcasts. Your search term is transmitted.
 - **Apple** (chart of popular podcasts, `rss.applemarketingtools.com` and the iTunes lookup) and **fyyd.de** (newly added
   podcasts), when you tap "Popular" or "New" in the search. No search term and nothing about you is transmitted, only the

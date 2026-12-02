@@ -289,3 +289,34 @@ class PlayHistory extends Table {
   IntColumn get durationMs => integer().nullable()();
   DateTimeColumn get playedAt => dateTime()();
 }
+
+/// Hosts and guests from `<podcast:person>` (schema v32, user wish
+/// 2026-12-02, docs/feeds-and-directories.md). [episodeId] null = the
+/// podcast's regular people; rows of an episode replace them for that
+/// episode. Rewritten by the feed refresh only when they change.
+@DataClassName('Person')
+@TableIndex(name: 'people_episode', columns: {#episodeId})
+@TableIndex(name: 'people_podcast', columns: {#podcastId})
+class People extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get podcastId =>
+      integer().references(Podcasts, #id, onDelete: KeyAction.cascade)();
+  IntColumn get episodeId => integer().nullable().references(
+    Episodes,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+
+  /// Order in the feed (0, 1, …).
+  IntColumn get position => integer()();
+  TextColumn get name => text()();
+
+  /// Lower case, e.g. `host`, `guest`.
+  TextColumn get role => text()();
+
+  /// Photo, http/https only; loaded through the cover cache.
+  TextColumn get imageUrl => text().nullable()();
+
+  /// Page about the person, http/https only.
+  TextColumn get url => text().nullable()();
+}

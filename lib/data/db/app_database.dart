@@ -25,6 +25,7 @@ typedef EpisodeWithPodcast = ({Episode episode, Podcast podcast});
     Bookmarks,
     EpisodeNotes,
     PlayHistory,
+    People,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 31;
+  int get schemaVersion => 32;
 
   /// Oldest schema that is still migrated (app 1.3.1); see [migration].
   static const oldestMigratedSchema = 20;
@@ -136,6 +137,16 @@ class AppDatabase extends _$AppDatabase {
       if (from < 31) {
         await m.addColumn(podcasts, podcasts.skipIntroSeconds);
         await m.addColumn(podcasts, podcasts.skipOutroSeconds);
+      }
+      if (from < 32) {
+        await m.createTable(people);
+        await m.createIndex(peopleEpisode);
+        await m.createIndex(peoplePodcast);
+        // Data only: drop the validators, so the next refresh really reads
+        // every feed (instead of "304 Not Modified") and finds its people.
+        await customStatement(
+          'UPDATE podcasts SET etag = NULL, last_modified = NULL',
+        );
       }
     },
     beforeOpen: (details) async {

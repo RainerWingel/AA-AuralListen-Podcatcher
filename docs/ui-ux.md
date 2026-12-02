@@ -89,7 +89,12 @@ war viel zu dünn und zu dunkel). **Abstände:** Play-Zeile → Knopfreihe 1 →
     „Beschreibung" (Shownotes mit Links, zugeklappt; Benutzerwunsch 2026-10-01). Aufgeklappt steht oben „Folge 105 ·
     26. September 2025" – Nummer wie am Cover (eigene Zählung/Versatz/Staffel „S2·5" beachtet), Erscheinungsdatum aus
     `mediaItem.extras['pubDateMs']` (Benutzerwunsch 2026-10-04); der Bereich erscheint auch ohne Shownotes, wenn es
-    Nummer oder Datum gibt. **Zeitstempel** in den Shownotes („12:34“) sind wie Links dargestellt und springen in der
+    Nummer, Datum oder Personen gibt. Darunter **Personen** (`podcast:person`, Benutzerwahl 2026-12-02, Recherche
+    „I11"; `PeopleRow` in `lib/features/episodes/people_row.dart`): Reihe runder Fotos (48 pt) mit Name (max. 2 Zeilen)
+    und Rolle – übersetzt nur Moderation / Co-Moderation / Gast, andere Rollen ohne Zeile (sonst stünde ein englisches
+    Wort in der Oberfläche); ohne Foto die Initialen; viele Personen scrollen seitlich; Antippen öffnet die Seite der
+    Person (`href`) im Browser, langes Drücken zeigt „Name · Rolle". Dieselbe Reihe steht im Beschreibungs-Blatt der
+    Folgenlisten unter dem Titel. **Zeitstempel** in den Shownotes („12:34“) sind wie Links dargestellt und springen in der
     Folge dorthin; im Beschreibungs-Blatt der Folgenlisten spielen sie die Folge ab dieser Stelle (`playback.md`
     „Zeitstempel in den Shownotes“, Benutzerwahl 2026-12-02).
   - **Unten, fest angeheftet** (`bottomNavigationBar` des Scaffolds, scrollt nicht mit; Infoboxen schweben darüber):

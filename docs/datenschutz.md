@@ -24,6 +24,9 @@ deinem Gerät.
   Ende gehörten Folgen, in den Optionen löschbar) und Einstellungen – in einer Datenbank
   im privaten Speicher der App.
 - Heruntergeladene Folgen und zwischengespeicherte Cover-Bilder – ebenfalls im privaten Speicher der App.
+- Namen, Rollen, Foto- und Web-Adressen der Moderatoren und Gäste, wenn der Podcast sie in seinem Feed nennt
+  (Podcasting-2.0-Angabe `podcast:person`) – sie stammen vom Podcast-Anbieter, nicht von dir, und liegen in derselben
+  Datenbank; ihre Fotos im Cover-Zwischenspeicher.
 - Ein kleines Fehlerprotokoll (höchstens 256 KB) mit technischen Fehlermeldungen der App, z. B. wenn ein Feed nicht
   geladen werden konnte – auch darin können Adressen von Feeds stehen. Es wird nie automatisch übertragen.
 
@@ -39,6 +42,9 @@ Die App verbindet sich **direkt** mit folgenden Stellen – nie über einen Serv
 
 - **Server der Podcast-Anbieter**, um Feeds, Folgen, Cover-Bilder und Kapitel zu laden. Welche Server das sind,
   bestimmst du durch deine Abos.
+- **Server mit Personenfotos:** Nennt ein Podcast Moderatoren oder Gäste mit Foto, lädt die App diese Fotos, sobald du
+  die Beschreibung einer Folge öffnest. Sie liegen oft auf anderen Servern als der Feed (z. B. einer Webseite der
+  Person); welche das sind, bestimmt der Podcast-Anbieter. Tippst du auf eine Person, öffnet der Browser deren Seite.
 - **Apple iTunes Search API** und **fyyd.de**, wenn du nach Podcasts suchst. Dabei wird dein Suchbegriff übertragen.
 - **Apple** (Chart der beliebten Podcasts, `rss.applemarketingtools.com` und iTunes-„lookup“) und **fyyd.de** (neu aufgenommene
   Podcasts), wenn du in der Suche auf „Beliebt“ bzw. „Neuheiten“ tippst. Dabei wird kein Suchbegriff und nichts über dich

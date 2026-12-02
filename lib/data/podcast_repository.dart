@@ -167,6 +167,28 @@ class PodcastRepository {
     _db.episodeNotes,
   )..where((n) => n.episodeId.equals(episodeId))).getSingleOrNull())?.notes;
 
+  /// Hosts and guests of an episode: its own `podcast:person` entries, or
+  /// else the podcast's (Podcasting 2.0: the episode's replace them).
+  /// Read only when shown.
+  Future<List<Person>> episodePeople(int episodeId) async {
+    final own =
+        await (_db.select(_db.people)
+              ..where((p) => p.episodeId.equals(episodeId))
+              ..orderBy([(p) => OrderingTerm(expression: p.position)]))
+            .get();
+    if (own.isNotEmpty) return own;
+    final episode = await (_db.select(
+      _db.episodes,
+    )..where((e) => e.id.equals(episodeId))).getSingleOrNull();
+    if (episode == null) return const [];
+    return (_db.select(_db.people)
+          ..where(
+            (p) => p.podcastId.equals(episode.podcastId) & p.episodeId.isNull(),
+          )
+          ..orderBy([(p) => OrderingTerm(expression: p.position)]))
+        .get();
+  }
+
   /// Episodes of a podcast for its page: newest first, or for [serial]
   /// podcasts in listening order (season, episode, date – see [serialOrder]).
   Stream<List<Episode>> watchEpisodes(int podcastId, {bool serial = false}) =>
@@ -548,6 +570,7 @@ class PodcastRepository {
               ),
             );
         await _upsertEpisodes(id, feed.episodes, now);
+        await _storePeople(id, feed);
         return id;
       }),
     );
@@ -915,6 +938,7 @@ class PodcastRepository {
       ),
     );
     await _upsertEpisodes(podcastId, feed.episodes, now);
+    await _storePeople(podcastId, feed);
     if (previousRefreshAt != null) {
       await _markOldVideoEpisodes(podcastId, previousRefreshAt, now);
     }
@@ -1112,6 +1136,85 @@ class PodcastRepository {
         );
       }
     });
+  }
+
+  /// `podcast:person` of the podcast and its episodes. Only what changed is
+  /// rewritten, so a refresh does not touch thousands of rows each time.
+  /// Episodes that left the feed keep their people (like their notes).
+  Future<void> _storePeople(int podcastId, ParsedFeed feed) async {
+    final id = _db.episodes.id;
+    final guid = _db.episodes.guid;
+    final ids = {
+      for (final row
+          in await (_db.selectOnly(_db.episodes)
+                ..addColumns([id, guid])
+                ..where(_db.episodes.podcastId.equals(podcastId)))
+              .get())
+        row.read(guid)!: row.read(id)!,
+    };
+    // null key = the podcast itself.
+    final wanted = <int?, List<ParsedPerson>>{null: feed.people};
+    final inFeed = <int>{};
+    for (final e in feed.episodes) {
+      final episodeId = ids[e.guid];
+      if (episodeId == null) continue;
+      inFeed.add(episodeId);
+      if (e.people.isNotEmpty) wanted[episodeId] = e.people;
+    }
+    final stored = <int?, List<ParsedPerson>>{};
+    for (final p
+        in await (_db.select(_db.people)
+              ..where((p) => p.podcastId.equals(podcastId))
+              ..orderBy([(p) => OrderingTerm(expression: p.position)]))
+            .get()) {
+      (stored[p.episodeId] ??= []).add(
+        ParsedPerson(
+          name: p.name,
+          role: p.role,
+          imageUrl: p.imageUrl,
+          url: p.url,
+        ),
+      );
+    }
+    final changed = <int?>{
+      for (final key in {...wanted.keys, ...stored.keys})
+        // An episode no longer in the feed keeps what it has.
+        if ((key == null || inFeed.contains(key)) &&
+            !_samePeople(wanted[key] ?? const [], stored[key] ?? const []))
+          key,
+    };
+    if (changed.isEmpty) return;
+    await _db.batch((batch) {
+      for (final key in changed) {
+        batch.deleteWhere(
+          _db.people,
+          (p) =>
+              p.podcastId.equals(podcastId) &
+              (key == null ? p.episodeId.isNull() : p.episodeId.equals(key)),
+        );
+        final people = wanted[key] ?? const <ParsedPerson>[];
+        batch.insertAll(_db.people, [
+          for (var i = 0; i < people.length; i++)
+            PeopleCompanion.insert(
+              podcastId: podcastId,
+              episodeId: Value(key),
+              position: i,
+              name: people[i].name,
+              role: people[i].role,
+              imageUrl: Value(people[i].imageUrl),
+              url: Value(people[i].url),
+            ),
+        ]);
+      }
+    });
+  }
+
+  static bool _samePeople(List<ParsedPerson> a, List<ParsedPerson> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   /// Podlove chapters from the feed – only for episodes without chapters yet,

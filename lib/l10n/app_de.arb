@@ -492,6 +492,9 @@
     }
   },
   "episodeDescription": "Beschreibung",
+  "personRoleHost": "Moderation",
+  "personRoleCohost": "Co-Moderation",
+  "personRoleGuest": "Gast",
   "episodeNumberLabel": "Folge {number}",
   "@episodeNumberLabel": {
     "placeholders": {

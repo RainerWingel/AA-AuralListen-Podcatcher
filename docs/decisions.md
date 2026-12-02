@@ -317,3 +317,9 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   Eigene kleine Auswertung (`seedFromRgba`, kein Paket) erkennt blasse Cover und lässt dann die App-Farbe; das Schema
   entsteht wie bei der App-Farbe mit `ColorScheme.fromSeed`. Standard zuerst „App-Farbe", auf Benutzerwunsch
   (2026-12-02, nach dem Praxistest) „Aus dem Cover"; gespeichert wird nur die Abweichung `app`.
+- 2026-12-02 · **Personen (`podcast:person`) als eigene Tabelle, Fotos ohne Rückfrage** (Benutzerwahl I11) · Eigene
+  Tabelle `people` statt JSON-Spalte in `episodes`, damit Folgenlisten die Personen nicht in den Arbeitsspeicher laden
+  (wie `episode_notes`). Personen einer Folge ersetzen die des Podcasts (Spezifikation). Fotos kommen wie Cover und
+  Kapitelbilder ohne eigenen Schalter über den Cover-Cache, aber erst beim Öffnen der Beschreibung; die
+  Datenschutzerklärung (DE/EN) nennt die zusätzlichen Server. Rollen werden nur für Moderation/Co-Moderation/Gast
+  übersetzt, andere ohne Rollenzeile – kein englisches Feed-Wort in der Oberfläche.

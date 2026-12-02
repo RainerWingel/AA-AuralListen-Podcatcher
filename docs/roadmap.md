@@ -216,6 +216,13 @@ Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I
   (hell/dunkel, alle Bedienfeld-Designs, Blase beim Ziehen am linken/rechten Rand); „Aus dem Cover" bei bunten,
   grauen und schwarz-weißen Covern, Folgenwechsel in einer Playlist
 
+## Zusatz – Personen: Moderatoren und Gäste (I11, 2026-12-02)
+- [x] `podcast:person` aus Kanal und Folge lesen, Tabelle `people` (Schema v32, im Backup), Refresh schreibt nur Geändertes
+- [x] Reihe runder Fotos mit Name und Rolle in der Beschreibung (Player und Beschreibungs-Blatt), Antippen → Seite der Person
+- [x] Datenschutzerklärung DE/EN ergänzt (Fotos von weiteren Servern)
+- [ ] Praxistest auf dem A05s (Benutzer): ein Podcasting-2.0-Feed mit Personen (z. B. Podcasting 2.0 selbst,
+  „Freak Show"?), Fotos, Initialen ohne Foto, viele Personen (seitlich scrollen), hell/dunkel, Antippen
+
 ## Zusatz – Playlist fortsetzen (2026-09-29)
 - [x] Jede Playlist merkt sich die zuletzt daraus gespielte Folge (Schema v7), ▶ und „Fortsetzen" spielen sie weiter
 - [x] Sortieren nur in der geöffneten Playlist, in der Übersicht stattdessen „Fortsetzen"

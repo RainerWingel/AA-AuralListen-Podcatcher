@@ -1470,6 +1470,24 @@ abstract class AppLocalizations {
   /// **'Beschreibung'**
   String get episodeDescription;
 
+  /// No description provided for @personRoleHost.
+  ///
+  /// In de, this message translates to:
+  /// **'Moderation'**
+  String get personRoleHost;
+
+  /// No description provided for @personRoleCohost.
+  ///
+  /// In de, this message translates to:
+  /// **'Co-Moderation'**
+  String get personRoleCohost;
+
+  /// No description provided for @personRoleGuest.
+  ///
+  /// In de, this message translates to:
+  /// **'Gast'**
+  String get personRoleGuest;
+
   /// No description provided for @episodeNumberLabel.
   ///
   /// In de, this message translates to:

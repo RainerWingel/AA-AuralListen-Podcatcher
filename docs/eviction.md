@@ -134,6 +134,9 @@ Kein Hintergrund-Job. Gleichzeitige Aufrufe teilen sich einen Lauf.
   App-Start werden die Bilder nicht mehr vorhandener Folgen gelöscht, danach die ältesten Folgen, bis das Limit
   eingehalten ist. Dekodiert wird nur in Anzeigegröße (`cacheWidth`). Web-Adressen (JSON-`img`) laufen über den
   `CoverCacheManager`. ✅
+- **Personenfotos** (`podcast:person`, `PeopleRow`): über den `CoverCacheManager` (keine eigene Ablage), dekodiert in
+  Anzeigegröße (48 pt × Pixeldichte, `memCacheWidth`); geladen nur, solange die Beschreibung offen ist. Die Personen
+  selbst liest `episodePeopleProvider` (autoDispose) nur beim Anzeigen. ✅
 - HTTP-Antworten werden mit Größenlimit gelesen (30 MB), Feed-XML nach dem Parsen verworfen. ✅
 - Temporäre Dateien (Backup-ZIP, OPML-Export) nach dem Teilen löschen.
 - Kopien des Datei-Pickers (OPML-Import, Backup-Wiederherstellung) werden direkt nach dem Einlesen gelöscht. ✅

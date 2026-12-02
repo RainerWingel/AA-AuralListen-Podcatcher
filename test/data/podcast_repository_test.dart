@@ -350,6 +350,81 @@ void main() {
     });
   });
 
+  group('people (podcast:person, research "I11")', () {
+    String feed({required String channelPeople, required String items}) =>
+        '''
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel><title>P</title>
+  $channelPeople
+  $items
+</channel></rss>''';
+    String item(String guid, [String people = '']) =>
+        '<item><title>$guid</title><guid>$guid</guid>'
+        '<enclosure url="https://example.com/$guid.mp3" type="audio/mpeg"/>'
+        '$people</item>';
+    const host =
+        '<podcast:person href="https://example.com/h">Host</podcast:person>';
+    const guest = '<podcast:person role="guest">Gast</podcast:person>';
+
+    Future<int> episodeId(String guid) async => (await (db.select(
+      db.episodes,
+    )..where((e) => e.guid.equals(guid))).getSingle()).id;
+    Future<List<String>> names(String guid) async => [
+      for (final p in await repo.episodePeople(await episodeId(guid)))
+        '${p.name}/${p.role}',
+    ];
+
+    test('episode people replace the podcast people; refresh keeps unchanged '
+        'rows and an episode that left the feed', () async {
+      var body = feed(channelPeople: host, items: item('a', guest) + item('b'));
+      server['https://example.com/feed'] = () => http.Response(body, 200);
+      final id = await repo.subscribe('https://example.com/feed');
+
+      expect(await names('a'), ['Gast/guest']);
+      expect(await names('b'), ['Host/host']); // the podcast's
+      final hostRow = await (db.select(
+        db.people,
+      )..where((p) => p.episodeId.isNull())).getSingle();
+      expect(hostRow.url, 'https://example.com/h');
+
+      // Next refresh: a new co-host for the podcast, episode a left the feed,
+      // episode b got its own guest.
+      body = feed(
+        channelPeople:
+            '$host<podcast:person role="co-host">Co</podcast:person>',
+        items: item('b', guest),
+      );
+      expect(
+        await repo.refreshPodcast(
+          await repo.watchPodcast(id).first.then((p) => p!),
+        ),
+        RefreshOutcome.updated,
+      );
+      expect(await names('a'), ['Gast/guest']); // kept
+      expect(await names('b'), ['Gast/guest']);
+      final a = await episodeId('a');
+      final aRows = await (db.select(
+        db.people,
+      )..where((p) => p.episodeId.equals(a))).get();
+      expect(aRows, hasLength(1));
+
+      // Unchanged feed: nothing is rewritten (row ids stay).
+      final before = await db.select(db.people).get();
+      await repo.refreshPodcast(
+        await repo.watchPodcast(id).first.then((p) => p!),
+      );
+      expect(await db.select(db.people).get(), before);
+
+      // Without people the podcast's rows go; unsubscribing removes all.
+      body = feed(channelPeople: '', items: item('b'));
+      await repo.refreshPodcast(
+        await repo.watchPodcast(id).first.then((p) => p!),
+      );
+      expect(await names('b'), isEmpty);
+      await repo.unsubscribe(id);
+      expect(await db.select(db.people).get(), isEmpty);
+    });
+  });
+
   group('podcast moves', () {
     const oldUrl = 'https://old.example.com/feed';
     const newUrl = 'https://new.example.com/feed';

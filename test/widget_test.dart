@@ -2849,6 +2849,68 @@ void main() {
   );
 
   testWidgets(
+    'player description shows hosts and guests (podcast:person, I11)',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await tester.runAsync(
+        () => ProviderScope.containerOf(
+          tester.element(find.byType(NavigationBar)),
+        ).read(podcastRepositoryProvider).subscribe('https://example.com/feed'),
+      );
+      await settle(tester);
+      final episode = (await tester.runAsync(
+        () => (db.select(
+          db.episodes,
+        )..where((e) => e.title.equals('Erste Folge'))).getSingle(),
+      ))!;
+      Future<void> person(int position, String name, String role, {int? of}) =>
+          tester
+              .runAsync(
+                () => db
+                    .into(db.people)
+                    .insert(
+                      PeopleCompanion.insert(
+                        podcastId: episode.podcastId,
+                        episodeId: Value(of),
+                        position: position,
+                        name: name,
+                        role: role,
+                      ),
+                    ),
+              )
+              .then((_) {});
+      await person(0, 'Moderatorin Muster', 'host');
+      await person(0, 'Anna Beispiel', 'guest', of: episode.id);
+      await person(1, 'Technik Team', 'audio engineer', of: episode.id);
+      await settle(tester);
+      await tester.tap(find.text('Erste Folge'));
+      await settle(tester);
+      await tester.tap(find.byType(MiniPlayer));
+      await settle(tester);
+      final section = find.text('Beschreibung');
+      await tester.ensureVisible(section);
+      await settle(tester);
+      await tester.tap(section);
+      await settle(tester);
+
+      // The episode's own people replace the podcast's host.
+      expect(find.text('Anna Beispiel'), findsOneWidget);
+      expect(find.text('Gast'), findsOneWidget);
+      expect(find.text('AB'), findsOneWidget); // no photo: initials
+      expect(find.text('Technik Team'), findsOneWidget);
+      expect(find.text('audio engineer'), findsNothing); // untranslated role
+      expect(find.text('Moderatorin Muster'), findsNothing);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
     'the control panel wears the cover color when chosen',
     timeout: timeout,
     (tester) async {

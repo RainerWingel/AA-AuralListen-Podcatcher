@@ -187,6 +187,14 @@ final episodeNotesProvider = FutureProvider.autoDispose.family<String?, int>(
       ref.watch(podcastRepositoryProvider).episodeNotes(episodeId),
 );
 
+/// Hosts and guests of one episode (`podcast:person`, docs/ui-ux.md); read
+/// only while the description is shown.
+final episodePeopleProvider = FutureProvider.autoDispose
+    .family<List<Person>, int>(
+      (ref, episodeId) =>
+          ref.watch(podcastRepositoryProvider).episodePeople(episodeId),
+    );
+
 final episodeNumbersProvider = StreamProvider.autoDispose
     .family<Map<int, String>, int>(
       (ref, podcastId) =>

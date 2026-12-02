@@ -17,6 +17,7 @@ class ParsedFeed {
     this.fundingLabel,
     this.serial = false,
     this.newFeedUrl,
+    this.people = const [],
   });
 
   final String title;
@@ -37,6 +38,10 @@ class ParsedFeed {
   /// publisher when the podcast moves to another host.
   final String? newFeedUrl;
   final List<ParsedEpisode> episodes;
+
+  /// Regular hosts and guests of the podcast (`podcast:person` in the
+  /// channel).
+  final List<ParsedPerson> people;
 }
 
 class ParsedEpisode {
@@ -55,6 +60,7 @@ class ParsedEpisode {
     this.episodeNumber,
     this.season,
     this.chapters = const [],
+    this.people = const [],
   });
 
   final String guid;
@@ -81,7 +87,58 @@ class ParsedEpisode {
 
   /// Podlove Simple Chapters embedded in the feed (`<psc:chapters>`).
   final List<ParsedChapter> chapters;
+
+  /// People of this episode (`podcast:person` in the item). When present
+  /// they replace the podcast's people for this episode (Podcasting 2.0
+  /// spec).
+  final List<ParsedPerson> people;
 }
+
+/// A host or guest from `<podcast:person>` (user wish 2026-12-02, research
+/// "I11", docs/feeds-and-directories.md).
+class ParsedPerson {
+  const ParsedPerson({
+    required this.name,
+    this.role = defaultRole,
+    this.imageUrl,
+    this.url,
+  });
+
+  /// The spec's default when a feed gives no role.
+  static const defaultRole = 'host';
+
+  final String name;
+
+  /// Lower case, e.g. `host`, `guest`, `co-host`.
+  final String role;
+
+  /// Photo (`img`), http/https only.
+  final String? imageUrl;
+
+  /// Page about the person (`href`), http/https only.
+  final String? url;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ParsedPerson &&
+      other.name == name &&
+      other.role == role &&
+      other.imageUrl == imageUrl &&
+      other.url == url;
+
+  @override
+  int get hashCode => Object.hash(name, role, imageUrl, url);
+
+  @override
+  String toString() => 'ParsedPerson($name, $role)';
+}
+
+/// At most this many people per podcast or episode (a broken feed must not
+/// fill the database).
+const maxPeople = 20;
+
+/// Longer names are cut (no real name is that long).
+const maxPersonNameLength = 100;
 
 final RegExp _networkLink = RegExp(r'/podcast/(?:\d+-)?([a-z0-9-]+)/');
 
@@ -172,6 +229,7 @@ class RssParser {
           _text(_ns(channel, _Ns.itunes, 'type'))?.toLowerCase() == 'serial',
       newFeedUrl: _text(_ns(channel, _Ns.itunes, 'new-feed-url')),
       episodes: episodes,
+      people: _people(channel),
     );
   }
 
@@ -222,7 +280,39 @@ class RssParser {
         _ => null,
       },
       chapters: _pscChapters(item),
+      people: _people(item),
     );
+  }
+
+  /// `<podcast:person>` children of a channel or item, in feed order.
+  /// Without a name a person is skipped; the same person twice counts once.
+  List<ParsedPerson> _people(XmlElement parent) {
+    final people = <ParsedPerson>[];
+    for (final element in parent.childElements) {
+      if (element.name.local != 'person' || !_isNs(element, _Ns.podcast)) {
+        continue;
+      }
+      final rawName = _text(element);
+      if (rawName == null) continue;
+      var name = cleanTitle(rawName);
+      if (name.isEmpty) continue;
+      if (name.length > maxPersonNameLength) {
+        name = name.substring(0, maxPersonNameLength).trim();
+      }
+      String? web(String attribute) => switch (_attr(element, attribute)) {
+        final url? when isWebUrl(url) => url,
+        _ => null,
+      };
+      final person = ParsedPerson(
+        name: name,
+        role: _attr(element, 'role')?.toLowerCase() ?? ParsedPerson.defaultRole,
+        imageUrl: web('img'),
+        url: web('href'),
+      );
+      if (!people.contains(person)) people.add(person);
+      if (people.length == maxPeople) break;
+    }
+    return people;
   }
 
   List<ParsedChapter> _pscChapters(XmlElement item) {
@@ -245,14 +335,18 @@ class RssParser {
   /// forgot to declare the namespace, falls back to the usual prefix.
   XmlElement? _ns(XmlElement parent, _Ns ns, String localName) {
     for (final element in parent.childElements) {
-      if (element.name.local != localName) continue;
-      final uri = element.name.namespaceUri;
-      final matches = uri != null
-          ? uri.toLowerCase().contains(ns.uriFragment)
-          : element.name.prefix == ns.prefix;
-      if (matches) return element;
+      if (element.name.local == localName && _isNs(element, ns)) {
+        return element;
+      }
     }
     return null;
+  }
+
+  bool _isNs(XmlElement element, _Ns ns) {
+    final uri = element.name.namespaceUri;
+    if (uri == null) return element.name.prefix == ns.prefix;
+    final lower = uri.toLowerCase();
+    return ns.uriFragments.any(lower.contains);
   }
 
   String? _text(XmlElement? element) {
@@ -267,13 +361,18 @@ class RssParser {
 }
 
 enum _Ns {
-  itunes('itunes', 'itunes.com/dtds'),
-  content('content', 'purl.org/rss/1.0/modules/content'),
-  podcast('podcast', 'podcastindex.org/namespace'),
-  psc('psc', 'podlove.org/simple-chapters');
+  itunes('itunes', ['itunes.com/dtds']),
+  content('content', ['purl.org/rss/1.0/modules/content']),
+  // Early feeds (e.g. Podcasting 2.0 itself) still declare the namespace
+  // with the address of its GitHub page.
+  podcast('podcast', [
+    'podcastindex.org/namespace',
+    'podcastindex-org/podcast-namespace',
+  ]),
+  psc('psc', ['podlove.org/simple-chapters']);
 
-  const _Ns(this.prefix, this.uriFragment);
+  const _Ns(this.prefix, this.uriFragments);
 
   final String prefix;
-  final String uriFragment;
+  final List<String> uriFragments;
 }

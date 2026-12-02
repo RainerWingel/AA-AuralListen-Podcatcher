@@ -821,6 +821,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get episodeDescription => 'Beschreibung';
 
   @override
+  String get personRoleHost => 'Moderation';
+
+  @override
+  String get personRoleCohost => 'Co-Moderation';
+
+  @override
+  String get personRoleGuest => 'Gast';
+
+  @override
   String episodeNumberLabel(String number) {
     return 'Folge $number';
   }
