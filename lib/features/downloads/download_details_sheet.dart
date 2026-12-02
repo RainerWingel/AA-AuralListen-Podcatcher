@@ -171,6 +171,10 @@ class _DownloadDetails extends ConsumerWidget {
                     outerContext,
                     episodeId: episodeId,
                     title: episode.title,
+                    duration: switch (episode.durationMs) {
+                      final ms? when ms > 0 => Duration(milliseconds: ms),
+                      _ => null,
+                    },
                   ),
                 );
               },

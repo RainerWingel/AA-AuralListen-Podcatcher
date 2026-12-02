@@ -365,7 +365,8 @@ VideoOutput.java (third_party/just_audio, PATCH.md) → SurfaceProducer → ders
 
 ## Kapitel (M6 ✅)
 Code: `lib/data/chapters/` (Parser, `ChapterService`, `remote_id3.dart`), UI: `lib/features/player/chapters_and_bookmarks.dart`.
-Quellen in dieser Reihenfolge – die erste, die Kapitel liefert, gewinnt; Ergebnis wird in `chapters` gespeichert:
+Quellen in dieser Reihenfolge – die erste, die Kapitel liefert, gewinnt; Ergebnis wird in `chapters` gespeichert
+(ohne Ergebnis zuletzt: Zeitstempel in den Shownotes, nur im Arbeitsspeicher – siehe „Zeitstempel in den Shownotes“):
 1. **Podlove Simple Chapters** (`<psc:chapters>`) im Feed – beim Refresh gespeichert (nur wenn die Folge noch keine
    Kapitel hat, damit Refreshes nichts umschreiben). Zeitformat `HH:MM:SS.mmm`, `MM:SS` oder Sekunden.
 2. **Podcasting 2.0 JSON** (`<podcast:chapters url=…>`; Podigee schreibt `href=…`, beides wird gelesen).
@@ -411,6 +412,25 @@ Quellen in dieser Reihenfolge – die erste, die Kapitel liefert, gewinnt; Ergeb
 - Kapitel-Liste und Lesezeichen-Liste der Folge **schließen sich beim Folgenwechsel** (Folgenende, ⏭, ⏮ …;
   Benutzerwunsch 2026-10-06, `_closeOnEpisodeChange`), statt die Einträge der vorigen Folge weiter zu zeigen.
 - Werkzeug: `dart run tool/smoke_chapters.dart <Feed-URL>` prüft ID3-Kapitel echter Folgen.
+
+### Zeitstempel in den Shownotes (Benutzerwahl 2026-12-02, Recherche „I1“)
+Viele Podcasts schreiben Kapitel nur als Text in die Beschreibung („00:00 Intro · 12:34 Interview“). Vorbild: Spotify
+(Kapitel aus Zeitstempeln), Pocket Casts/Overcast (antippbare Zeitstempel).
+- **Antippbar:** `parseNotes(…, timestamps: true)` (`lib/core/text_utils.dart`) erkennt `m:ss`, `mm:ss`, `mmm:ss` und
+  `h:mm:ss` im Fließtext (nicht in Link-Texten, nicht als Teil längerer Zahlen wie „1.12:30“). **Uhrzeiten** („20:15 Uhr“,
+  „8:30 h“, „7:15 pm“) und Zeiten **hinter dem Ende** der Folge (Länge bekannt) bleiben Text. Darstellung wie Links.
+  - Im **Player** (Bereich „Beschreibung“): Tippen springt in der laufenden Folge dorthin (`seek`, wie ein Kapitel in
+    der Liste; Wiedergabe-Zustand bleibt).
+  - Im **Beschreibungs-Blatt** aus Folgenlisten/Downloads: Blatt schließt, die Folge spielt **ab genau dieser Stelle**
+    (`playEpisode(startAt:)`, wie ein Lesezeichen).
+- **Kapitel daraus:** Hat eine Folge **keine** gespeicherten Kapitel (Feed, JSON, ID3), macht `ChapterService.watch` aus
+  Zeilen, die **mit einer Zeit beginnen** („00:00 Intro“, „• 12:34 – Thema“, „[1:02:03] Ende“, „(12:34) Fragen“), Kapitel
+  (`chaptersFromNotes`): mindestens **3** Zeilen, streng aufsteigend, alle vor dem Ende – sonst keine. Link-Texte zählen
+  als Titel. Diese Kapitel stehen **nur im Arbeitsspeicher**, nie in `chapters`: Echte Kapitel, die später gefunden
+  werden (auch nach einem Offline-Versuch), ersetzen sie sofort. Liste, „Skip“, Kapitel-Zeitstrahl und Sleep-Timer
+  „Bis Ende des Kapitels“ funktionieren damit genauso; Kapitelbilder gibt es dafür nicht.
+- Kein Netz, kein Paket, keine Schemaänderung. Tests: Gruppe „show notes“ in `test/core/text_utils_test.dart`, Gruppe
+  „chapters from times in the show notes“ in `test/data/chapters/chapter_service_test.dart`.
 
 ### Kapitel überspringen („Skip", Benutzerwunsch)
 - In der Kapitel-Liste hat jedes Kapitel einen Umschalt-Chip **„Skip"**; übersprungene Kapitel sind durchgestrichen.

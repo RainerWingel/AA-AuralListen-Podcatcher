@@ -441,6 +441,7 @@ class _PlayerInfo extends ConsumerWidget {
                 final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
                 _ => null,
               },
+              duration: item.duration,
             ),
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/app_info.dart';
+import '../../core/text_utils.dart';
 import '../db/app_database.dart';
 import 'chapter_image_store.dart';
 import 'id3_chapters.dart';
@@ -46,11 +47,52 @@ class ChapterService {
   /// chapters) – avoids repeated network requests.
   final _attempted = <int>{};
 
+  /// Chapters of [episodeId]; without stored ones those written as times in
+  /// the show notes (`chaptersFromNotes`, user wish 2026-12-02). They live
+  /// only here, never in the database: real chapters (JSON, ID3) found later
+  /// replace them, also after a failed lookup while offline.
   Stream<List<Chapter>> watch(int episodeId) =>
       (_db.select(_db.chapters)
             ..where((c) => c.episodeId.equals(episodeId))
             ..orderBy([(c) => OrderingTerm.asc(c.startMs)]))
-          .watch();
+          .watch()
+          .asyncMap(
+            (stored) async =>
+                stored.isNotEmpty ? stored : await _fromNotes(episodeId),
+          );
+
+  /// Start times of the chapters of [episodeId] as [watch] has them – for
+  /// the sleep timer "Bis Ende des Kapitels" (docs/playback.md).
+  Future<List<Duration>> chapterStarts(int episodeId) async => [
+    for (final c in await watch(episodeId).first)
+      Duration(milliseconds: c.startMs),
+  ];
+
+  Future<List<Chapter>> _fromNotes(int episodeId) async {
+    final notes = await (_db.select(
+      _db.episodeNotes,
+    )..where((n) => n.episodeId.equals(episodeId))).getSingleOrNull();
+    if (notes == null) return const [];
+    final durationMs =
+        (await (_db.selectOnly(_db.episodes)
+              ..addColumns([_db.episodes.durationMs])
+              ..where(_db.episodes.id.equals(episodeId)))
+            .map((r) => r.read(_db.episodes.durationMs))
+            .getSingleOrNull());
+    return [
+      for (final c in chaptersFromNotes(
+        notes.notes,
+        duration: durationMs == null || durationMs <= 0
+            ? null
+            : Duration(milliseconds: durationMs),
+      ))
+        Chapter(
+          episodeId: episodeId,
+          startMs: c.start.inMilliseconds,
+          title: c.title,
+        ),
+    ];
+  }
 
   /// Loads chapters from the JSON file or the MP3 if none are stored yet.
   /// Never throws (it is called without waiting); after a failure the next

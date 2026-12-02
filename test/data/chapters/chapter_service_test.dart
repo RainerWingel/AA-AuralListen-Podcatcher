@@ -220,6 +220,64 @@ void main() {
     expect(await s.watch(id).first, isEmpty);
   });
 
+  group('chapters from times in the show notes (user wish 2026-12-02)', () {
+    Future<void> notes(int id, String text) => db
+        .into(db.episodeNotes)
+        .insert(
+          EpisodeNotesCompanion.insert(episodeId: Value(id), notes: text),
+        );
+
+    test('used when nothing else has chapters, never stored', () async {
+      final id = await addEpisode();
+      await notes(
+        id,
+        'Heute:\n00:00 Intro\n• 12:34 – Interview mit '
+        '\uE000Anna\uE001https://a.example\uE002\n[1:02:03] Ende',
+      );
+      final s = service();
+      await s.ensureLoaded(id);
+      final chapters = await s.watch(id).first;
+      expect(chapters.map((c) => (c.startMs, c.title)), [
+        (0, 'Intro'),
+        (754000, 'Interview mit Anna'),
+        (3723000, 'Ende'),
+      ]);
+      expect(await db.select(db.chapters).get(), isEmpty);
+      expect(await s.chapterStarts(id), [
+        Duration.zero,
+        const Duration(minutes: 12, seconds: 34),
+        const Duration(hours: 1, minutes: 2, seconds: 3),
+      ]);
+    });
+
+    test('real chapters win', () async {
+      final id = await addEpisode(chaptersUrl: 'https://example.com/c.json');
+      await notes(id, '00:00 A\n01:00 B\n02:00 C');
+      server['https://example.com/c.json'] = (_) =>
+          http.Response('{"chapters":[{"startTime":0,"title":"Echt"}]}', 200);
+      final s = service();
+      await s.ensureLoaded(id);
+      expect((await s.watch(id).first).map((c) => c.title), ['Echt']);
+    });
+
+    test('too few, out of order or beyond the end: none', () async {
+      final s = service();
+      final few = await addEpisode();
+      await notes(few, '00:00 A\n01:00 B');
+      final unordered = await addEpisode();
+      await notes(unordered, '00:00 A\n05:00 B\n02:00 C');
+      final beyond = await addEpisode();
+      await (db.update(db.episodes)..where((e) => e.id.equals(beyond))).write(
+        const EpisodesCompanion(durationMs: Value(120000)),
+      );
+      await notes(beyond, '00:00 A\n01:00 B\n03:00 C');
+      for (final id in [few, unordered, beyond]) {
+        await s.ensureLoaded(id);
+        expect(await s.watch(id).first, isEmpty, reason: '$id');
+      }
+    });
+  });
+
   test('currentChapter picks the last chapter that started', () {
     Chapter c(int ms) => Chapter(episodeId: 1, startMs: ms, title: '$ms');
     final chapters = [c(0), c(60000), c(120000)];

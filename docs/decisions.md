@@ -298,3 +298,8 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   einem reproduzierbaren F-Droid-Testbau), `background_downloader` (bleibt 9.5.9, Eintrag 2026-10-21; 9.6.8 legt das
   Kotlin-Serialisierungs-Plugin weiter auf 2.3.20 fest und bringt `connectivity_plus`), `cupertino_icons` 2.0.0 (nicht
   gebraucht). `just_audio`/`audio_service`-Kopien entsprechen den neuesten Versionen (0.10.6 / 0.18.19).
+- 2026-12-02 · **Kapitel aus Zeitstempeln der Shownotes nur im Arbeitsspeicher** (Benutzerwahl I1 aus der Ideen-Recherche) ·
+  Gespeichert in `chapters` würden sie echte Kapitel verdrängen, die nur wegen eines Offline-Versuchs fehlten (gespeicherte
+  Kapitel werden nicht neu gesucht). Berechnet beim Anzeigen aus `episode_notes` (kurz, eine Abfrage). Mindestens 3
+  Zeilen, streng aufsteigend, damit verstreute Zeiten im Fließtext keine Kapitel werden. Uhrzeiten („20:15 Uhr“) und
+  Zeiten hinter dem Ende werden nicht antippbar.

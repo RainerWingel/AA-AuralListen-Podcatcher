@@ -43,6 +43,7 @@ import 'package:aapodcastguru/features/settings/settings_screen.dart';
 import 'package:drift/drift.dart'
     show OrderingTerm, StringExpressionOperators, Value;
 import 'package:drift/native.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
@@ -3306,7 +3307,9 @@ void main() {
             .insert(
               EpisodeNotesCompanion.insert(
                 episodeId: Value(episode.id),
-                notes: 'Darin: Testthemen \uE000Mehr\uE001https://example.com/x\uE002',
+                notes:
+                    'Darin: Testthemen \uE000Mehr\uE001https://example.com/x\uE002'
+                    ' – ab 0:30 spannend, ab 1:15 noch mehr',
               ),
             );
       });
@@ -3329,11 +3332,17 @@ void main() {
         find.textContaining('example.com', findRichText: true),
         findsNothing,
       );
-      Navigator.of(tester.element(notes)).pop();
+      // A time in the notes plays the episode from there (user wish
+      // 2026-12-02) and closes the sheet.
+      final handler = ProviderScope.containerOf(
+        tester.element(find.byType(NavigationBar)),
+      ).read(audioHandlerProvider);
+      tapNotesSpan(tester, '0:30');
       await settle(tester);
+      expect(notes, findsNothing);
+      expect(handler.position, const Duration(seconds: 30));
 
-      await tester.tap(find.text('Erste Folge'));
-      await settle(tester);
+      // The episode plays now: the mini player is there.
       await tester.tap(find.byType(MiniPlayer));
       await settle(tester);
       // Collapsed at first; the text appears when opened.
@@ -3361,6 +3370,10 @@ void main() {
       expect(link?.style?.color, linkBlueOnLight);
       expect(link?.style?.decorationColor, linkBlueOnLight);
       expect(link?.style?.decoration, TextDecoration.underline);
+      // In the player a time jumps within the episode.
+      tapNotesSpan(tester, '1:15');
+      await settle(tester);
+      expect(handler.position, const Duration(minutes: 1, seconds: 15));
 
       await disposeApp(tester);
     },
@@ -5274,4 +5287,23 @@ Future<void> handlerSeek(
 ) async {
   await tester.runAsync(() => handler.seek(position));
   await settle(tester);
+}
+
+/// Taps the part [text] of the shown notes (a link or a time): spans have no
+/// widget of their own, so their recognizer is called directly.
+void tapNotesSpan(WidgetTester tester, String text) {
+  TextSpan? found;
+  for (final rich in tester.widgetList<RichText>(
+    find.descendant(
+      of: find.byType(NotesText),
+      matching: find.byType(RichText),
+    ),
+  )) {
+    rich.text.visitChildren((span) {
+      if (span is TextSpan && span.text == text) found = span;
+      return found == null;
+    });
+  }
+  expect(found, isNotNull, reason: text);
+  (found!.recognizer! as TapGestureRecognizer).onTap!();
 }

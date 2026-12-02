@@ -164,6 +164,10 @@ class EpisodeTile extends ConsumerWidget {
                       outerContext,
                       episodeId: episode.id,
                       title: episode.title,
+                      duration: switch (episode.durationMs) {
+                        final ms? when ms > 0 => Duration(milliseconds: ms),
+                        _ => null,
+                      },
                     ),
                   );
                 },

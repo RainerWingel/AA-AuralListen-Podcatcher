@@ -88,7 +88,9 @@ war viel zu dünn und zu dunkel). **Abstände:** Play-Zeile → Knopfreihe 1 →
     „Beschreibung" (Shownotes mit Links, zugeklappt; Benutzerwunsch 2026-10-01). Aufgeklappt steht oben „Folge 105 ·
     26. September 2025" – Nummer wie am Cover (eigene Zählung/Versatz/Staffel „S2·5" beachtet), Erscheinungsdatum aus
     `mediaItem.extras['pubDateMs']` (Benutzerwunsch 2026-10-04); der Bereich erscheint auch ohne Shownotes, wenn es
-    Nummer oder Datum gibt.
+    Nummer oder Datum gibt. **Zeitstempel** in den Shownotes („12:34“) sind wie Links dargestellt und springen in der
+    Folge dorthin; im Beschreibungs-Blatt der Folgenlisten spielen sie die Folge ab dieser Stelle (`playback.md`
+    „Zeitstempel in den Shownotes“, Benutzerwahl 2026-12-02).
   - **Unten, fest angeheftet** (`bottomNavigationBar` des Scaffolds, scrollt nicht mit; Infoboxen schweben darüber):
     Slider mit „verstrichen" / „-verbleibend" (Tippen auf die rechte Zeit wechselt zur Gesamtlänge und zurück, gemerkt
     in `settings['player.showTotalTime']`, Benutzerwunsch 2026-10-03; bei Tempo ≠ 1 zusätzlich „(-tatsächliche

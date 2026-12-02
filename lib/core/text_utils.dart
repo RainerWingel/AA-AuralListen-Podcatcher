@@ -305,40 +305,117 @@ String htmlToNotes(String html, {int maxLength = maxNotesLength}) {
   return text;
 }
 
-/// One piece of stored show notes: plain text, or a link if [url] is set.
-typedef NotesPart = ({String text, String? url});
+/// One piece of stored show notes: plain text, a link if [url] is set, or a
+/// time in the episode if [at] is set (see [parseNotes] `timestamps`).
+typedef NotesPart = ({String text, String? url, Duration? at});
 
 /// Splits stored notes into text and links. Bare web addresses in the text
 /// become links too (also covers notes stored before links were kept).
-List<NotesPart> parseNotes(String stored) {
+///
+/// With [timestamps], times like "12:34" or "1:02:03" in the plain text
+/// become parts with [NotesPart.at] (user wish 2026-12-02: tap to jump
+/// there). Times after [maxPosition] (when known) and clock times ("20:15
+/// Uhr") are left as text.
+List<NotesPart> parseNotes(
+  String stored, {
+  bool timestamps = false,
+  Duration? maxPosition,
+}) {
   // Notes stored before lists were compacted get the same treatment here.
   final notes = stored
       .replaceAll(_bulletBreak, '• ')
       .replaceAll(_blankBeforeBullet, '\n');
   final parts = <NotesPart>[];
+  void addPlain(String text) {
+    if (!timestamps) {
+      parts.add((text: text, url: null, at: null));
+      return;
+    }
+    var start = 0;
+    for (final m in _timestamp.allMatches(text)) {
+      final at = _timestampOf(m);
+      if (maxPosition != null && at > maxPosition) continue;
+      if (m.start > start) {
+        parts.add((text: text.substring(start, m.start), url: null, at: null));
+      }
+      parts.add((text: m[0]!, url: null, at: at));
+      start = m.end;
+    }
+    if (start < text.length) {
+      parts.add((text: text.substring(start), url: null, at: null));
+    }
+  }
+
   void addText(String text) {
     var start = 0;
     for (final m in _bareUrl.allMatches(text)) {
       final raw = m[0]!;
       final url = raw.replaceFirst(_trailingPunctuation, '');
       if (!_isWebUrl(url)) continue;
-      if (m.start > start) {
-        parts.add((text: text.substring(start, m.start), url: null));
-      }
-      parts.add((text: url, url: url));
+      if (m.start > start) addPlain(text.substring(start, m.start));
+      parts.add((text: url, url: url, at: null));
       start = m.start + url.length;
     }
-    if (start < text.length) {
-      parts.add((text: text.substring(start), url: null));
-    }
+    if (start < text.length) addPlain(text.substring(start));
   }
 
   var start = 0;
   for (final m in _storedLink.allMatches(notes)) {
     addText(notes.substring(start, m.start));
-    parts.add((text: m[1]!, url: m[2]!));
+    parts.add((text: m[1]!, url: m[2]!, at: null));
     start = m.end;
   }
   addText(notes.substring(start));
   return parts;
 }
+
+// "1:02:03" (hours, minutes 00–59) or "12:34" / "102:15" (minutes); seconds
+// always 00–59. Not part of a longer number or time, not a clock time.
+const String _timestampPattern =
+    r'(?:(\d{1,2}):([0-5]\d)|(\d{1,3})):([0-5]\d)(?![\d:])';
+final RegExp _timestamp = RegExp(
+  '(?<![\\d:.,])$_timestampPattern'
+  r'(?!\s*(?:uhr\b|h\b|[ap]\.?m\b))',
+  caseSensitive: false,
+);
+
+Duration _timestampOf(RegExpMatch m) {
+  final hours = int.parse(m[1] ?? '0');
+  final minutes = int.parse(m[2] ?? m[3]!);
+  final seconds = int.parse(m[4]!);
+  return Duration(hours: hours, minutes: minutes, seconds: seconds);
+}
+
+/// A line that starts with a time: "00:00 Intro", "• 12:34 – Interview",
+/// "[1:02:03] Ende", "(12:34) Fragen".
+final RegExp _timestampLine = RegExp(
+  r'^[•\-–—*\s]*[\[(]?'
+  '$_timestampPattern'
+  r'[\])]?\s*(?:[-–—:|.)]\s*)?(.+)$',
+);
+
+/// Chapters written as text in the show notes (user wish 2026-12-02, like
+/// Spotify): lines starting with a time, at least [minNotesChapters] of them,
+/// strictly in order and – if [duration] is known – inside the episode.
+/// Otherwise none: a few times in running text are no chapter list.
+List<({Duration start, String title})> chaptersFromNotes(
+  String stored, {
+  Duration? duration,
+}) {
+  final plain = stored.replaceAllMapped(_storedLink, (m) => m[1]!);
+  final chapters = <({Duration start, String title})>[];
+  for (final line in plain.split('\n')) {
+    final m = _timestampLine.firstMatch(line.trim());
+    if (m == null) continue;
+    final start = _timestampOf(m);
+    final title = m[5]!.trim();
+    if (title.isEmpty) continue;
+    if (chapters.isNotEmpty && start <= chapters.last.start) return const [];
+    if (duration != null && start >= duration) return const [];
+    chapters.add((start: start, title: title));
+  }
+  return chapters.length >= minNotesChapters ? chapters : const [];
+}
+
+/// Fewer times at line starts are no chapter list (see [chaptersFromNotes]).
+const int minNotesChapters = 3;

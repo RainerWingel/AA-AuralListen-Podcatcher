@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../audio/audio_providers.dart';
 import '../../core/app_platform.dart';
 import '../../core/link_color.dart';
 import '../../core/text_utils.dart';
@@ -10,11 +13,14 @@ import '../../core/widgets/info_snack_bar.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Show notes of an episode in a bottom sheet (long press menu).
+/// Show notes of an episode in a bottom sheet (long press menu). A time in
+/// the notes ("12:34") plays the episode from there; [duration] (if known)
+/// keeps times beyond the end from becoming links.
 Future<void> showEpisodeDescriptionSheet(
   BuildContext context, {
   required int episodeId,
   required String title,
+  Duration? duration,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
@@ -45,6 +51,15 @@ Future<void> showEpisodeDescriptionSheet(
             return switch (notes) {
               AsyncData(value: final text?) when text.isNotEmpty => NotesText(
                 text,
+                maxPosition: duration,
+                onTimestamp: (at) {
+                  Navigator.of(context).pop();
+                  unawaited(
+                    ref
+                        .read(audioHandlerProvider)
+                        .playEpisode(episodeId, startAt: at, fromApp: true),
+                  );
+                },
               ),
               AsyncData() || AsyncError() => Text(
                 AppLocalizations.of(context).episodeNoDescription,
@@ -66,12 +81,16 @@ class EpisodeDescriptionSection extends ConsumerWidget {
     required this.episodeId,
     this.podcastId,
     this.pubDate,
+    this.duration,
     super.key,
   });
 
   final int episodeId;
   final int? podcastId;
   final DateTime? pubDate;
+
+  /// Length of the episode: later times in the notes are no links.
+  final Duration? duration;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,18 +132,31 @@ class EpisodeDescriptionSection extends ConsumerWidget {
               ),
             ),
           ),
-        if (hasNotes) NotesText(notes),
+        if (hasNotes)
+          NotesText(
+            notes,
+            maxPosition: duration,
+            // The episode is in the player: a time jumps there, like a
+            // chapter in the chapter list.
+            onTimestamp: (at) =>
+                unawaited(ref.read(audioHandlerProvider).seek(at)),
+          ),
       ],
     );
   }
 }
 
 /// Stored show notes with tappable links (opened in the browser) and
-/// selectable text.
+/// selectable text. With [onTimestamp], times like "12:34" are tappable too
+/// (user wish 2026-12-02, docs/playback.md "Zeitstempel").
 class NotesText extends ConsumerStatefulWidget {
-  const NotesText(this.notes, {super.key});
+  const NotesText(this.notes, {this.onTimestamp, this.maxPosition, super.key});
 
   final String notes;
+  final ValueChanged<Duration>? onTimestamp;
+
+  /// Times after this (the episode's length, if known) stay plain text.
+  final Duration? maxPosition;
 
   @override
   ConsumerState<NotesText> createState() => _NotesTextState();
@@ -145,7 +177,9 @@ class _NotesTextState extends ConsumerState<NotesText> {
   @override
   void didUpdateWidget(NotesText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.notes != widget.notes) {
+    if (oldWidget.notes != widget.notes ||
+        oldWidget.maxPosition != widget.maxPosition ||
+        (oldWidget.onTimestamp == null) != (widget.onTimestamp == null)) {
       _disposeRecognizers();
       _build();
     }
@@ -158,11 +192,18 @@ class _NotesTextState extends ConsumerState<NotesText> {
   }
 
   void _build() {
-    _parts = parseNotes(widget.notes);
+    _parts = parseNotes(
+      widget.notes,
+      timestamps: widget.onTimestamp != null,
+      maxPosition: widget.maxPosition,
+    );
     _recognizers = [
       for (final part in _parts)
         if (part.url case final url?)
           (TapGestureRecognizer()..onTap = () => _open(url))
+        else if (part.at case final at?)
+          // Reads the callback at tap time: the widget may have been rebuilt.
+          (TapGestureRecognizer()..onTap = () => widget.onTimestamp?.call(at))
         else
           null,
     ];
@@ -197,7 +238,9 @@ class _NotesTextState extends ConsumerState<NotesText> {
             for (var i = 0; i < _parts.length; i++)
               TextSpan(
                 text: _parts[i].text,
-                style: _parts[i].url == null ? null : linkStyle,
+                style: _parts[i].url == null && _parts[i].at == null
+                    ? null
+                    : linkStyle,
                 recognizer: _recognizers[i],
               ),
           ],

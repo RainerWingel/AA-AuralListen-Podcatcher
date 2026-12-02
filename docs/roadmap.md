@@ -201,6 +201,12 @@ Jeder Meilenstein = eigener Branch + Pull Request, CI muss grün sein. Erledigte
 - [x] Stufe 3: Bild im Bild (PiP) mit −15/Play-Pause/+30 im Fenster, Optionen → „Bild im Bild", auf dem A05s geprüft
 - [x] Praxistest Stufe 3 (Benutzer, 2026-11-12): erfolgreich
 
+## Zusatz – Ideen-Recherche, Auswahl „Top 3 + D1“ (2026-12-02)
+Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I4, I1, I2 + I3 und D1.
+- [x] I1 Zeitstempel in Shownotes antippbar, Kapitel aus Zeitstempel-Zeilen (`playback.md`)
+- [ ] Praxistest auf dem A05s (Benutzer): Folge mit Zeitstempeln in der Beschreibung, Antippen im Player und im
+  Beschreibungs-Blatt, Kapitel-Liste
+
 ## Zusatz – Playlist fortsetzen (2026-09-29)
 - [x] Jede Playlist merkt sich die zuletzt daraus gespielte Folge (Schema v7), ▶ und „Fortsetzen" spielen sie weiter
 - [x] Sortieren nur in der geöffneten Playlist, in der Übersicht stattdessen „Fortsetzen"
