@@ -34,6 +34,7 @@ import 'package:aapodcastguru/features/player/chapters_and_bookmarks.dart';
 import 'package:aapodcastguru/features/player/mini_player.dart';
 import 'package:aapodcastguru/features/player/panel_background.dart';
 import 'package:aapodcastguru/features/player/player_action_bar.dart';
+import 'package:aapodcastguru/features/player/player_backdrop.dart';
 import 'package:aapodcastguru/features/player/player_controls.dart';
 import 'package:aapodcastguru/features/player/player_screen.dart';
 import 'package:aapodcastguru/features/player/video_picture.dart';
@@ -2750,6 +2751,109 @@ void main() {
       );
       await settle(tester);
       expect(painted(), isEmpty);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'Design: control panel color from the cover (user choice 2026-12-02)',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      Future<String?> stored() => tester
+          .runAsync(() => SettingsRepository(db).get(SettingsKeys.panelColor))
+          .then((v) => v);
+
+      await pumpApp(tester);
+      await tester.runAsync(
+        () => ProviderScope.containerOf(
+          tester.element(find.byType(NavigationBar)),
+        ).read(podcastRepositoryProvider).subscribe('https://example.com/feed'),
+      );
+      await settle(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Optionen'));
+      await settle(tester);
+      await openDesign(tester);
+      final cover = find.text('Aus dem Cover');
+      await tester.scrollUntilVisible(cover, 200);
+      await settle(tester);
+      await tester.tap(cover);
+      await settle(tester);
+      expect(await stored(), 'cover');
+
+      // A cover that cannot be read (no network in tests) keeps the app
+      // color – the player opens normally.
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Start'));
+      await settle(tester);
+      await tester.tap(find.text('Erste Folge'));
+      await settle(tester);
+      await tester.tap(find.byType(MiniPlayer));
+      await settle(tester);
+      ColorScheme scheme(Finder f) =>
+          Theme.of(tester.element(f.first)).colorScheme;
+      expect(
+        scheme(find.byType(PanelBackground)).primary,
+        scheme(find.byType(PlayerScreen)).primary,
+      );
+      await tester.binding.handlePopRoute(); // close the player
+      await settle(tester);
+
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Optionen'));
+      await settle(tester);
+      final app = find.text('App-Farbe');
+      await tester.scrollUntilVisible(app, 200);
+      await settle(tester);
+      await tester.tap(app);
+      await settle(tester);
+      expect(await stored(), isNull);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'the control panel wears the cover color when chosen',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      // The test feed has no cover (and covers cannot load in tests): the
+      // color the cover would give comes from the override.
+      const teal = Color(0xFF00897B);
+      await pumpApp(
+        tester,
+        overrides: [panelSeedProvider.overrideWith((ref) async => teal)],
+      );
+      await tester.runAsync(
+        () => ProviderScope.containerOf(
+          tester.element(find.byType(NavigationBar)),
+        ).read(podcastRepositoryProvider).subscribe('https://example.com/feed'),
+      );
+      await settle(tester);
+      await tester.tap(find.text('Erste Folge'));
+      await settle(tester);
+      await tester.tap(find.byType(MiniPlayer));
+      await settle(tester);
+      ColorScheme scheme(Finder f) =>
+          Theme.of(tester.element(f.first)).colorScheme;
+      final app = scheme(find.byType(PlayerScreen));
+      final panel = scheme(find.byType(PanelBackground));
+      expect(
+        panel.primary,
+        ColorScheme.fromSeed(
+          seedColor: teal,
+          brightness: app.brightness,
+        ).primary,
+      );
+      expect(panel.primary, isNot(app.primary));
+      // Only the panel: the rest of the player keeps the app colors.
+      expect(scheme(find.byType(AppBar)).primary, isNot(panel.primary));
 
       await disposeApp(tester);
     },

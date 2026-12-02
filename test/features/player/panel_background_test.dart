@@ -55,13 +55,22 @@ void main() {
     'teal': Color(0xFF00897B),
     'green': Color(0xFF43A047),
     'brown': Color(0xFF795548),
+    // Cover colors ("Aus dem Cover", user choice 2026-12-02): extremes a
+    // cover can bring – glaring, very dark, very pale.
+    'cover neon yellow': Color(0xFFFFFF00),
+    'cover magenta': Color(0xFFFF00FF),
+    'cover cyan': Color(0xFF00FFFF),
+    'cover neon green': Color(0xFF00FF00),
+    'cover navy': Color(0xFF0A0A40),
+    'cover pale pink': Color(0xFFF8C8D0),
+    'cover olive': Color(0xFF6B6B1E),
   };
   final designs = PanelDesign.values.where((d) => d != PanelDesign.plain);
 
   // Texts and buttons lie on the pattern: a tiny star is no problem, but no
   // area (12 x 12 px average) may get so pale or dark that the text color
   // loses its contrast (6:1, stricter than WCAG AA 4.5:1) – in light and dark
-  // mode, for every app color.
+  // mode, for every app color and for cover colors.
   for (final design in designs) {
     for (final brightness in Brightness.values) {
       test('${design.name} keeps text readable (${brightness.name})', () async {

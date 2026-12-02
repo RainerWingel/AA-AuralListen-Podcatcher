@@ -1818,6 +1818,30 @@ abstract class AppLocalizations {
   /// **'Der Hintergrund hinter Zeitleiste und Knöpfen im Vollbild-Player. Er folgt Hell/Dunkel und der App-Farbe.'**
   String get designPanelHint;
 
+  /// Optionen → Design: where the player's control panel takes its color from.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbe des Bedienfelds'**
+  String get designPanelColor;
+
+  /// Panel color choice: the app color.
+  ///
+  /// In de, this message translates to:
+  /// **'App-Farbe'**
+  String get designPanelColorApp;
+
+  /// Panel color choice: the main color of the episode cover.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus dem Cover'**
+  String get designPanelColorCover;
+
+  /// Explanation under the panel color choice.
+  ///
+  /// In de, this message translates to:
+  /// **'„Aus dem Cover“: Play-Knopf, Regler und Muster nehmen die Hauptfarbe des Covers an. Blasse Cover behalten die App-Farbe.'**
+  String get designPanelColorHint;
+
   /// No description provided for @panelDesignPlain.
   ///
   /// In de, this message translates to:

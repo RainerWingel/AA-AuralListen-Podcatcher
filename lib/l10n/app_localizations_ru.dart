@@ -1067,6 +1067,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Фон за полосой прокрутки и кнопками в полноэкранном плеере. Он следует светлой/тёмной теме и цвету приложения.';
 
   @override
+  String get designPanelColor => 'Цвет панели управления';
+
+  @override
+  String get designPanelColorApp => 'Цвет приложения';
+
+  @override
+  String get designPanelColorCover => 'Из обложки';
+
+  @override
+  String get designPanelColorHint =>
+      '«Из обложки»: кнопка воспроизведения, ползунок и узор принимают основной цвет обложки. Блёклые обложки сохраняют цвет приложения.';
+
+  @override
   String get panelDesignPlain => 'Простой';
 
   @override

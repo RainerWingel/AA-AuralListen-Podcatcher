@@ -312,3 +312,7 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   Bei gestreamten MP3 ist die Länge des Players oft nur geschätzt (VBR, Bug „Sternenkraft"); dann griffe es Minuten zu
   früh. Deshalb nur bei exakt geladenen MP3, anderen Formaten oder Übereinstimmung mit der Feed-Länge auf 5 s. Intro und
   Outro nicht bei Folgen, die kaum länger sind als beides zusammen (+ 60 s).
+- 2026-12-02 · **Cover-Farbe selbst bestimmen statt `ColorScheme.fromImageProvider`** (Benutzerwahl D2) · Flutters
+  Funktion fällt bei grauen Covern stillschweigend auf Google-Blau zurück – nicht unterscheidbar von einem blauen Cover.
+  Eigene kleine Auswertung (`seedFromRgba`, kein Paket) erkennt blasse Cover und lässt dann die App-Farbe; das Schema
+  entsteht wie bei der App-Farbe mit `ColorScheme.fromSeed`. Standard bleibt „App-Farbe".

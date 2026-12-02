@@ -1059,6 +1059,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'El fondo detrás de la barra de progreso y los botones del reproductor a pantalla completa. Sigue el modo claro/oscuro y el color de la app.';
 
   @override
+  String get designPanelColor => 'Color del panel de control';
+
+  @override
+  String get designPanelColorApp => 'Color de la app';
+
+  @override
+  String get designPanelColorCover => 'De la portada';
+
+  @override
+  String get designPanelColorHint =>
+      '«De la portada»: el botón de reproducir, la barra de progreso y el patrón toman el color principal de la portada. Las portadas pálidas mantienen el color de la app.';
+
+  @override
   String get panelDesignPlain => 'Sencillo';
 
   @override

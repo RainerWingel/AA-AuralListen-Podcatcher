@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
 import '../../audio/audio_providers.dart';
+import '../../core/cover_color.dart' show themeWithSeed;
 import '../../core/formatting.dart';
 import '../../core/panel_design.dart';
 import '../../core/perceived_brightness.dart';
@@ -76,6 +77,13 @@ class PlayerScreen extends ConsumerWidget {
     // (Weber–Fechner, perceived_brightness.dart).
     final theme = playerTheme(Theme.of(context));
     final item = ref.watch(mediaItemProvider).value?.mediaItem;
+    // Control panel in the cover's main color (Optionen → Design, user
+    // choice 2026-12-02, "D2"); pale covers keep the app color.
+    // While the next cover is measured, the previous color stays.
+    final seed = ref.watch(panelSeedProvider).value;
+    final panelTheme = seed == null
+        ? theme
+        : playerTheme(themeWithSeed(Theme.of(context), seed));
     // Background of the control panel (Optionen → Design).
     final design = ref.watch(panelDesignProvider).value ?? PanelDesign.standard;
     final podcastId = item?.extras?['podcastId'] as int?;
@@ -136,8 +144,8 @@ class PlayerScreen extends ConsumerWidget {
                       // The control panel lies above the picture and casts a
                       // shadow onto it (user wish 2026-10-17).
                       Expanded(
-                        child: Theme(
-                          data: theme,
+                        child: AnimatedTheme(
+                          data: panelTheme,
                           child: Builder(
                             builder: (context) => _PanelMaterial(
                               child: DecoratedBox(
@@ -188,8 +196,8 @@ class PlayerScreen extends ConsumerWidget {
               ? null
               // A card inset from all edges, lying above the picture with a
               // shadow on all four sides (user wish 2026-10-17).
-              : Theme(
-                  data: theme,
+              : AnimatedTheme(
+                  data: panelTheme,
                   child: Builder(
                     builder: (context) => SafeArea(
                       top: false,

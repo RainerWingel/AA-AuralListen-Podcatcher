@@ -657,6 +657,22 @@
   "designSubtitle": "Hell/Dunkel, App-Farbe, Bedienfeld im Player",
   "designSectionPanel": "Bedienfeld im Player",
   "designPanelHint": "Der Hintergrund hinter Zeitleiste und Knöpfen im Vollbild-Player. Er folgt Hell/Dunkel und der App-Farbe.",
+  "designPanelColor": "Farbe des Bedienfelds",
+  "@designPanelColor": {
+    "description": "Optionen → Design: where the player's control panel takes its color from."
+  },
+  "designPanelColorApp": "App-Farbe",
+  "@designPanelColorApp": {
+    "description": "Panel color choice: the app color."
+  },
+  "designPanelColorCover": "Aus dem Cover",
+  "@designPanelColorCover": {
+    "description": "Panel color choice: the main color of the episode cover."
+  },
+  "designPanelColorHint": "„Aus dem Cover“: Play-Knopf, Regler und Muster nehmen die Hauptfarbe des Covers an. Blasse Cover behalten die App-Farbe.",
+  "@designPanelColorHint": {
+    "description": "Explanation under the panel color choice."
+  },
   "panelDesignPlain": "Schlicht",
   "panelDesignStars": "Sternenhimmel",
   "panelDesignAurora": "Nordlicht",

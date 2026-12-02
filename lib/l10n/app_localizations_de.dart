@@ -1053,6 +1053,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Hintergrund hinter Zeitleiste und Knöpfen im Vollbild-Player. Er folgt Hell/Dunkel und der App-Farbe.';
 
   @override
+  String get designPanelColor => 'Farbe des Bedienfelds';
+
+  @override
+  String get designPanelColorApp => 'App-Farbe';
+
+  @override
+  String get designPanelColorCover => 'Aus dem Cover';
+
+  @override
+  String get designPanelColorHint =>
+      '„Aus dem Cover“: Play-Knopf, Regler und Muster nehmen die Hauptfarbe des Covers an. Blasse Cover behalten die App-Farbe.';
+
+  @override
   String get panelDesignPlain => 'Schlicht';
 
   @override

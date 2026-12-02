@@ -1050,6 +1050,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The background behind the seek bar and buttons in the full-screen player. It follows light/dark mode and the app color.';
 
   @override
+  String get designPanelColor => 'Control panel color';
+
+  @override
+  String get designPanelColorApp => 'App color';
+
+  @override
+  String get designPanelColorCover => 'From the cover';
+
+  @override
+  String get designPanelColorHint =>
+      '“From the cover”: play button, seek bar and pattern take the main color of the cover. Pale covers keep the app color.';
+
+  @override
   String get panelDesignPlain => 'Plain';
 
   @override

@@ -1,13 +1,24 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
 
 /// Average relative luminance (0 = black … 1 = white) of [provider], measured
 /// on a tiny copy of the picture. Null if the picture cannot be loaded.
 Future<double?> averageLuminance(ImageProvider provider) async {
-  final completer = Completer<double?>();
-  final tiny = ResizeImage(provider, width: 16);
+  final rgba = await tinyRgba(provider, width: 16);
+  return rgba == null ? null : luminanceOfRgba(rgba);
+}
+
+/// The RGBA pixels of a tiny copy ([width] pixels wide) of [provider]; null
+/// if the picture cannot be loaded. The copy is not kept in the image cache.
+Future<Uint8List?> tinyRgba(
+  ImageProvider provider, {
+  required int width,
+}) async {
+  final completer = Completer<Uint8List?>();
+  final tiny = ResizeImage(provider, width: width);
   final stream = tiny.resolve(ImageConfiguration.empty);
   late final ImageStreamListener listener;
   listener = ImageStreamListener(
@@ -18,11 +29,7 @@ Future<double?> averageLuminance(ImageProvider provider) async {
             .toByteData()
             .then((data) {
               if (!completer.isCompleted) {
-                completer.complete(
-                  data == null
-                      ? null
-                      : luminanceOfRgba(data.buffer.asUint8List()),
-                );
+                completer.complete(data?.buffer.asUint8List());
               }
             })
             .catchError((Object _) {
@@ -43,7 +50,7 @@ Future<double?> averageLuminance(ImageProvider provider) async {
     );
   } finally {
     stream.removeListener(listener);
-    // The 16 px copy is of no use afterwards: do not leave it in the cache.
+    // The tiny copy is of no use afterwards: do not leave it in the cache.
     await tiny.evict();
   }
 }

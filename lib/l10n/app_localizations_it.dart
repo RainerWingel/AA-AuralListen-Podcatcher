@@ -1056,6 +1056,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Lo sfondo dietro la barra di avanzamento e i pulsanti del player a schermo intero. Segue la modalità chiaro/scuro e il colore dell’app.';
 
   @override
+  String get designPanelColor => 'Colore del pannello di controllo';
+
+  @override
+  String get designPanelColorApp => 'Colore dell’app';
+
+  @override
+  String get designPanelColorCover => 'Dalla copertina';
+
+  @override
+  String get designPanelColorHint =>
+      '«Dalla copertina»: il pulsante play, la barra di avanzamento e il motivo prendono il colore principale della copertina. Le copertine pallide mantengono il colore dell’app.';
+
+  @override
   String get panelDesignPlain => 'Semplice';
 
   @override

@@ -1064,6 +1064,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’arrière-plan derrière la barre de progression et les boutons du lecteur plein écran. Il suit le mode clair/sombre et la couleur de l’application.';
 
   @override
+  String get designPanelColor => 'Couleur du panneau de commande';
+
+  @override
+  String get designPanelColorApp => 'Couleur de l’app';
+
+  @override
+  String get designPanelColorCover => 'Depuis la pochette';
+
+  @override
+  String get designPanelColorHint =>
+      '« Depuis la pochette » : le bouton lecture, la barre de progression et le motif prennent la couleur principale de la pochette. Les pochettes pâles gardent la couleur de l’app.';
+
+  @override
   String get panelDesignPlain => 'Sobre';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,6 +91,7 @@ class DesignScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const _PanelColorChoice(),
         ],
       ),
     );
@@ -226,6 +229,54 @@ class _MockControls extends StatelessWidget {
               Icon(Icons.forward_30, size: 20, color: scheme.onSurface),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Farbe des Bedienfelds": app color or the cover's main color (user
+/// choice 2026-12-02, research "D2").
+class _PanelColorChoice extends ConsumerWidget {
+  const _PanelColorChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final fromCover = ref.watch(panelColorFromCoverProvider).value ?? false;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.designPanelColor, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(
+                value: false,
+                label: Text(l10n.designPanelColorApp),
+                icon: const Icon(Icons.palette_outlined),
+              ),
+              ButtonSegment(
+                value: true,
+                label: Text(l10n.designPanelColorCover),
+                icon: const Icon(Icons.image_outlined),
+              ),
+            ],
+            selected: {fromCover},
+            onSelectionChanged: (v) {
+              final settings = ref.read(settingsRepositoryProvider);
+              unawaited(
+                v.single
+                    ? settings.set(SettingsKeys.panelColor, 'cover')
+                    : settings.remove(SettingsKeys.panelColor),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.designPanelColorHint, style: theme.textTheme.bodySmall),
         ],
       ),
     );

@@ -6,6 +6,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio/audio_providers.dart';
+import '../../core/cover_color.dart';
 import '../../core/image_luminance.dart';
 import '../../core/link_color.dart';
 import '../../data/chapters/chapter_image_store.dart';
@@ -69,6 +71,28 @@ ThemeData backdropTheme(ThemeData theme, Color foreground) {
   );
 }
 
+/// The cover at [url] from the bounded cover cache.
+ImageProvider coverImageProvider(String url) =>
+    CachedNetworkImageProvider(url, cacheManager: CoverCacheManager.instance);
+
+/// Main color of the cover at [url] for the control panel (`cover_color.dart`);
+/// null = not loadable or too pale. Only while the player shows it.
+final coverSeedProvider = FutureProvider.autoDispose.family<Color?, String>(
+  (ref, url) => coverSeedColor(coverImageProvider(url)),
+);
+
+/// Seed color of the player's control panel now: the cover's main color
+/// with "Aus dem Cover" (Optionen → Design), otherwise null = app color.
+final panelSeedProvider = FutureProvider.autoDispose<Color?>((ref) async {
+  final fromCover = await ref.watch(panelColorFromCoverProvider.future);
+  // Only the cover counts: no new measuring for every position or length.
+  final url = ref.watch(
+    mediaItemProvider.select((item) => item.value?.mediaItem?.artUri),
+  );
+  if (!fromCover || url == null) return null;
+  return ref.watch(coverSeedProvider(url.toString()).future);
+});
+
 /// Heavily blurred picture behind the scrolling part of the player: the
 /// picture shown at the moment (chapter picture or episode cover). The
 /// elements in [builder] get a foreground that fits its brightness (user wish
@@ -98,12 +122,8 @@ class _PlayerBackdropState extends ConsumerState<PlayerBackdrop> {
   /// measured, so the texts do not flash.
   double? _luminance;
 
-  static ImageProvider? _providerFor(String? url) => url == null
-      ? null
-      : CachedNetworkImageProvider(
-          url,
-          cacheManager: CoverCacheManager.instance,
-        );
+  static ImageProvider? _providerFor(String? url) =>
+      url == null ? null : coverImageProvider(url);
 
   void _measure(ImageProvider? provider) {
     if (provider == _provider) return;

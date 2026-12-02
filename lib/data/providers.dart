@@ -428,6 +428,15 @@ final panelDesignProvider = StreamProvider<PanelDesign>(
       .map(PanelDesign.fromSetting),
 );
 
+/// The player's control panel takes the cover's main color (Optionen →
+/// Design); false = app color (default).
+final panelColorFromCoverProvider = StreamProvider<bool>(
+  (ref) => ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsKeys.panelColor)
+      .map((value) => value == 'cover'),
+);
+
 /// Light/dark mode chosen in Optionen (default: follow the system).
 final themeModeProvider = StreamProvider<ThemeMode>(
   (ref) => ref

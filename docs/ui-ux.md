@@ -277,9 +277,19 @@ Abschnitt „Darstellung": „Sprache" → Dialog Deutsch / English / Français 
   und Knöpfen, gemalt mit den aktuellen Farben. Die Hintergründe sind **im Code gemalt** (`panel_background.dart`,
   `CustomPainter`, feste Zufallszahlen → immer dasselbe Bild; keine Bilddateien, keine Animation, nichts zum Aufräumen),
   aus dem Farbschema des Players – sie folgen **Hell/Dunkel und App-Farbe** von selbst. Sie gelten im Hochformat (Karte)
-  und im Querformat (rechte Hälfte). Lesbarkeit ist getestet: Für jedes Design, beide Modi und 7 App-Farben hält
+  und im Querformat (rechte Hälfte). Lesbarkeit ist getestet: Für jedes Design, beide Modi, 7 App-Farben und 7 extreme
+Cover-Farben (grell, sehr dunkel, sehr blass) hält
   die Textfarbe auf jedem 12-px-Bereich mindestens 6:1 Kontrast (`panel_background_test.dart`, WCAG AA wäre 4,5:1).
   Neue Designs: in `PanelDesign` und `PanelDesignPainter` ergänzen, Namen in beiden ARB-Dateien, Test läuft automatisch.
+- **„Farbe des Bedienfelds"** (Benutzerwahl 2026-12-02, Recherche „D2"; unter den Bedienfeld-Designs): **App-Farbe**
+  (Standard) / **Aus dem Cover** (`settings['ui.panelColor']` = `cover`). Mit „Aus dem Cover" bekommt das Bedienfeld im
+  Vollbild-Player (Play-Knopf, Regler mit Kapitel-Stücken, Kapitel-Zeile, Knopfreihe, Muster des Designs) ein Farbschema
+  aus der Hauptfarbe des **Folgen-Covers** (`ColorScheme.fromSeed`, wie die App-Farbe – also dieselben Kontrast-Regeln);
+  der Rest des Players (Titel, Beschreibung, geblurrter Hintergrund) bleibt wie er ist. Farbwechsel beim Folgenwechsel
+  weich (`AnimatedTheme`); bis das neue Cover vermessen ist, bleibt die alte Farbe. Hauptfarbe (`lib/core/cover_color.dart`,
+  `seedFromRgba`): 24-px-Kopie, Pixel unter 25 % Sättigung oder fast schwarz/weiß zählen nicht, der Farbton-Bereich (15°)
+  mit dem meisten Sättigungsgewicht gewinnt; **unter 8 % farbige Pixel → App-Farbe** (graue, schwarz-weiße Cover).
+  Kapitel-Bilder ändern die Farbe nicht. Provider: `panelSeedProvider` → `coverSeedProvider` (`player_backdrop.dart`).
 Abschnitt „Info" (ganz unten): „Über die App" → Info-Seite (`info_screen.dart`): App-Symbol, Name, **Version + Build
 automatisch von Android** (Kanal `aurallisten/app`, kommt beim Bauen aus `pubspec.yaml`), „Entwickelt von Artem A.",
 Links Datenschutzerklärung und „Quellcode auf GitHub" (öffnen den Browser; die App öffnet überall nur

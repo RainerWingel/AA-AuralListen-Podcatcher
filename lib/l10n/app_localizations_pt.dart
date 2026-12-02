@@ -1051,6 +1051,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'O fundo atrás da barra de progresso e dos botões no player em tela cheia. Ele segue o modo claro/escuro e a cor do app.';
 
   @override
+  String get designPanelColor => 'Cor do painel de controle';
+
+  @override
+  String get designPanelColorApp => 'Cor do app';
+
+  @override
+  String get designPanelColorCover => 'Da capa';
+
+  @override
+  String get designPanelColorHint =>
+      '“Da capa”: o botão de reprodução, a barra de progresso e o padrão adotam a cor principal da capa. Capas pálidas mantêm a cor do app.';
+
+  @override
   String get panelDesignPlain => 'Simples';
 
   @override

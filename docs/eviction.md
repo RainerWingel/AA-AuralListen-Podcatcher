@@ -164,6 +164,9 @@ Downloads-Tab: „x von y belegt" + Balken, jede Datei mit Größe, 🧹 „Jetz
   Das Kotlin-Objekt hält nur den App-Kontext und den Kanal der Engine – **nie die Activity** –, damit es bei
   ausgeschaltetem Bildschirm weiterläuft, ohne sie festzuhalten; ein einziger Engine-Lebenszyklus-Zuhörer meldet den
   Sensor ab, wenn die Engine endet. ✅
+- Cover-Farbe fürs Bedienfeld (`coverSeedColor`): eine 24-px-Kopie wird einmal gelesen und sofort wieder aus dem
+  Bild-Cache entfernt (`tinyRgba`, wie die Helligkeit des Hintergrunds); das Ergebnis lebt nur, solange der Player offen
+  ist (`autoDispose`-Provider), höchstens ein Wert je Cover. ✅
 - Auto-Sleep-Timer: **kein** eigener Timer – geprüft wird nur beim Play in der App; gemerkt werden zwei
   Zeitpunkte (Fensterbeginn); der `autoSleepStarts`-Stream wird in `dispose()` geschlossen (Test). ✅
 - Hänger-Erkennung: Timer existiert nur während der Wiedergabe; Timer und `problems`-Stream werden in `dispose()`
