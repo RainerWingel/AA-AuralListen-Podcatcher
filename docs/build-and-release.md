@@ -117,6 +117,12 @@ Bis v1.3.2 (Mac-Build, nur arm64): `flutter build apk --release --split-per-abi`
   (Menüs, Sprachbefehle, Fehler im Auto), fünf neue Sprachen (fr, es, pt, ru, it) mit einmaligem Angebot der
   Handysprache, keine Google-Auto-Sicherung mehr, MP3-Längen-Fix (+504, Codes 5041/5042/5043; Tag auf `38f9bfae…`,
   DB unverändert v29). Changelogs erstmals in sieben Sprachen (21 Dateien).
+- v1.4.0 (2026-12-02): https://github.com/RainerWingel/AA-AuralListen-Podcatcher/releases/tag/v1.4.0 – Video-Podcasts
+  (Bild im Bild), Auto-Sleep-Timer, Schütteln verlängert, Sleep bis Kapitelende, Intro/Outro je Podcast, Zeitstempel
+  antippbar, Kapitel in der Suchleiste, Moderatoren/Gäste, Player-Farbe aus dem Cover, Lesezeichen-Taste im Auto,
+  Stabilitäts-Durchsicht (+505, Codes 5051/5052/5053; Tag auf `f4ed1de1…`, DB v29 → v32). Minor-Sprung statt 1.3.7
+  wegen des Umfangs (Benutzer). Erster Container-Lauf brach bei 5052 mit „Unexpected EINTR errno“ (Dart-VM unter der
+  x86-Emulation) ab; der zweite Lauf baute alle drei, „verified“. Bei so einem Abbruch einfach neu starten.
 - v1.2.1 (2026-09-30): https://github.com/RainerWingel/AA-AuralListen-Podcatcher/releases/tag/v1.2.1 – Englisch,
   Playlist-Fortsetzen und -Farben, Abos-Suche, 15-s-Regel, Download-Fix (http → https)
 
