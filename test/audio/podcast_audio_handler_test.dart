@@ -439,6 +439,22 @@ void main() {
     expect(engine.speed, 1.5);
   });
 
+  test('a custom speed is applied and remembered, an offered one only '
+      'applied', () async {
+    await handler.playEpisode(episodeId);
+    await handler.setCustomSpeed(4.3, forPodcastOnly: false);
+    expect(engine.speed, 4.3);
+    expect(await settings.getDouble(SettingsKeys.playbackSpeed), 4.3);
+    expect(await settings.get(SettingsKeys.customSpeeds), '4.3');
+
+    await handler.setCustomSpeed(1.5, forPodcastOnly: false);
+    expect(engine.speed, 1.5);
+    expect(await settings.get(SettingsKeys.customSpeeds), '4.3');
+
+    await handler.setCustomSpeed(1.25, forPodcastOnly: false);
+    expect(await settings.get(SettingsKeys.customSpeeds), '4.3,1.25');
+  });
+
   group('playback speed "only for this podcast"', () {
     Future<Podcast> podcast(int id) =>
         (db.select(db.podcasts)..where((p) => p.id.equals(id))).getSingle();

@@ -986,6 +986,87 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets(
+    'a download by hand goes into the target playlist, not from a playlist',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(NavigationBar)),
+      );
+      final playlists = container.read(playlistRepositoryProvider);
+      // One step per runAsync: the screens query the database in between.
+      await tester.runAsync(
+        () => container
+            .read(podcastRepositoryProvider)
+            .subscribe('https://example.com/feed'),
+      );
+      await settle(tester);
+      final target = (await tester.runAsync(() => playlists.create('Ziel')))!;
+      final other = (await tester.runAsync(() => playlists.create('Andere')))!;
+      await settle(tester);
+      await tester.runAsync(
+        () => db
+            .update(db.podcasts)
+            .write(
+              PodcastsCompanion(
+                autoPlaylistId: Value(target),
+                autoPlaylistName: const Value('Ziel'),
+              ),
+            ),
+      );
+      await settle(tester);
+      final episode = (await tester.runAsync(
+        () => (db.select(
+          db.episodes,
+        )..where((e) => e.title.equals('Erste Folge'))).getSingle(),
+      ))!;
+      await tester.runAsync(() => playlists.add(other, episode.id));
+      await settle(tester);
+      Future<List<String>> titles(int id) async => (await tester.runAsync(
+        () async => [
+          for (final e in await playlists.entries(id)) e.episode.title,
+        ],
+      ))!;
+      Future<void> download() async {
+        await tester.longPress(find.text('Erste Folge'));
+        await settle(tester);
+        await tester.tap(find.text('Herunterladen'));
+        await settle(tester);
+        expect(downloadEngine.active, hasLength(1));
+      }
+
+      // Inside another playlist: only the download.
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Playlists'));
+      await settle(tester);
+      await tester.tap(find.text('Andere'));
+      await settle(tester);
+      await download();
+      expect(await titles(target), isEmpty);
+      expect(await titles(other), ['Erste Folge']);
+      await tester.runAsync(
+        () => container
+            .read(downloadServiceProvider)
+            .cancel(downloadEngine.active.keys.single),
+      );
+      await settle(tester);
+
+      // On the start page: also into the target playlist.
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Start'));
+      await settle(tester);
+      await download();
+      expect(await titles(target), ['Erste Folge']);
+
+      await disposeApp(tester);
+    },
+  );
+
   testWidgets('downloads an episode and deletes it again', timeout: timeout, (
     tester,
   ) async {
@@ -4478,6 +4559,54 @@ void main() {
       await disposeApp(tester);
     },
   );
+
+  for (final (name, size) in [
+    ('portrait', const Size(1080, 2340)),
+    ('landscape', const Size(2340, 1080)),
+  ]) {
+    testWidgets('speed dialog: custom speed ($name)', timeout: timeout, (
+      tester,
+    ) async {
+      await openPlayerAt(tester, size);
+      // As many as are kept, plus the one in use: must fit.
+      await tester.runAsync(
+        () =>
+            SettingsRepository(db)
+                .set(SettingsKeys.customSpeeds, '1.25,2.25,3.25,3.75,4.75'),
+      );
+      await tester.tap(find.byKey(PlayerActionBar.speedKey));
+      await settle(tester);
+      for (final label in ['Aus (1,0x)', '3,0x', '1,25x', '4,75x']) {
+        expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
+      }
+
+      Future<void> open() async {
+        await tester.ensureVisible(find.text('Eigenes Tempo…'));
+        await tester.tap(find.text('Eigenes Tempo…'));
+        await settle(tester);
+      }
+
+      // Out of range: not accepted, the dialog says so.
+      await open();
+      await tester.enterText(find.byType(TextField), '9');
+      await settle(tester);
+      expect(find.text('0,5 bis 5,0'), findsOneWidget);
+      final save = find.widgetWithText(FilledButton, 'Speichern');
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+
+      // A sixth one pushes out the first.
+      await tester.enterText(find.byType(TextField), '4,3');
+      await settle(tester);
+      await tester.tap(save);
+      await settle(tester);
+      expect(handler.speed, 4.3);
+      expect(engine.speed, 4.3);
+      final chip = find.widgetWithText(ChoiceChip, '4,3x');
+      expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+      expect(find.widgetWithText(ChoiceChip, '1,25x'), findsNothing);
+      await disposeApp(tester);
+    });
+  }
 
   testWidgets(
     'speed dialog: "Nur für diesen Podcast" keeps the global speed',

@@ -87,7 +87,10 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
   Name wird nachgeführt; gelöscht → beim nächsten Auto-Download unter dem gespeicherten Namen neu angelegt
   (`DownloadService._targetPlaylist`) – **einmal**, auch wenn mehrere Podcasts darauf zeigten: Alle Podcasts mit der alten
   ID zeigen danach auf die neue; gibt es schon eine Playlist mit genau dem Namen, wird sie wiederverwendet. Aufrufe laufen
-  nacheinander (`_playlistLock`), damit zwei gleichzeitige nicht doppelt anlegen. Manuelle Downloads betrifft das nicht.
+  nacheinander (`_playlistLock`), damit zwei gleichzeitige nicht doppelt anlegen.
+  **Von Hand** (GitHub-Issue 32, 2026-12-21): „Herunterladen" im Folgen-Menü hängt die Folge ebenfalls an die
+  Ziel-Playlist (`DownloadService.downloadByHand`), egal ob Auto-Download an oder aus ist; die Themen-Auswahl gilt.
+  Nicht bei „Erneut herunterladen", im Menü innerhalb einer Playlist, bei „Alles herunterladen" und beim Download-Tipp des Players.
 - **Nur streamen** (Benutzerwunsch 2026-10-10): Ist Auto-Download **Aus** und eine Ziel-Playlist gewählt, hängt der
   Refresh die neu hinzugekommenen Folgen (`addedAt` = Abruf, Status `neu`) **einmalig** ans Ende der Playlist – ohne
   Download, ohne Budget (`PodcastRepository._streamNewEpisodes` → `DownloadService.addNewToPlaylist`, älteste zuerst).

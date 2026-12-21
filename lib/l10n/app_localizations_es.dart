@@ -326,6 +326,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get speedCustom => 'Velocidad propia…';
+
+  @override
+  String speedCustomRange(String min, String max) {
+    return 'De $min a $max';
+  }
+
+  @override
+  String speedCustomKept(int count) {
+    return 'Se guardan tus últimas $count velocidades propias.';
+  }
+
+  @override
   String get speedPerPodcast => 'Solo para este podcast';
 
   @override
@@ -538,7 +551,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get autoDownloadPlaylistHint =>
-      'Sin descarga automática, los episodios nuevos solo se añaden y se escuchan en streaming. Si la playlist se eliminó, la app la vuelve a crear la próxima vez.';
+      'Sin descarga automática, los episodios nuevos solo se añaden y se escuchan en streaming. Los episodios que descargues a mano también se añaden. Si la playlist se eliminó, la app la vuelve a crear la próxima vez.';
 
   @override
   String get episodeCounter => 'Número de episodio en la portada';

@@ -624,6 +624,24 @@ abstract class AppLocalizations {
   /// **'Boost: {value}'**
   String boostButton(String value);
 
+  /// No description provided for @speedCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Tempo…'**
+  String get speedCustom;
+
+  /// No description provided for @speedCustomRange.
+  ///
+  /// In de, this message translates to:
+  /// **'{min} bis {max}'**
+  String speedCustomRange(String min, String max);
+
+  /// No description provided for @speedCustomKept.
+  ///
+  /// In de, this message translates to:
+  /// **'Die letzten {count} eigenen Werte bleiben gespeichert.'**
+  String speedCustomKept(int count);
+
   /// No description provided for @speedPerPodcast.
   ///
   /// In de, this message translates to:
@@ -999,7 +1017,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoDownloadPlaylistHint.
   ///
   /// In de, this message translates to:
-  /// **'Ohne Auto-Download werden neue Folgen nur eingereiht und gestreamt. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.'**
+  /// **'Ohne Auto-Download werden neue Folgen nur eingereiht und gestreamt. Auch von Hand heruntergeladene Folgen kommen in die Playlist. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.'**
   String get autoDownloadPlaylistHint;
 
   /// No description provided for @episodeCounter.

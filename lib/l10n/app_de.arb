@@ -218,6 +218,26 @@
       }
     }
   },
+  "speedCustom": "Eigenes Tempo…",
+  "speedCustomRange": "{min} bis {max}",
+  "@speedCustomRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "speedCustomKept": "Die letzten {count} eigenen Werte bleiben gespeichert.",
+  "@speedCustomKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "speedPerPodcast": "Nur für diesen Podcast",
   "speedPerPodcastHint": "Sonst gilt das Tempo für alle Podcasts ohne eigene Einstellung.",
   "boostPerPodcast": "Nur für diesen Podcast",
@@ -320,7 +340,7 @@
   "autoDownloadMaxHint": "Neue Folgen werden nachgeladen, bis so viele ungespielte heruntergeladen sind. Gelöscht wird dabei nichts.",
   "autoDownloadPlaylist": "Neue Folgen zur Playlist hinzufügen",
   "autoDownloadPlaylistNone": "Keine",
-  "autoDownloadPlaylistHint": "Ohne Auto-Download werden neue Folgen nur eingereiht und gestreamt. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.",
+  "autoDownloadPlaylistHint": "Ohne Auto-Download werden neue Folgen nur eingereiht und gestreamt. Auch von Hand heruntergeladene Folgen kommen in die Playlist. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.",
   "episodeCounter": "Folgennummer am Cover",
   "episodeCounterHint": "Schmaler Streifen am linken Rand der Cover in den Folgenlisten.",
   "episodeNumbering": "Nummerierung",

@@ -37,7 +37,7 @@ Portugiesisch (Brasilien), Russisch und Italienisch (Abfrage beim ersten Start, 
 | F30 | Folgennummer am Cover | Feed-Nummer oder eigene Zählung + Versatz, pro Podcast → `ui-ux.md` |
 | F20 | Podcast-Umzug | 301/308, `itunes:new-feed-url`, manuell „Feed-Adresse ändern" → `feeds-and-directories.md` |
 | F18 | Auto-Download nach Thema | Netzwerk-Feeds wie WRINT: nur angehakte Themen laden → `feeds-and-directories.md` |
-| F32 | Abspielgeschwindigkeit | Aus (1,0x) / 1,2x / 1,5x / 2,0x, global oder nur für einen Podcast → `playback.md` |
+| F32 | Abspielgeschwindigkeit | Aus (1,0x) / 1,2x / 1,5x / 2,0x / 2,5x / 3,0x oder eigenes Tempo 0,5–5,0x (die letzten 5 bleiben), global oder nur für einen Podcast → `playback.md` |
 | F33 | Video-Podcasts | Video-Folgen über denselben Player: Bild im Player und als Vollbild, im Hintergrund/Auto nur Ton, 🎥 in Listen, Auto-Download nur WLAN; Schalter „nur Ton", Download-Rückfrage, Bild im Bild → `playback.md` „Video“ |
 | F34 | Zeitstempel in Shownotes | „12:34“ antippen springt dorthin; ohne echte Kapitel werden Zeitstempel-Zeilen zu Kapiteln → `playback.md` „Zeitstempel in den Shownotes“ |
 | F38 | Personen (Moderation, Gäste) | `podcast:person` aus dem Feed als Reihe runder Fotos mit Name und Rolle in der Beschreibung; Antippen öffnet die Seite der Person → `ui-ux.md`, `feeds-and-directories.md` |

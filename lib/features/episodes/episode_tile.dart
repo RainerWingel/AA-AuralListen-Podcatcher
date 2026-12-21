@@ -84,11 +84,17 @@ class EpisodeTile extends ConsumerWidget {
     final downloads = ref.read(downloadServiceProvider);
     final download = ref.read(downloadStatesProvider).value?[episode.id];
     // Video episodes ask first: only over Wi-Fi or right away (stage 2).
-    Future<void> startDownload(BuildContext context) async {
+    // Outside a playlist a first download also goes to the podcast's target
+    // playlist; a retry does not bring back one removed from it.
+    Future<void> startDownload(
+      BuildContext context, {
+      bool toPlaylist = false,
+    }) async {
       final wifiOnly = await askVideoDownloadWifiOnly(context, episode);
-      if (wifiOnly != null) {
-        await downloads.download(episode.id, wifiOnly: wifiOnly);
-      }
+      if (wifiOnly == null) return;
+      await (toPlaylist
+          ? downloads.downloadByHand(episode.id, wifiOnly: wifiOnly)
+          : downloads.download(episode.id, wifiOnly: wifiOnly));
     }
 
     final played = episode.status == EpisodeStatus.played;
@@ -102,7 +108,7 @@ class EpisodeTile extends ConsumerWidget {
       null => (
         Icons.download,
         l10n.download,
-        () => startDownload(outerContext),
+        () => startDownload(outerContext, toPlaylist: playlistId == null),
       ),
       DownloadState.failed => (
         Icons.refresh,

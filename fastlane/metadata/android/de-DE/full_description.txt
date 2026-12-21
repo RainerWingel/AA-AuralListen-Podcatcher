@@ -16,7 +16,7 @@
 <p><b>Hören</b></p>
 <ul>
 <li>Wiedergabe im Hintergrund mit Benachrichtigung, Sperrbildschirm- und Bluetooth-Tasten</li>
-<li>Sprünge −15 s / +30 s – Skip-Knopf gedrückt halten spult durch die Folge, ohne zu spielen; Tempo 1,0× bis 2,0× und Lautstärke-Boost, jeweils global oder pro Podcast</li>
+<li>Sprünge −15 s / +30 s – Skip-Knopf gedrückt halten spult durch die Folge, ohne zu spielen; Tempo 0,5× bis 5,0× und Lautstärke-Boost, jeweils global oder pro Podcast</li>
 <li>Restzeit oder Gesamtlänge per Antippen; bei höherem Tempo zusätzlich die tatsächliche Restzeit</li>
 <li>Shownotes mit antippbaren Links</li>
 <li>Kapitel (Podlove, JSON, ID3) mit Kapitelbildern, Fortschritt des laufenden Kapitels und „Skip“ je Kapitel; Lesezeichen mit Notiz</li>

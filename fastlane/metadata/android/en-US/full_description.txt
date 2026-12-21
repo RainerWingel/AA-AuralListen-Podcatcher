@@ -16,7 +16,7 @@
 <p><b>Listening</b></p>
 <ul>
 <li>Background playback with notification, lock screen and Bluetooth controls</li>
-<li>Skip −15 s / +30 s – hold a skip button to scan through the episode without playing; speed 1.0× to 2.0× and volume boost, each global or per podcast</li>
+<li>Skip −15 s / +30 s – hold a skip button to scan through the episode without playing; speed 0.5× to 5.0× and volume boost, each global or per podcast</li>
 <li>Remaining time or total length at a tap; at higher speed also the real remaining time</li>
 <li>Show notes with tappable links</li>
 <li>Chapters (Podlove, JSON, ID3) with chapter pictures, the progress of the current chapter and per-chapter skip; bookmarks with notes</li>

@@ -55,7 +55,8 @@ Ein Menü (`showPodcastPlayMenu` in `play_podcast_episodes.dart`) an drei Stelle
   hinzugefügt." bzw. „Alle Folgen waren schon in „X".".
 - **Neue Folgen automatisch einreihen** (Benutzerwunsch 2026-10-10): Podcast-Einstellungen → „Neue Folgen zur Playlist
   hinzufügen". Mit Auto-Download an kommen die geladenen Folgen in die Playlist, mit Auto-Download **Aus** neu
-  erschienene Folgen einmalig und ohne Download (gestreamt) – Details in `eviction.md`.
+  erschienene Folgen einmalig und ohne Download (gestreamt). Im Folgen-Menü von Hand heruntergeladene kommen auch
+  hinein (seit 2026-12-21) – Details in `eviction.md`.
 - **Thema** (Netzwerk-Feeds wie WRINT): Podcast-Einstellungen → „Themen für Auto-Download und Playlist" → langes Drücken
   (Benutzerwunsch 2026-09-30) – nur Folgen dieses Themas (`unplayedEpisodes(theme: …)`), Titel „Podcast · Thema";
   packt wie die Abos-Übersicht **nur in eine Playlist** (Benutzerwunsch 2026-10-04).

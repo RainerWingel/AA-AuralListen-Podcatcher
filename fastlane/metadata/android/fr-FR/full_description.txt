@@ -16,7 +16,7 @@
 <p><b>Écoute</b></p>
 <ul>
 <li>Lecture en arrière-plan, écran de verrouillage, commandes Bluetooth</li>
-<li>Sauts −15 s / +30 s (maintenir pour parcourir) ; vitesse 1,0× à 2,0× et amplification du volume, globales ou par podcast</li>
+<li>Sauts −15 s / +30 s (maintenir pour parcourir) ; vitesse 0,5× à 5,0× et amplification du volume, globales ou par podcast</li>
 <li>Temps restant ou durée totale ; en vitesse accélérée, aussi le temps réel</li>
 <li>Notes d’épisode avec liens cliquables</li>
 <li>Chapitres (Podlove, JSON, ID3) avec images et saut de chapitres ; signets avec notes</li>

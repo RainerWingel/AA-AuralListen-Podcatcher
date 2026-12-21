@@ -209,6 +209,24 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     }
   }
 
+  /// "Herunterladen" in an episode's menu: also appends it to the podcast's
+  /// target playlist, if one is set (issue 32). Skipped if it is there
+  /// already or its theme is not selected.
+  Future<void> downloadByHand(int episodeId, {bool wifiOnly = false}) async {
+    await download(episodeId, wifiOnly: wifiOnly);
+    final episode = await (_db.select(
+      _db.episodes,
+    )..where((e) => e.id.equals(episodeId))).getSingleOrNull();
+    if (episode == null) return;
+    final podcast = await (_db.select(
+      _db.podcasts,
+    )..where((p) => p.id.equals(episode.podcastId))).getSingleOrNull();
+    if (podcast == null || podcast.provisional) return;
+    final themes = autoDownloadThemesOf(podcast);
+    if (themes != null && !themes.contains(episode.theme)) return;
+    await addNewToPlaylist(podcast, [episodeId]);
+  }
+
   /// A download waiting for Wi-Fi starts right away over any network
   /// (user wish 2026-10-05). The engine cannot change a queued task, so it
   /// is canceled and queued again.

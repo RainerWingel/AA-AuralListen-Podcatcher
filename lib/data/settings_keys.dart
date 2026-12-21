@@ -3,8 +3,11 @@ abstract final class SettingsKeys {
   /// Episode id shown in the mini player after an app restart.
   static const lastEpisodeId = 'player.lastEpisodeId';
 
-  /// Playback speed for all podcasts: 1.0, 1.2, 1.5 or 2.0 (missing = 1.0).
+  /// Playback speed for all podcasts (missing = 1.0).
   static const playbackSpeed = 'player.speed';
+
+  /// The user's own speeds, oldest first: "1.25,4.3" (`CustomSpeeds`).
+  static const customSpeeds = 'player.customSpeeds';
 
   /// Global loudness boost in dB (default 0 = off).
   static const boostDb = 'player.boostDb';

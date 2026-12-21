@@ -742,6 +742,66 @@ void main() {
       },
     );
 
+    test('downloaded by hand: also into the target playlist', () async {
+      final playlists = PlaylistRepository(db, () => now);
+      final target = await playlists.create('Morgens');
+      Future<List<int>> items() async => [
+        for (final e in await playlists.entries(target)) e.episode.id,
+      ];
+      final a = await addEpisode('a');
+      final b = await addEpisode('b');
+      final c = await addEpisode('c');
+
+      // No target playlist: just the download.
+      await service.downloadByHand(a);
+      expect(engine.active.keys, [a]);
+      expect(await items(), isEmpty);
+
+      // Auto-download is off (issue 32).
+      await setPodcast(
+        PodcastsCompanion(
+          autoPlaylistId: Value(target),
+          autoPlaylistName: const Value('Morgens'),
+        ),
+      );
+      await service.downloadByHand(b);
+      await service.downloadByHand(b); // already there
+      expect(engine.active.keys, unorderedEquals([a, b]));
+      expect(await items(), [b]);
+
+      // A plain download (whole playlist, retry) stays out.
+      await service.download(c);
+      expect(await items(), [b]);
+    });
+
+    test(
+      'downloaded by hand: only selected themes join the playlist',
+      () async {
+        final playlists = PlaylistRepository(db, () => now);
+        final target = await playlists.create('Morgens');
+        await setPodcast(
+          PodcastsCompanion(
+            autoPlaylistId: Value(target),
+            autoPlaylistName: const Value('Morgens'),
+            autoDownloadThemes: const Value('["zum-thema"]'),
+          ),
+        );
+        final wanted = await addEpisode('1');
+        final other = await addEpisode('2');
+        await (db.update(db.episodes)..where((e) => e.id.equals(wanted))).write(
+          const EpisodesCompanion(theme: Value('zum-thema')),
+        );
+
+        await service.downloadByHand(wanted);
+        await service.downloadByHand(other);
+        expect(engine.active.keys, unorderedEquals([wanted, other]));
+        expect(
+          [for (final e in await playlists.entries(target)) e.episode.id],
+          [wanted],
+        );
+      },
+    );
+
     test('only selected themes are auto-downloaded', () async {
       await setPodcast(
         const PodcastsCompanion(

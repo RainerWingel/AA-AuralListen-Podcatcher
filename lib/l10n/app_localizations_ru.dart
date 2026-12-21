@@ -328,6 +328,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get speedCustom => 'Своя скорость…';
+
+  @override
+  String speedCustomRange(String min, String max) {
+    return 'От $min до $max';
+  }
+
+  @override
+  String speedCustomKept(int count) {
+    return 'Сохраняются последние свои скорости: $count.';
+  }
+
+  @override
   String get speedPerPodcast => 'Только для этого подкаста';
 
   @override
@@ -540,7 +553,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get autoDownloadPlaylistHint =>
-      'Без автозагрузки новые выпуски только добавляются в плейлист и воспроизводятся онлайн. Если плейлист был удалён, приложение в следующий раз создаст его заново.';
+      'Без автозагрузки новые выпуски только добавляются в плейлист и воспроизводятся онлайн. Выпуски, скачанные вручную, тоже добавляются. Если плейлист был удалён, приложение в следующий раз создаст его заново.';
 
   @override
   String get episodeCounter => 'Номер выпуска на обложке';

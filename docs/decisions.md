@@ -323,3 +323,10 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   Kapitelbilder ohne eigenen Schalter über den Cover-Cache, aber erst beim Öffnen der Beschreibung; die
   Datenschutzerklärung (DE/EN) nennt die zusätzlichen Server. Rollen werden nur für Moderation/Co-Moderation/Gast
   übersetzt, andere ohne Rollenzeile – kein englisches Feed-Wort in der Oberfläche.
+- 2026-12-21 · **Eigene Tempi statt fester 3,5x/4x, höchstens 5** (Benutzer, GitHub-Issue 32) · Feste Stufen gehen nur
+  bis 3,0x, alles andere (0,5–5,0) gibt man ein. Fünf, weil feste Stufen, eigene Werte und der Eingabe-Knopf so auf dem
+  A05s genau drei Reihen füllen; beim sechsten fällt das zuerst eingegebene weg. Ein Segment-Knopf fasst das nicht,
+  deshalb Chips. Obergrenze 5,0, obwohl der Player 8 könnte: darüber ist Sprache nicht mehr verständlich.
+- 2026-12-21 · **Von Hand Heruntergeladenes auch in die Ziel-Playlist** (Benutzer, GitHub-Issue 32) · Kein neuer Schalter:
+  Wer eine Ziel-Playlist einstellt, erwartet dort auch selbst geladene Folgen (ersetzt „Manuelle Downloads betrifft das
+  nicht"). Ausgenommen sind Downloads aus einer Playlist heraus, sonst lägen die Folgen ungewollt in zwei.

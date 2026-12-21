@@ -13,6 +13,7 @@ import '../data/settings_repository.dart';
 import 'auto_sleep_timer.dart';
 import 'car_browser.dart';
 import 'chapter_skips.dart';
+import 'custom_speeds.dart';
 import 'player_engine.dart';
 import 'sleep_timer.dart';
 import 'stream_check.dart';
@@ -553,8 +554,9 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     await play(fromApp: fromApp);
   }
 
-  /// Offered playback speeds (user wish 2026-10-03); 1 = off.
-  static const speeds = <double>[1, 1.2, 1.5, 2];
+  /// Offered playback speeds (user wish 2026-10-03, above 2 since issue 32);
+  /// 1 = off. Others can be entered ([CustomSpeeds]).
+  static const speeds = <double>[1, 1.2, 1.5, 2, 2.5, 3];
 
   /// Effective playback speed of the current episode: its podcast's own
   /// speed, else the global one from the settings.
@@ -593,6 +595,24 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     _speed = speed;
     await _engine.setSpeed(speed);
     _broadcastState();
+  }
+
+  /// Applies a speed the user entered and remembers it, unless it is one of
+  /// the offered [speeds].
+  Future<void> setCustomSpeed(
+    double speed, {
+    required bool forPodcastOnly,
+  }) async {
+    if (!speeds.contains(speed)) {
+      final stored = CustomSpeeds.decode(
+        await _settings.get(SettingsKeys.customSpeeds),
+      );
+      await _settings.set(
+        SettingsKeys.customSpeeds,
+        CustomSpeeds.encode(CustomSpeeds.add(stored, speed)),
+      );
+    }
+    await setSpeedChoice(speed, forPodcastOnly: forPodcastOnly);
   }
 
   /// Removes the current podcast's own speed; the global one counts again.

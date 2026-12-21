@@ -347,7 +347,7 @@ Optionen → Hören → „Auto-Sleep-Timer" (Untertitel: Modus und Dauer, z. B.
 - **Französisch** (seit 2026-11-08) in der **Sie-Form** („vous", in französischen Apps üblich). Typografie: geschütztes
   Leerzeichen (U+00A0) vor `?`, `!`, `:`, `;`, `%` und innen in Guillemets « … »; Apostroph `’`. Größen in Oktett-Einheiten
   („1,2 Go", „350 Mo", `formatBytes`). Tab „Downloads" heißt „Téléchargés" (5 Tabs müssen passen).
-  Texte in **Segment-Knöpfen** (Tempo, Boost, Auto-Download) kurz halten – Französisch bricht sonst mitten im Wort um
+  Texte in **Segment-Knöpfen** (Boost, Auto-Download; Tempo bis 2026-12-21, seitdem Chips) kurz halten – Französisch bricht sonst mitten im Wort um
   (am A05s gesehen, 2026-11-08): Boost aus = „Aucun", Auto-Download = „Wi-Fi seul"; Tempo „Normale (1,0x)" bricht
   sauber zweizeilig um.
 - **Spanisch** und **Portugiesisch** (seit 2026-11-08): Spanisch neutral in der Du-Form („tú", wie Deutsch), mit ¿…? und

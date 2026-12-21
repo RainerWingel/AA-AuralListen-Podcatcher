@@ -5,6 +5,7 @@ import '../data/providers.dart';
 import '../data/settings_keys.dart';
 import 'auto_sleep_timer.dart';
 import 'battery_optimization.dart';
+import 'custom_speeds.dart';
 import 'picture_in_picture.dart';
 import 'podcast_audio_handler.dart';
 import 'sleep_timer.dart';
@@ -158,6 +159,14 @@ final playbackSpeedProvider = StreamProvider.autoDispose<double>(
       .watch(settingsRepositoryProvider)
       .watch(SettingsKeys.playbackSpeed)
       .map((value) => double.tryParse(value ?? '') ?? 1),
+);
+
+/// The user's own playback speeds, oldest first.
+final customSpeedsProvider = StreamProvider.autoDispose<List<double>>(
+  (ref) => ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsKeys.customSpeeds)
+      .map(CustomSpeeds.decode),
 );
 
 typedef SpeedSetting = ({double speed, bool perPodcast});

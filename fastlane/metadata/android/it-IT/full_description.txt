@@ -16,7 +16,7 @@
 <p><b>Ascolto</b></p>
 <ul>
 <li>Riproduzione in background, schermata di blocco, comandi Bluetooth</li>
-<li>Salti −15 s / +30 s (tieni premuto per scorrere velocemente); velocità da 1,0× a 2,0× e amplificazione del volume, globali o per podcast</li>
+<li>Salti −15 s / +30 s (tieni premuto per scorrere velocemente); velocità da 0,5× a 5,0× e amplificazione del volume, globali o per podcast</li>
 <li>Tempo rimanente o durata totale; a velocità maggiore anche il tempo reale</li>
 <li>Note dell’episodio con link cliccabili</li>
 <li>Capitoli (Podlove, JSON, ID3) con immagini e salto dei capitoli; segnalibri con note</li>
