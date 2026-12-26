@@ -335,3 +335,6 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   sogar hinter der fünften. Bewusst in Kauf genommen: Nicht geladene Folgen werden gestreamt, auch bei „Nur WLAN".
   Merker je Folge (`episodes.playlistOffered`, v33) statt eines Zeitstempels am Podcast: Er bleibt auch nach Umzug des
   Feeds oder geänderter Themen-Auswahl richtig.
+- 2026-12-26 · **Mit Ziel-Playlist lädt Auto-Download in Playlist-Reihenfolge** (Benutzer) · Folge der Entscheidung
+  darüber: Die Playlist spielt die älteste zuerst, geladen wurde die neueste. Spart mobile Daten. Podcasts ohne
+  Ziel-Playlist und Folgen außerhalb der Playlist: wie bisher die neuesten (Serien: Hörreihenfolge).

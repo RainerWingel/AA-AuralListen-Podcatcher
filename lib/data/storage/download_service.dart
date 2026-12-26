@@ -456,8 +456,9 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     return _deleteAll(toDelete);
   }
 
-  /// Queues the newest unplayed episodes of podcasts with auto-download, up to
-  /// their limit, as long as the storage limit allows. Failed ones among them
+  /// Queues unplayed episodes of podcasts with auto-download, up to their
+  /// limit, as long as the storage limit allows: first those waiting in the
+  /// podcast's target playlist, in playing order, then the newest. Failed ones among them
   /// are tried again (max. [maxAutoAttempts] failures). Returns the count.
   Future<int> autoDownload() async {
     var budget = await limitBytes() - await totalBytes();
@@ -509,19 +510,24 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
                           ),
                       ),
                 )
-                // Serial podcasts: the next ones to hear (oldest in listening
-                // order); otherwise the newest.
-                ..orderBy(
-                  podcast.serial
-                      ? PodcastRepository.serialOrder
-                      : [
-                          (e) => OrderingTerm(
-                            expression: e.pubDate,
-                            mode: OrderingMode.desc,
-                            nulls: NullsOrder.last,
-                          ),
-                        ],
-                )
+                // The next ones in the target playlist first (user wish
+                // 2026-12-26). Then for serial podcasts the next ones to hear
+                // (oldest in listening order); otherwise the newest.
+                ..orderBy([
+                  if (podcast.autoPlaylistId case final playlistId?)
+                    (e) => OrderingTerm(
+                      expression: _positionIn(playlistId, e.id),
+                      nulls: NullsOrder.last,
+                    ),
+                  if (podcast.serial)
+                    ...PodcastRepository.serialOrder
+                  else
+                    (e) => OrderingTerm(
+                      expression: e.pubDate,
+                      mode: OrderingMode.desc,
+                      nulls: NullsOrder.last,
+                    ),
+                ])
                 ..limit(missing))
               .get();
 
@@ -692,6 +698,17 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
           )..where((p) => p.id.equals(podcastId))).getSingleOrNull())
           ?.provisional ??
       false;
+
+  /// Position of the queried episode in a playlist, null if it is not there.
+  Expression<int> _positionIn(int playlistId, Expression<int> episodeId) =>
+      subqueryExpression(
+        _db.selectOnly(_db.playlistItems)
+          ..addColumns([_db.playlistItems.position])
+          ..where(
+            _db.playlistItems.playlistId.equals(playlistId) &
+                _db.playlistItems.episodeId.equalsExp(episodeId),
+          ),
+      );
 
   /// The joined episode is in no playlist – except as a finished item kept
   /// there (setting "after 10 minutes" / "never"): that one does not protect

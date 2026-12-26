@@ -67,6 +67,8 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
   „Neueste ungespielte Folgen behalten" – umbenannt, weil es nichts löscht): 1/2/3/5/10, mit Hinweiszeile darunter.
 - Geladen werden die **neuesten** Folgen mit Status `neu` ohne Download, bis N ungespielte Downloads existieren –
   bei **Serien-Podcasts** (`podcasts.serial`) stattdessen die **nächsten in Hörreihenfolge** (`ui-ux.md` „Staffeln").
+  Ist eine **Ziel-Playlist** eingestellt, kommen zuerst die Folgen des Podcasts, die dort warten, in der Reihenfolge der
+  Playlist (Benutzerwunsch 2026-12-26) – sonst lüde die App die neueste, während die Playlist die älteste streamt.
   Fehlgeschlagene zählen nicht mit. Gehört eine fehlgeschlagene Folge noch zu den N, die geladen würden, versucht
   Auto-Download sie bei der nächsten Wartung **erneut** (Benutzerwunsch 2026-10-05) – bis sie insgesamt
   `DownloadService.maxAutoAttempts` = 3-mal fehlgeschlagen ist (`downloads.failedAttempts`, jeder Fehlschlag schon nach

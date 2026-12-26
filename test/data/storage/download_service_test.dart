@@ -841,9 +841,60 @@ void main() {
       // Removed by hand, downloaded later: not back in the playlist.
       await playlists.remove(target, b);
       await played(old);
-      expect(await service.autoDownload(), 1);
-      expect(engine.active.keys, [b]);
+      await setPodcast(
+        const PodcastsCompanion(autoDownloadMaxEpisodes: Value(2)),
+      );
+      expect(await service.autoDownload(), 2);
+      expect(engine.active.keys, unorderedEquals([a, b]));
       expect(await items(), [old, a]);
+    });
+
+    test('what comes next in the target playlist is downloaded first '
+        '(user wish 2026-12-26)', () async {
+      final playlists = PlaylistRepository(db, () => now);
+      final target = await playlists.create('Morgens');
+      final elsewhere = await playlists.create('Andere');
+      await setPodcast(
+        PodcastsCompanion(
+          autoDownloadMode: const Value(AutoDownloadMode.always),
+          autoDownloadMaxEpisodes: const Value(2),
+          autoPlaylistId: Value(target),
+          autoPlaylistName: const Value('Morgens'),
+        ),
+      );
+      final ids = [
+        for (var day = 1; day <= 5; day++)
+          await addEpisode('$day', pubDate: DateTime(2026, 9, day)),
+      ];
+      // Another playlist does not matter; the order in the target one does.
+      await playlists.add(elsewhere, ids[0]);
+      await playlists.addAll(target, [ids[2], ids[1], ids[3]]);
+
+      expect(await service.autoDownload(), 2);
+      expect(engine.active.keys, unorderedEquals([ids[2], ids[1]]));
+
+      // One more, then those outside the playlist: the newest first.
+      await setPodcast(
+        const PodcastsCompanion(autoDownloadMaxEpisodes: Value(4)),
+      );
+      expect(await service.autoDownload(), 2);
+      expect(engine.active.keys, isNot(contains(ids[0])));
+      expect(engine.active.keys, contains(ids[4]));
+    });
+
+    test('a deleted target playlist: the newest are downloaded', () async {
+      await setPodcast(
+        const PodcastsCompanion(
+          autoDownloadMode: Value(AutoDownloadMode.always),
+          autoDownloadMaxEpisodes: Value(1),
+          autoPlaylistId: Value(999),
+          autoPlaylistName: Value('Weg'),
+        ),
+      );
+      await addEpisode('1', pubDate: DateTime(2026, 9, 1));
+      final newest = await addEpisode('2', pubDate: DateTime(2026, 9, 2));
+      expect(await service.autoDownload(), 1);
+      expect(engine.active.keys, [newest]);
     });
 
     test('only selected themes are auto-downloaded', () async {
