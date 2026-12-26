@@ -118,12 +118,12 @@ class EpisodeTile extends ConsumerWidget {
       DownloadState.queued || DownloadState.running => (
         Icons.close,
         l10n.downloadCancel,
-        () => downloads.cancel(episode.id),
+        () => downloads.removeByHand(episode.id),
       ),
       DownloadState.done => (
         Icons.delete_outline,
         l10n.downloadDelete,
-        () => downloads.delete(episode.id),
+        () => downloads.removeByHand(episode.id),
       ),
     };
     return showModalBottomSheet<void>(

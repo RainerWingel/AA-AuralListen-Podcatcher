@@ -74,7 +74,9 @@ class CarRepository {
           .get();
 
   /// Episodes of one podcast: newest first, serial podcasts in listening
-  /// order (as on the podcast page).
+  /// order (as on the podcast page). A serial podcast with more than [limit]
+  /// episodes leaves out the played ones: they come first there and would
+  /// hide the next ones to hear.
   Future<List<EpisodeWithPodcast>> podcastEpisodes(
     int podcastId, {
     required int limit,
@@ -83,25 +85,53 @@ class CarRepository {
       _db.podcasts,
     )..where((p) => p.id.equals(podcastId))).getSingleOrNull();
     if (podcast == null) return const [];
-    final episodes =
-        await (_db.select(_db.episodes)
-              ..where((e) => e.podcastId.equals(podcastId))
-              ..orderBy(
-                podcast.serial
-                    ? PodcastRepository.serialOrder
-                    : [
-                        (e) => OrderingTerm(
-                          expression: e.pubDate,
-                          mode: OrderingMode.desc,
-                          nulls: NullsOrder.last,
-                        ),
-                        (e) => OrderingTerm.desc(e.id),
-                      ],
-              )
-              ..limit(limit))
-            .get();
-    return [for (final e in episodes) (episode: e, podcast: podcast)];
+    var episodes = await _episodesOf(podcast, limit: limit + 1);
+    if (podcast.serial && episodes.length > limit) {
+      final unplayed = await _episodesOf(
+        podcast,
+        limit: limit,
+        unplayedOnly: true,
+      );
+      if (unplayed.isNotEmpty) episodes = unplayed;
+    }
+    return [
+      for (final e in episodes.take(limit)) (episode: e, podcast: podcast),
+    ];
   }
+
+  /// What "play podcast X" starts: the first unplayed episode in the order of
+  /// [podcastEpisodes], else the very first one. Null = no episodes.
+  Future<Episode?> episodeToStart(Podcast podcast) async =>
+      (await _episodesOf(podcast, limit: 1, unplayedOnly: true)).firstOrNull ??
+      (await _episodesOf(podcast, limit: 1)).firstOrNull;
+
+  Future<List<Episode>> _episodesOf(
+    Podcast podcast, {
+    required int limit,
+    bool unplayedOnly = false,
+  }) =>
+      (_db.select(_db.episodes)
+            ..where(
+              (e) =>
+                  e.podcastId.equals(podcast.id) &
+                  (unplayedOnly
+                      ? e.status.equalsValue(EpisodeStatus.played).not()
+                      : const Constant(true)),
+            )
+            ..orderBy(
+              podcast.serial
+                  ? PodcastRepository.serialOrder
+                  : [
+                      (e) => OrderingTerm(
+                        expression: e.pubDate,
+                        mode: OrderingMode.desc,
+                        nulls: NullsOrder.last,
+                      ),
+                      (e) => OrderingTerm.desc(e.id),
+                    ],
+            )
+            ..limit(limit))
+          .get();
 
   Future<List<EpisodeWithPodcast>> _episodesWithPodcast({
     required Expression<bool> where,

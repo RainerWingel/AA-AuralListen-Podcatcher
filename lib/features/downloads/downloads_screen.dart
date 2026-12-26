@@ -143,7 +143,7 @@ class _DownloadTile extends ConsumerWidget {
         IconButton(
           tooltip: l10n.downloadCancel,
           icon: const Icon(Icons.close),
-          onPressed: () => service.cancel(episodeId),
+          onPressed: () => service.removeByHand(episodeId),
         ),
       ),
       DownloadState.running => (
@@ -151,7 +151,7 @@ class _DownloadTile extends ConsumerWidget {
         IconButton(
           tooltip: l10n.downloadCancel,
           icon: const Icon(Icons.close),
-          onPressed: () => service.cancel(episodeId),
+          onPressed: () => service.removeByHand(episodeId),
         ),
       ),
     };
@@ -236,5 +236,5 @@ Future<void> _confirmDelete(
       ],
     ),
   );
-  if (confirmed == true) await service.delete(episode.id);
+  if (confirmed == true) await service.removeByHand(episode.id);
 }

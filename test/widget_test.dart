@@ -2930,6 +2930,50 @@ void main() {
   );
 
   testWidgets(
+    'podcast page: pulling down also starts due auto-downloads',
+    timeout: timeout,
+    (tester) async {
+      await pumpApp(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(NavigationBar)),
+      );
+      final id = (await tester.runAsync(
+        () => container
+            .read(podcastRepositoryProvider)
+            .subscribe('https://example.com/feed'),
+      ))!;
+      await settle(tester);
+      await tester.runAsync(
+        () => db
+            .update(db.podcasts)
+            .write(
+              const PodcastsCompanion(
+                autoDownloadMode: Value(AutoDownloadMode.always),
+              ),
+            ),
+      );
+      container.read(routerProvider).go(Routes.podcast(id));
+      await settle(tester);
+      expect(find.byType(PodcastDetailScreen), findsOneWidget);
+      expect(downloadEngine.active, isEmpty);
+
+      await tester.fling(
+        find.descendant(
+          of: find.byType(PodcastDetailScreen),
+          matching: find.byType(ListView),
+        ),
+        const Offset(0, 400),
+        1000,
+      );
+      await settle(tester);
+      await settle(tester);
+      expect(downloadEngine.active, isNotEmpty);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
     'player description shows hosts and guests (podcast:person, I11)',
     timeout: timeout,
     (tester) async {

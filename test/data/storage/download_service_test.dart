@@ -37,6 +37,7 @@ void main() {
     DateTime? pubDate,
     int? podcast,
     String mimeType = 'audio/mpeg',
+    int? sizeBytes,
   }) => db
       .into(db.episodes)
       .insert(
@@ -46,6 +47,7 @@ void main() {
           title: 'Folge $guid',
           audioUrl: 'https://example.com/$guid.mp3',
           audioMimeType: Value(mimeType),
+          audioSizeBytes: Value(sizeBytes),
           status: Value(status),
           playedAt: Value(playedAt),
           pubDate: Value(pubDate),
@@ -62,6 +64,23 @@ void main() {
     await service.download(episodeId);
     await engine.finish(episodeId, bytes: bytes);
   }
+
+  /// Like [downloaded], but long ago: before the episode was played.
+  Future<void> downloadedEarlier(int episodeId, {int bytes = 1000}) async {
+    final today = now;
+    now = now.subtract(const Duration(days: 60));
+    await downloaded(episodeId, bytes: bytes);
+    now = today;
+  }
+
+  Future<void> setLimit(int bytes) => db
+      .into(db.settings)
+      .insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: SettingsKeys.downloadLimitBytes,
+          value: '$bytes',
+        ),
+      );
 
   setUp(() async {
     now = DateTime.utc(2026, 9, 27, 12);
@@ -342,7 +361,7 @@ void main() {
       );
       final unplayed = await addEpisode('new');
       for (final id in [oldPlayed, freshPlayed, inProgress, unplayed]) {
-        await downloaded(id);
+        await downloadedEarlier(id);
       }
 
       final freed = await service.evictPlayed();
@@ -362,7 +381,7 @@ void main() {
         status: EpisodeStatus.played,
         playedAt: now.subtract(const Duration(days: 30)),
       );
-      await downloaded(id);
+      await downloadedEarlier(id);
       await service.evictPlayed();
       expect(fileOf(id).existsSync(), isTrue);
     });
@@ -373,7 +392,7 @@ void main() {
         status: EpisodeStatus.played,
         playedAt: now.subtract(const Duration(days: 30)),
       );
-      await downloaded(id);
+      await downloadedEarlier(id);
       final list = (await db.select(db.playlists).get()).first.id;
       await PlaylistRepository(db, () => now).add(list, id);
       await service.evictPlayed();
@@ -386,7 +405,7 @@ void main() {
         () => now,
       ).playlists()).single.id;
       final id = await addEpisode('1');
-      await downloaded(id);
+      await downloadedEarlier(id);
       await PlaylistRepository(db, () => now).add(playlist, id);
       await PlaybackRepository(
         db,
@@ -397,13 +416,30 @@ void main() {
       expect(await row(id), isNull);
     });
 
+    test('downloaded again by hand: 96 h from the download', () async {
+      final id = await addEpisode(
+        'old',
+        status: EpisodeStatus.played,
+        playedAt: now.subtract(const Duration(days: 30)),
+      );
+      await service.downloadByHand(id);
+      await engine.finish(id);
+      await setLimit(1);
+      await service.runMaintenance();
+      expect(fileOf(id).existsSync(), isTrue);
+
+      now = now.add(DownloadService.deletePlayedAfter);
+      await service.evictPlayed();
+      expect(fileOf(id).existsSync(), isFalse);
+    });
+
     test('never deletes the episode in the player', () async {
       final id = await addEpisode(
         'old',
         status: EpisodeStatus.played,
         playedAt: now.subtract(const Duration(days: 30)),
       );
-      await downloaded(id);
+      await downloadedEarlier(id);
       currentEpisode = id;
       await service.evictPlayed();
       expect(fileOf(id).existsSync(), isTrue);
@@ -433,7 +469,7 @@ void main() {
       final unplayed1 = await addEpisode('c');
       final unplayed2 = await addEpisode('d');
       for (final id in [older, newer, unplayed1, unplayed2]) {
-        await downloaded(id);
+        await downloadedEarlier(id);
       }
 
       await service.enforceLimit(); // 4000 bytes, limit 2500
@@ -458,7 +494,7 @@ void main() {
         status: EpisodeStatus.played,
         playedAt: now.subtract(const Duration(hours: 2)),
       );
-      await downloaded(id);
+      await downloadedEarlier(id);
       final list = (await db.select(db.playlists).get()).first.id;
       await PlaylistRepository(db, () => now).add(list, id);
       await service.enforceLimit();
@@ -466,7 +502,125 @@ void main() {
     });
   });
 
+  test('storage limit: also played ones without a date can go', () async {
+    await setLimit(500);
+    final id = await addEpisode('a', status: EpisodeStatus.played);
+    await downloadedEarlier(id);
+    await service.enforceLimit();
+    expect(fileOf(id).existsSync(), isFalse);
+  });
+
   group('auto-download', () {
+    /// Podcast with auto-download "always" of [max] episodes.
+    Future<int> autoPodcast(String name, {int max = 1}) => db
+        .into(db.podcasts)
+        .insert(
+          PodcastsCompanion.insert(
+            feedUrl: 'https://example.com/$name',
+            title: name,
+            subscribedAt: now,
+            autoDownloadMode: const Value(AutoDownloadMode.always),
+            autoDownloadMaxEpisodes: Value(max),
+          ),
+        );
+
+    test('an episode too large for the limit does not stop others', () async {
+      await setLimit(1000);
+      final a = await autoPodcast('a', max: 2);
+      final b = await autoPodcast('b');
+      await addEpisode(
+        'big',
+        podcast: a,
+        pubDate: DateTime(2026, 9, 2),
+        sizeBytes: 5000,
+      );
+      final small = await addEpisode(
+        'small',
+        podcast: a,
+        pubDate: DateTime(2026, 9, 1),
+        sizeBytes: 100,
+      );
+      final other = await addEpisode('other', podcast: b, sizeBytes: 100);
+      expect(await service.autoDownload(), 2);
+      expect(engine.active.keys, [small, other]);
+    });
+
+    test('waiting downloads count against the limit', () async {
+      await setLimit(1000);
+      final first = await addEpisode(
+        '1',
+        podcast: await autoPodcast('a'),
+        sizeBytes: 700,
+      );
+      final second = await addEpisode(
+        '2',
+        podcast: await autoPodcast('b'),
+        sizeBytes: 700,
+      );
+      await service.runMaintenance();
+      await service.runMaintenance();
+      expect(engine.active.keys, [first]);
+
+      // Smaller than announced: now there is room for the second.
+      await engine.finish(first, bytes: 200);
+      await service.runMaintenance();
+      expect(engine.active.keys, [second]);
+    });
+
+    test('removed by hand: comes back only by hand', () async {
+      final id = await addEpisode('1', podcast: await autoPodcast('a'));
+      await service.runMaintenance();
+      await engine.finish(id);
+      await service.removeByHand(id);
+      expect(fileOf(id).existsSync(), isFalse);
+      expect(await service.autoDownload(), 0);
+
+      // By hand it is wanted again, also after a failure.
+      await service.download(id);
+      await engine.fail(id);
+      expect(await service.autoDownload(), 1);
+
+      // Canceled while waiting: the same.
+      await service.removeByHand(id);
+      expect(engine.canceled, [id]);
+      expect(await row(id), isNull);
+      expect(await service.autoDownload(), 0);
+    });
+
+    test('deleting a played one says nothing about hearing it anew', () async {
+      final id = await addEpisode('1', podcast: await autoPodcast('a'));
+      await downloaded(id);
+      final playback = PlaybackRepository(db, () => now);
+      await playback.markPlayed(id);
+      await service.removeByHand(id);
+      await playback.markUnplayed(id);
+      expect(await service.autoDownload(), 1);
+    });
+
+    test('first downloads join the target playlist oldest first', () async {
+      final playlists = PlaylistRepository(db, () => now);
+      final target = await playlists.create('Morgens');
+      final podcast = await autoPodcast('a', max: 3);
+      await (db.update(db.podcasts)..where((p) => p.id.equals(podcast))).write(
+        PodcastsCompanion(
+          autoPlaylistId: Value(target),
+          autoPlaylistName: const Value('Morgens'),
+        ),
+      );
+      final ids = [
+        for (var day = 1; day <= 5; day++)
+          await addEpisode(
+            '$day',
+            podcast: podcast,
+            pubDate: DateTime(2026, 9, day),
+          ),
+      ];
+      expect(await service.autoDownload(), 3);
+      expect([
+        for (final e in await playlists.entries(target)) e.episode.id,
+      ], ids.sublist(2));
+    });
+
     test('provisional podcasts: no downloads, no auto-download', () async {
       await setPodcast(
         const PodcastsCompanion(
@@ -1121,7 +1275,7 @@ void main() {
       status: EpisodeStatus.played,
       playedAt: now.subtract(const Duration(days: 5)),
     );
-    await downloaded(played, bytes: 3000);
+    await downloadedEarlier(played, bytes: 3000);
     await setPodcast(
       const PodcastsCompanion(autoDownloadMode: Value(AutoDownloadMode.always)),
     );

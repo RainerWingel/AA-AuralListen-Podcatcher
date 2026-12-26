@@ -166,6 +166,28 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     return await query.map((r) => r.read(sum)).getSingle() ?? 0;
   }
 
+  /// Expected size (from the feed) of downloads queued or running: their
+  /// space is taken, e.g. while they wait for Wi-Fi.
+  Future<int> _waitingBytes() async {
+    final sum = _db.episodes.audioSizeBytes.sum();
+    final query =
+        _db.selectOnly(_db.downloads).join([
+            innerJoin(
+              _db.episodes,
+              _db.episodes.id.equalsExp(_db.downloads.episodeId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([sum])
+          ..where(
+            _db.downloads.state.isInValues([
+              DownloadState.queued,
+              DownloadState.running,
+            ]),
+          );
+    return await query.map((r) => r.read(sum)).getSingle() ?? 0;
+  }
+
   Future<int> limitBytes() async {
     final row =
         await (_db.select(_db.settings)
@@ -189,6 +211,8 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
       if (episode == null) return;
       // Provisional podcasts can only be streamed (docs/ui-ux.md).
       if (await _isProvisional(episode.podcastId)) return;
+      // Auto-download never comes here with a declined one: it is wanted.
+      if (episode.downloadDeclined) await _setDeclined(episodeId, false);
 
       final fileName = '$episodeId.${audioFileExtension(episode)}';
       // A retry keeps the failure count (not part of the companion).
@@ -285,6 +309,30 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     await _engine.cancel(episodeId);
     await delete(episodeId);
   }
+
+  /// Deleted or canceled by the user: like [cancel] / [delete], and
+  /// auto-download does not bring an unplayed episode back
+  /// ([Episodes.downloadDeclined]).
+  Future<void> removeByHand(int episodeId) async {
+    // First, so a maintenance running right now does not queue it again.
+    await _setDeclined(episodeId, true);
+    final row = await _row(episodeId);
+    await (row?.state == DownloadState.done
+        ? delete(episodeId)
+        : cancel(episodeId));
+  }
+
+  /// Only for unplayed episodes: deleting a played one is tidying up, and
+  /// auto-download never takes those.
+  Future<void> _setDeclined(int episodeId, bool declined) =>
+      (_db.update(_db.episodes)..where(
+            (e) =>
+                e.id.equals(episodeId) &
+                (declined
+                    ? e.status.equalsValue(EpisodeStatus.played).not()
+                    : const Constant(true)),
+          ))
+          .write(EpisodesCompanion(downloadDeclined: Value(declined)));
 
   /// Deletes the file and the row.
   Future<void> delete(int episodeId) async {
@@ -421,7 +469,8 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
 
   /// Deletes played downloads 96 h after they were played (per-podcast
   /// switch) – except episodes still in a playlist (played to the end from
-  /// another one, docs/eviction.md).
+  /// another one, docs/eviction.md) and those downloaded again since, which
+  /// get 96 h from then on.
   Future<int> evictPlayed() async {
     final cutoff = _clock().subtract(deletePlayedAfter);
     final rows = await _rowsWhere(
@@ -429,6 +478,7 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
           _db.episodes.status.equalsValue(EpisodeStatus.played) &
           _db.episodes.playedAt.isSmallerOrEqualValue(cutoff) &
           _db.podcasts.autoDeletePlayed.equals(true) &
+          _downloadedAgainSince(cutoff).not() &
           _notInAnyPlaylist(),
     );
     return _deleteAll(rows);
@@ -436,13 +486,14 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
 
   /// Over the limit: delete played downloads, oldest first. Unplayed
   /// downloads and episodes still in a playlist are never deleted
-  /// automatically.
+  /// automatically, played ones downloaded again not in the first 96 h.
   Future<int> enforceLimit() async {
     var excess = await totalBytes() - await limitBytes();
     if (excess <= 0) return 0;
     final rows = await _rowsWhere(
       _db.downloads.state.equalsValue(DownloadState.done) &
           _db.episodes.status.equalsValue(EpisodeStatus.played) &
+          _downloadedAgainSince(_clock().subtract(deletePlayedAfter)).not() &
           _notInAnyPlaylist(),
       orderBy: OrderingTerm.asc(_db.episodes.playedAt),
     );
@@ -458,10 +509,12 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
 
   /// Queues unplayed episodes of podcasts with auto-download, up to their
   /// limit, as long as the storage limit allows: first those waiting in the
-  /// podcast's target playlist, in playing order, then the newest. Failed ones among them
-  /// are tried again (max. [maxAutoAttempts] failures). Returns the count.
+  /// podcast's target playlist, in playing order, then the newest. Failed
+  /// ones among them are tried again (max. [maxAutoAttempts] failures).
+  /// Returns the count.
   Future<int> autoDownload() async {
-    var budget = await limitBytes() - await totalBytes();
+    var budget =
+        await limitBytes() - await totalBytes() - await _waitingBytes();
     if (budget <= 0) return 0;
 
     final podcasts =
@@ -486,7 +539,7 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
             _db.episodes.status.equalsValue(EpisodeStatus.played).not() &
             _db.downloads.state.equalsValue(DownloadState.failed).not(),
       );
-      var missing = podcast.autoDownloadMaxEpisodes - existing.length;
+      final missing = podcast.autoDownloadMaxEpisodes - existing.length;
       if (missing <= 0) continue;
 
       final candidates =
@@ -496,6 +549,7 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
                       e.podcastId.equals(podcast.id) &
                       inThemes(e.theme) &
                       e.status.equalsValue(EpisodeStatus.newEpisode) &
+                      e.downloadDeclined.equals(false) &
                       // No download yet – or a failed one that is tried
                       // again (up to maxAutoAttempts failures).
                       e.id.isNotInQuery(
@@ -531,10 +585,27 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
                 ..limit(missing))
               .get();
 
+      // Too large for the rest of the limit: only this one waits, smaller
+      // ones and the other podcasts go on.
+      final chosen = <Episode>[];
       for (final episode in candidates) {
         final size = episode.audioSizeBytes ?? 0;
-        if (size > budget) return queued;
+        if (size > budget) continue;
         budget -= size;
+        chosen.add(episode);
+      }
+      if (chosen.isEmpty) continue;
+
+      // Optional per podcast: older episodes join the playlist now; new ones
+      // did on arrival and stay out if removed by hand since. Oldest first
+      // like everywhere in playlists (serial: already in listening order).
+      final joining = [
+        for (final e in podcast.serial ? chosen : chosen.reversed)
+          if (!e.playlistOffered) e.id,
+      ];
+      if (joining.isNotEmpty) await addNewToPlaylist(podcast, joining);
+
+      for (final episode in chosen) {
         await download(
           episode.id,
           // Videos are many times larger: never over mobile data on their
@@ -543,13 +614,7 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
               podcast.autoDownloadMode == AutoDownloadMode.wifiOnly ||
               episode.isVideo,
         );
-        // Optional per podcast: older episodes join the playlist now; new
-        // ones did on arrival and stay out if removed by hand since.
-        if (!episode.playlistOffered) {
-          await addNewToPlaylist(podcast, [episode.id]);
-        }
         queued++;
-        missing--;
       }
     }
     return queued;
@@ -721,6 +786,14 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
             _db.playlistItems.finishedAt.isNull(),
       ),
   );
+
+  /// The joined played episode was downloaded after it was played (by hand,
+  /// to hear it again) and after [cutoff].
+  Expression<bool> _downloadedAgainSince(DateTime cutoff) =>
+      _db.downloads.completedAt.isNotNull() &
+      (_db.episodes.playedAt.isNull() |
+          _db.downloads.completedAt.isBiggerThan(_db.episodes.playedAt)) &
+      _db.downloads.completedAt.isBiggerThanValue(cutoff);
 
   Future<List<Download>> _rowsWhere(
     Expression<bool> where, {

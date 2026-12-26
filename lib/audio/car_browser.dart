@@ -137,7 +137,15 @@ class CarBrowser {
     }
     final folder = _folderId(parentId, 'playlist:');
     if (folder != null) {
-      final entries = await _playlists.entries(folder);
+      var entries = await _playlists.entries(folder);
+      // Too long for the car: played ones make room for the next ones.
+      if (entries.length > maxEpisodes) {
+        final unplayed = [
+          for (final e in entries)
+            if (e.episode.status != EpisodeStatus.played) e,
+        ];
+        if (unplayed.isNotEmpty) entries = unplayed;
+      }
       return _episodes([
         for (final e in entries.take(maxEpisodes))
           (episode: e.episode, podcast: e.podcast),
@@ -180,13 +188,9 @@ class CarBrowser {
     }
     for (final p in await _cars.podcasts(limit: maxPodcasts)) {
       if (!matches(p.title)) continue;
-      final episodes = await _cars.podcastEpisodes(p.id, limit: maxEpisodes);
-      if (episodes.isEmpty) continue;
-      final next = episodes.firstWhere(
-        (e) => e.episode.status != EpisodeStatus.played,
-        orElse: () => episodes.first,
-      );
-      return (episodeId: next.episode.id, playlistId: null);
+      final next = await _cars.episodeToStart(p);
+      if (next == null) continue;
+      return (episodeId: next.id, playlistId: null);
     }
     return null;
   }

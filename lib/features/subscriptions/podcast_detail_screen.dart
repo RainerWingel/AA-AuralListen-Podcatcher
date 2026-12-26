@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,8 +72,12 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
     await ref.read(podcastRepositoryProvider).unsubscribe(podcast.id);
   }
 
-  Future<void> _refresh(WidgetRef ref, Podcast podcast) =>
-      ref.read(podcastRepositoryProvider).refreshPodcast(podcast);
+  /// Like the refresh of all feeds: new episodes may need auto-downloading.
+  Future<void> _refresh(WidgetRef ref, Podcast podcast) async {
+    final downloads = ref.read(downloadServiceProvider);
+    await ref.read(podcastRepositoryProvider).refreshPodcast(podcast);
+    unawaited(downloads.runMaintenance());
+  }
 
   @override
   Widget build(BuildContext context) {

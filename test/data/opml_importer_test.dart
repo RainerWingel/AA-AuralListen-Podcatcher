@@ -79,6 +79,20 @@ void main() {
     expect(titles, unorderedEquals(['Podcast A', 'Podcast B']));
   });
 
+  test('a podcast only looked at so far gets subscribed', () async {
+    final id = await repo.subscribe(
+      'https://b.example.com/feed',
+      provisional: true,
+    );
+    const feeds = [OpmlFeed(url: 'https://b.example.com/feed')];
+    final result = await OpmlImporter(repo).import(feeds);
+    expect((result.added, result.alreadySubscribed), (1, 0));
+    expect((await repo.watchPodcast(id).first)!.provisional, isFalse);
+
+    final again = await OpmlImporter(repo).import(feeds);
+    expect((again.added, again.alreadySubscribed), (0, 1));
+  });
+
   test('an unexpected error fails only that feed', () async {
     final result = await OpmlImporter(_FlakyRepository()).import(const [
       OpmlFeed(url: 'https://a.example.com/feed'),

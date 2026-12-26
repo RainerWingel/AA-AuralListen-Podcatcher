@@ -260,6 +260,36 @@ void main() {
     expect(ids(await car.children('podcast:$b')), ['$newer', '$older']);
   });
 
+  test('long lists leave out played episodes before the next ones', () async {
+    const played = EpisodeStatus.played;
+    final serial = await addPodcast('Serie');
+    await (db.update(db.podcasts)..where((p) => p.id.equals(serial))).write(
+      const PodcastsCompanion(serial: Value(true)),
+    );
+    final list = await playlists.create('Lang');
+    for (var i = 1; i <= CarBrowser.maxEpisodes; i++) {
+      final id = await addEpisode(serial, 'p$i', day: 1, status: played);
+      await playlists.add(list, id);
+    }
+    // Exactly as many as fit: all shown, the spoken name starts the first.
+    expect(await car.children('podcast:$serial'), hasLength(50));
+    expect((await car.search('Serie'))!.episodeId, 1);
+
+    final next = await addEpisode(serial, 'next', day: 2);
+    await playlists.add(list, next);
+    expect(ids(await car.children('podcast:$serial')), ['$next']);
+    expect(ids(await car.children('playlist:$list')), ['$next@$list']);
+    expect((await car.search('Serie'))!.episodeId, next);
+
+    // Everything heard: the beginning again instead of an empty list.
+    await PlaybackRepository(
+      db,
+      () => now,
+    ).markPlayed(next, keepInPlaylists: true);
+    expect(await car.children('podcast:$serial'), hasLength(50));
+    expect(await car.children('playlist:$list'), hasLength(50));
+  });
+
   test('"recent" offers the last episode', () async {
     expect(await car.children(AudioService.recentRootId), isEmpty);
     final a = await addPodcast('A');

@@ -15,6 +15,8 @@ void main() {
     status: EpisodeStatus.newEpisode,
     finishedListening: false,
     playlistOffered: false,
+    downloadDeclined: false,
+    feedDurationMissing: false,
     addedAt: DateTime.utc(2026),
   );
 

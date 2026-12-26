@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../core/clock.dart';
 import 'db/app_database.dart';
+import 'resume_place.dart';
 
 /// Listening state of episodes (position, played) and per-podcast playback
 /// settings. All rules are described in docs/playback.md and docs/data-model.md.
@@ -44,12 +45,15 @@ class PlaybackRepository {
   /// progress" (replays restart via [restartPlayed]).
   /// The status only moves forward: new → in progress at [inProgressFrom];
   /// below that it stays as it is (also when seeking back to the start).
+  /// [startedAt]: playback began behind a skipped intro – the 15 s count
+  /// from there.
   /// [heard]: also set the 🔥 "heard" mark (from 90 % of the length) – in
   /// the same write.
   Future<void> savePosition(
     int episodeId,
     Duration position, {
     bool heard = false,
+    Duration startedAt = Duration.zero,
   }) =>
       (_db.update(_db.episodes)..where(
             (e) =>
@@ -59,7 +63,7 @@ class PlaybackRepository {
           .write(
             EpisodesCompanion(
               positionMs: Value(position.inMilliseconds),
-              status: position >= inProgressFrom
+              status: position >= startedAt + inProgressFrom
                   ? const Value(EpisodeStatus.inProgress)
                   : const Value.absent(),
               finishedListening: heard
@@ -89,15 +93,19 @@ class PlaybackRepository {
       });
 
   /// Marked as played by hand: the episodes leave all playlists, or – with
-  /// [keep] – stay there as finished until the clean-up removes them.
+  /// [keep] – stay there as finished until the clean-up removes them. The
+  /// time counts from now, also over an old mark (played, unplayed, played).
   Future<void> _leavePlaylists(List<int> ids, {required bool keep}) async {
     final items = _db.playlistItems;
     if (keep) {
-      await (_db.update(items)
-            ..where((i) => i.episodeId.isIn(ids) & i.finishedAt.isNull()))
-          .write(PlaylistItemsCompanion(finishedAt: Value(_clock())));
+      await (_db.update(items)..where((i) => i.episodeId.isIn(ids))).write(
+        PlaylistItemsCompanion(finishedAt: Value(_clock())),
+      );
     } else {
-      await (_db.delete(items)..where((i) => i.episodeId.isIn(ids))).go();
+      await keepResumePlaces(
+        _db,
+        () => (_db.delete(items)..where((i) => i.episodeId.isIn(ids))).go(),
+      );
     }
   }
 
@@ -116,8 +124,13 @@ class PlaybackRepository {
       episodeId,
       const EpisodesCompanion(finishedListening: Value(true)),
     );
-    if (playlistId == null) return;
     final item = _db.playlistItems;
+    // Finished there before and heard again: that time starts anew.
+    await (_db.update(item)..where(
+          (i) => i.episodeId.equals(episodeId) & i.finishedAt.isNotNull(),
+        ))
+        .write(PlaylistItemsCompanion(finishedAt: Value(_clock())));
+    if (playlistId == null) return;
     Expression<bool> where($PlaylistItemsTable i) =>
         i.episodeId.equals(episodeId) & i.playlistId.equals(playlistId);
     if (keepInPlaylist) {
@@ -125,7 +138,7 @@ class PlaybackRepository {
         PlaylistItemsCompanion(finishedAt: Value(_clock())),
       );
     } else {
-      await (_db.delete(item)..where(where)).go();
+      await keepResumePlaces(_db, () => (_db.delete(item)..where(where)).go());
     }
   });
 

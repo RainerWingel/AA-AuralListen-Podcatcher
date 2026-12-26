@@ -23,8 +23,10 @@ Code: `lib/data/playlist_repository.dart` (Verwaltung, `nextAfter`), `lib/audio/
 - Eine Folge kann in mehreren Playlists stehen, in einer Playlist aber nur einmal.
 - **Fortsetzen** (▶ im Kreis; Benutzerwunsch 2026-09-29): Knopf oben rechts in der geöffneten Playlist und Eintrag im
   ⋮-Menü der Übersicht, beide `resumePlaylist`. Spielt die Folge, die zuletzt **aus dieser Playlist** lief
-  (`playlists.lastEpisodeId`, Schema v7) an ihrer gemerkten Position weiter; steht sie nicht mehr in der Playlist
-  (gespielt, entfernt), die oberste. Jede Playlist merkt sich ihre eigene Folge.
+  (`playlists.lastEpisodeId`, Schema v7) an ihrer gemerkten Position weiter; verlässt sie die Playlist
+  (gespielt, entfernt), rückt die nächste ungespielte **dahinter** nach (`keepResumePlaces`, `lib/data/resume_place.dart`;
+  Bug 2026-12-26: ging oben weiter); gibt es dahinter keine, die oberste. Jede Playlist merkt sich ihre eigene Folge.
+  Neuer Code, der Einträge aus Playlists löscht, muss `keepResumePlaces` verwenden.
   - Gemerkt wird, sobald eine Folge aus der Playlist startet (auch automatisches Weiterspielen) und nochmal bei Pause.
     Woanders gestartet zählt nur, wenn die Folge in genau einer Playlist steht (siehe unten).
 - **Farbe** (Benutzerwunsch 2026-09-29): ⋮ → „Farbe…" → Dialog mit 7 Regenbogenfarben (Rot, Orange, Gelb, Grün, Blau,
@@ -91,6 +93,7 @@ halbtransparente zählt nicht), hat das Menü beim langen Drücken auf eine **an
 (Start, Podcast-Seite, Suche …) zwei weitere Einträge (`episode_tile.dart`):
 - **„Als Nächstes spielen"** (Untertitel „Direkt nach der laufenden Folge in „X""): fügt sie direkt hinter der laufenden
   Folge in X ein; steht sie schon woanders in X, wird sie dorthin verschoben (`PlaylistRepository.insertAfter`).
+  Eine schon **gespielte** Folge wird dabei wieder neu – sonst würde sie beim Weiterspielen übersprungen (Bug 2026-12-26).
 - **„Ans Ende der Playlist „X" anfügen"**: hängt sie hinten an – nur aktiv, wenn sie noch nicht in X steht.
 Für die laufende Folge selbst gibt es beide Einträge nicht. Die nächste Folge wird am Ende ohnehin frisch aus der DB
 gelesen, die neue Reihenfolge gilt also sofort.
@@ -146,7 +149,8 @@ gelesen, die neue Reihenfolge gilt also sofort.
   auf den Standard zurück) · **Nie**. Gilt für zu Ende gehörte Folgen **und** jedes Gespielt-Markieren von Hand
   (einzeln, „Alle", „bis …"; Benutzerwunsch 2026-10-10, vorher entfernte es immer sofort).
   - Statt Löschen bekommt der Eintrag `playlist_items.finishedAt` (v24). „Fertig" zählt nur, solange die Folge noch
-    gespielt ist – jedes „als ungespielt markieren" hebt es also auf; erneutes Abspielen aus der Playlist löscht
+    gespielt ist – jedes „als ungespielt markieren" hebt es also auf; wird sie danach wieder gespielt, zählt die Zeit
+    neu (Bug 2026-12-26: Der alte Zeitpunkt galt weiter, der Eintrag verschwand sofort). Erneutes Abspielen aus der Playlist löscht
     `finishedAt` (`clearFinished`).
   - Fertige Einträge sieht man weiter (abgeblendet ✓). Weiterspielen, ⏭ und „Fortsetzen" überspringen sie
     (`nextAfter`, `resumeEpisode`); ⏮ erreicht sie (gerade fertig gehört → zurück).

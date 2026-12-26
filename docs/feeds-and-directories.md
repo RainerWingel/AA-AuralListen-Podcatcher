@@ -153,7 +153,8 @@ Code: `lib/data/feed/opml.dart` (Parser), `lib/data/opml_importer.dart` (Import)
 - Import: Einstellungen → „OPML-Datei importieren" (auch im leeren Abos-Tab). Datei auswählen
   (Castbox → Einstellungen → OPML exportieren), bestätigen, Fortschritt „x von n", Ergebnis „Neu / Bereits vorhanden / Fehlgeschlagen" + Namen.
 - Alle `outline`-Elemente mit `xmlUrl` werden gelesen, auch verschachtelte (Castbox legt einen Ordner „feeds" an). Doppelte URLs werden entfernt.
-- 4 Feeds werden parallel abonniert. Vorhandene Abos werden übersprungen.
+- 4 Feeds werden parallel abonniert. Vorhandene Abos werden übersprungen. Ein nur **vorläufig** hinzugefügter Podcast
+  wird dabei abonniert und zählt als „Neu" (Bug 2026-12-26: blieb vorläufig, `confirmIfProvisional`).
 - **Doppelte Adressen:** Enden zwei Einträge beim selben Feed (http/https, Redirect auf eine andere Adresse der Liste),
   kommen beide parallel an der Prüfung vorbei; die UNIQUE-Regel auf `feedUrl` stoppt den zweiten, `subscribe` meldet
   das als „Bereits vorhanden“ (`alreadySubscribed`), nicht als Fehler. Gilt auch für „+“ und „Feed-Adresse ändern“.

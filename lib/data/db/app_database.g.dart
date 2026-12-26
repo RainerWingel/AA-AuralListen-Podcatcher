@@ -2057,6 +2057,35 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _downloadDeclinedMeta = const VerificationMeta(
+    'downloadDeclined',
+  );
+  @override
+  late final GeneratedColumn<bool> downloadDeclined = GeneratedColumn<bool>(
+    'download_declined',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("download_declined" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _feedDurationMissingMeta =
+      const VerificationMeta('feedDurationMissing');
+  @override
+  late final GeneratedColumn<bool> feedDurationMissing = GeneratedColumn<bool>(
+    'feed_duration_missing',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("feed_duration_missing" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _addedAtMeta = const VerificationMeta(
     'addedAt',
   );
@@ -2090,6 +2119,8 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
     playedAt,
     finishedListening,
     playlistOffered,
+    downloadDeclined,
+    feedDurationMissing,
     addedAt,
   ];
   @override
@@ -2244,6 +2275,24 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
         ),
       );
     }
+    if (data.containsKey('download_declined')) {
+      context.handle(
+        _downloadDeclinedMeta,
+        downloadDeclined.isAcceptableOrUnknown(
+          data['download_declined']!,
+          _downloadDeclinedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('feed_duration_missing')) {
+      context.handle(
+        _feedDurationMissingMeta,
+        feedDurationMissing.isAcceptableOrUnknown(
+          data['feed_duration_missing']!,
+          _feedDurationMissingMeta,
+        ),
+      );
+    }
     if (data.containsKey('added_at')) {
       context.handle(
         _addedAtMeta,
@@ -2347,6 +2396,14 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
         DriftSqlType.bool,
         data['${effectivePrefix}playlist_offered'],
       )!,
+      downloadDeclined: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}download_declined'],
+      )!,
+      feedDurationMissing: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}feed_duration_missing'],
+      )!,
       addedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}added_at'],
@@ -2404,6 +2461,14 @@ class Episode extends DataClass implements Insertable<Episode> {
   /// Was put into the podcast's target playlist once (v33). A later
   /// auto-download does not add it again if it was removed by hand.
   final bool playlistOffered;
+
+  /// Its download was deleted or canceled by hand while unplayed (v34):
+  /// auto-download leaves it alone until it is downloaded by hand again.
+  final bool downloadDeclined;
+
+  /// The feed gives no length (v34): [durationMs] then comes from the player
+  /// only and may be its estimate (docs/playback.md "VBR-MP3").
+  final bool feedDurationMissing;
   final DateTime addedAt;
   const Episode({
     required this.id,
@@ -2426,6 +2491,8 @@ class Episode extends DataClass implements Insertable<Episode> {
     this.playedAt,
     required this.finishedListening,
     required this.playlistOffered,
+    required this.downloadDeclined,
+    required this.feedDurationMissing,
     required this.addedAt,
   });
   @override
@@ -2477,6 +2544,8 @@ class Episode extends DataClass implements Insertable<Episode> {
     }
     map['finished_listening'] = Variable<bool>(finishedListening);
     map['playlist_offered'] = Variable<bool>(playlistOffered);
+    map['download_declined'] = Variable<bool>(downloadDeclined);
+    map['feed_duration_missing'] = Variable<bool>(feedDurationMissing);
     map['added_at'] = Variable<DateTime>(addedAt);
     return map;
   }
@@ -2525,6 +2594,8 @@ class Episode extends DataClass implements Insertable<Episode> {
           : Value(playedAt),
       finishedListening: Value(finishedListening),
       playlistOffered: Value(playlistOffered),
+      downloadDeclined: Value(downloadDeclined),
+      feedDurationMissing: Value(feedDurationMissing),
       addedAt: Value(addedAt),
     );
   }
@@ -2557,6 +2628,10 @@ class Episode extends DataClass implements Insertable<Episode> {
       playedAt: serializer.fromJson<DateTime?>(json['playedAt']),
       finishedListening: serializer.fromJson<bool>(json['finishedListening']),
       playlistOffered: serializer.fromJson<bool>(json['playlistOffered']),
+      downloadDeclined: serializer.fromJson<bool>(json['downloadDeclined']),
+      feedDurationMissing: serializer.fromJson<bool>(
+        json['feedDurationMissing'],
+      ),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
     );
   }
@@ -2586,6 +2661,8 @@ class Episode extends DataClass implements Insertable<Episode> {
       'playedAt': serializer.toJson<DateTime?>(playedAt),
       'finishedListening': serializer.toJson<bool>(finishedListening),
       'playlistOffered': serializer.toJson<bool>(playlistOffered),
+      'downloadDeclined': serializer.toJson<bool>(downloadDeclined),
+      'feedDurationMissing': serializer.toJson<bool>(feedDurationMissing),
       'addedAt': serializer.toJson<DateTime>(addedAt),
     };
   }
@@ -2611,6 +2688,8 @@ class Episode extends DataClass implements Insertable<Episode> {
     Value<DateTime?> playedAt = const Value.absent(),
     bool? finishedListening,
     bool? playlistOffered,
+    bool? downloadDeclined,
+    bool? feedDurationMissing,
     DateTime? addedAt,
   }) => Episode(
     id: id ?? this.id,
@@ -2639,6 +2718,8 @@ class Episode extends DataClass implements Insertable<Episode> {
     playedAt: playedAt.present ? playedAt.value : this.playedAt,
     finishedListening: finishedListening ?? this.finishedListening,
     playlistOffered: playlistOffered ?? this.playlistOffered,
+    downloadDeclined: downloadDeclined ?? this.downloadDeclined,
+    feedDurationMissing: feedDurationMissing ?? this.feedDurationMissing,
     addedAt: addedAt ?? this.addedAt,
   );
   Episode copyWithCompanion(EpisodesCompanion data) {
@@ -2681,6 +2762,12 @@ class Episode extends DataClass implements Insertable<Episode> {
       playlistOffered: data.playlistOffered.present
           ? data.playlistOffered.value
           : this.playlistOffered,
+      downloadDeclined: data.downloadDeclined.present
+          ? data.downloadDeclined.value
+          : this.downloadDeclined,
+      feedDurationMissing: data.feedDurationMissing.present
+          ? data.feedDurationMissing.value
+          : this.feedDurationMissing,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
     );
   }
@@ -2708,6 +2795,8 @@ class Episode extends DataClass implements Insertable<Episode> {
           ..write('playedAt: $playedAt, ')
           ..write('finishedListening: $finishedListening, ')
           ..write('playlistOffered: $playlistOffered, ')
+          ..write('downloadDeclined: $downloadDeclined, ')
+          ..write('feedDurationMissing: $feedDurationMissing, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
@@ -2735,6 +2824,8 @@ class Episode extends DataClass implements Insertable<Episode> {
     playedAt,
     finishedListening,
     playlistOffered,
+    downloadDeclined,
+    feedDurationMissing,
     addedAt,
   ]);
   @override
@@ -2761,6 +2852,8 @@ class Episode extends DataClass implements Insertable<Episode> {
           other.playedAt == this.playedAt &&
           other.finishedListening == this.finishedListening &&
           other.playlistOffered == this.playlistOffered &&
+          other.downloadDeclined == this.downloadDeclined &&
+          other.feedDurationMissing == this.feedDurationMissing &&
           other.addedAt == this.addedAt);
 }
 
@@ -2785,6 +2878,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
   final Value<DateTime?> playedAt;
   final Value<bool> finishedListening;
   final Value<bool> playlistOffered;
+  final Value<bool> downloadDeclined;
+  final Value<bool> feedDurationMissing;
   final Value<DateTime> addedAt;
   const EpisodesCompanion({
     this.id = const Value.absent(),
@@ -2807,6 +2902,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     this.playedAt = const Value.absent(),
     this.finishedListening = const Value.absent(),
     this.playlistOffered = const Value.absent(),
+    this.downloadDeclined = const Value.absent(),
+    this.feedDurationMissing = const Value.absent(),
     this.addedAt = const Value.absent(),
   });
   EpisodesCompanion.insert({
@@ -2830,6 +2927,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     this.playedAt = const Value.absent(),
     this.finishedListening = const Value.absent(),
     this.playlistOffered = const Value.absent(),
+    this.downloadDeclined = const Value.absent(),
+    this.feedDurationMissing = const Value.absent(),
     required DateTime addedAt,
   }) : podcastId = Value(podcastId),
        guid = Value(guid),
@@ -2857,6 +2956,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     Expression<DateTime>? playedAt,
     Expression<bool>? finishedListening,
     Expression<bool>? playlistOffered,
+    Expression<bool>? downloadDeclined,
+    Expression<bool>? feedDurationMissing,
     Expression<DateTime>? addedAt,
   }) {
     return RawValuesInsertable({
@@ -2880,6 +2981,9 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       if (playedAt != null) 'played_at': playedAt,
       if (finishedListening != null) 'finished_listening': finishedListening,
       if (playlistOffered != null) 'playlist_offered': playlistOffered,
+      if (downloadDeclined != null) 'download_declined': downloadDeclined,
+      if (feedDurationMissing != null)
+        'feed_duration_missing': feedDurationMissing,
       if (addedAt != null) 'added_at': addedAt,
     });
   }
@@ -2905,6 +3009,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     Value<DateTime?>? playedAt,
     Value<bool>? finishedListening,
     Value<bool>? playlistOffered,
+    Value<bool>? downloadDeclined,
+    Value<bool>? feedDurationMissing,
     Value<DateTime>? addedAt,
   }) {
     return EpisodesCompanion(
@@ -2928,6 +3034,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       playedAt: playedAt ?? this.playedAt,
       finishedListening: finishedListening ?? this.finishedListening,
       playlistOffered: playlistOffered ?? this.playlistOffered,
+      downloadDeclined: downloadDeclined ?? this.downloadDeclined,
+      feedDurationMissing: feedDurationMissing ?? this.feedDurationMissing,
       addedAt: addedAt ?? this.addedAt,
     );
   }
@@ -2997,6 +3105,12 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     if (playlistOffered.present) {
       map['playlist_offered'] = Variable<bool>(playlistOffered.value);
     }
+    if (downloadDeclined.present) {
+      map['download_declined'] = Variable<bool>(downloadDeclined.value);
+    }
+    if (feedDurationMissing.present) {
+      map['feed_duration_missing'] = Variable<bool>(feedDurationMissing.value);
+    }
     if (addedAt.present) {
       map['added_at'] = Variable<DateTime>(addedAt.value);
     }
@@ -3026,6 +3140,8 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
           ..write('playedAt: $playedAt, ')
           ..write('finishedListening: $finishedListening, ')
           ..write('playlistOffered: $playlistOffered, ')
+          ..write('downloadDeclined: $downloadDeclined, ')
+          ..write('feedDurationMissing: $feedDurationMissing, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
@@ -3956,7 +4072,7 @@ class Playlist extends DataClass implements Insertable<Playlist> {
 
   /// Episode last played from this playlist ("Resume") – schema v7. No
   /// foreign key: it may point to an episode that has left the playlist
-  /// meanwhile; resuming then starts at the top (docs/playlists.md).
+  /// meanwhile; see `keepResumePlaces` (docs/playlists.md).
   final int? lastEpisodeId;
 
   /// Category color (background in the lists) – schema v9. Null = none.
@@ -7594,6 +7710,8 @@ typedef $$EpisodesTableCreateCompanionBuilder = EpisodesCompanion Function({
   Value<DateTime?> playedAt,
   Value<bool> finishedListening,
   Value<bool> playlistOffered,
+  Value<bool> downloadDeclined,
+  Value<bool> feedDurationMissing,
   required DateTime addedAt,
 });
 typedef $$EpisodesTableUpdateCompanionBuilder = EpisodesCompanion Function({
@@ -7617,6 +7735,8 @@ typedef $$EpisodesTableUpdateCompanionBuilder = EpisodesCompanion Function({
   Value<DateTime?> playedAt,
   Value<bool> finishedListening,
   Value<bool> playlistOffered,
+  Value<bool> downloadDeclined,
+  Value<bool> feedDurationMissing,
   Value<DateTime> addedAt,
 });
 
@@ -7854,6 +7974,16 @@ class $$EpisodesTableFilterComposer
 
   ColumnFilters<bool> get playlistOffered => $composableBuilder(
     column: $table.playlistOffered,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get downloadDeclined => $composableBuilder(
+    column: $table.downloadDeclined,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get feedDurationMissing => $composableBuilder(
+    column: $table.feedDurationMissing,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8140,6 +8270,16 @@ class $$EpisodesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get downloadDeclined => $composableBuilder(
+    column: $table.downloadDeclined,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get feedDurationMissing => $composableBuilder(
+    column: $table.feedDurationMissing,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get addedAt => $composableBuilder(
     column: $table.addedAt,
     builder: (column) => ColumnOrderings(column),
@@ -8250,6 +8390,16 @@ class $$EpisodesTableAnnotationComposer
 
   GeneratedColumn<bool> get playlistOffered => $composableBuilder(
     column: $table.playlistOffered,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get downloadDeclined => $composableBuilder(
+    column: $table.downloadDeclined,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get feedDurationMissing => $composableBuilder(
+    column: $table.feedDurationMissing,
     builder: (column) => column,
   );
 
@@ -8486,6 +8636,8 @@ class $$EpisodesTableTableManager
                 Value<DateTime?> playedAt = const Value.absent(),
                 Value<bool> finishedListening = const Value.absent(),
                 Value<bool> playlistOffered = const Value.absent(),
+                Value<bool> downloadDeclined = const Value.absent(),
+                Value<bool> feedDurationMissing = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
               }) => EpisodesCompanion(
                 id: id,
@@ -8508,6 +8660,8 @@ class $$EpisodesTableTableManager
                 playedAt: playedAt,
                 finishedListening: finishedListening,
                 playlistOffered: playlistOffered,
+                downloadDeclined: downloadDeclined,
+                feedDurationMissing: feedDurationMissing,
                 addedAt: addedAt,
               ),
           createCompanionCallback:
@@ -8532,6 +8686,8 @@ class $$EpisodesTableTableManager
                 Value<DateTime?> playedAt = const Value.absent(),
                 Value<bool> finishedListening = const Value.absent(),
                 Value<bool> playlistOffered = const Value.absent(),
+                Value<bool> downloadDeclined = const Value.absent(),
+                Value<bool> feedDurationMissing = const Value.absent(),
                 required DateTime addedAt,
               }) => EpisodesCompanion.insert(
                 id: id,
@@ -8554,6 +8710,8 @@ class $$EpisodesTableTableManager
                 playedAt: playedAt,
                 finishedListening: finishedListening,
                 playlistOffered: playlistOffered,
+                downloadDeclined: downloadDeclined,
+                feedDurationMissing: feedDurationMissing,
                 addedAt: addedAt,
               ),
           withReferenceMapper: (p0) => p0

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:aapodcastguru/data/db/app_database.dart';
 import 'package:aapodcastguru/data/feed/feed_fetcher.dart';
+import 'package:aapodcastguru/data/playback_repository.dart';
 import 'package:aapodcastguru/data/podcast_repository.dart';
 import 'package:aapodcastguru/data/settings_keys.dart';
 import 'package:aapodcastguru/data/storage/cover_cache.dart';
@@ -79,6 +80,39 @@ void main() {
     expect(normalizeFeedUrl(''), isNull);
     expect(normalizeFeedUrl('ftp://example.com/x'), isNull);
     expect(normalizeFeedUrl('kein link'), isNull);
+  });
+
+  test('a length measured by the player survives a feed without one', () async {
+    String feed(String title, {String length = ''}) =>
+        '<rss><channel><title>T</title><item><title>$title</title>'
+        '<guid>1</guid>$length<enclosure url="https://example.com/1.mp3" '
+        'type="audio/mpeg"/></item></channel></rss>';
+    var body = feed('Alt');
+    server['https://example.com/feed'] = () => http.Response(body, 200);
+    final id = await repo.subscribe('https://example.com/feed');
+    Future<Episode> episode() async =>
+        (await repo.watchEpisodes(id).first).single;
+    await PlaybackRepository(
+      db,
+      () => now,
+    ).updateDuration((await episode()).id, const Duration(minutes: 42));
+
+    body = feed('Neu');
+    await repo.refreshAll();
+    var e = await episode();
+    expect((e.title, e.durationMs), ('Neu', 42 * 60000));
+    expect(e.feedDurationMissing, isTrue);
+
+    // A length in the feed counts again.
+    body = feed(
+      'Neuer',
+      length:
+          '<itunes:duration xmlns:itunes='
+          '"http://www.itunes.com/dtds/podcast-1.0.dtd">600</itunes:duration>',
+    );
+    await repo.refreshAll();
+    e = await episode();
+    expect((e.durationMs, e.feedDurationMissing), (600000, false));
   });
 
   group('subscribe', () {
@@ -998,6 +1032,8 @@ void main() {
       status: EpisodeStatus.newEpisode,
       finishedListening: false,
       playlistOffered: false,
+      downloadDeclined: false,
+      feedDurationMissing: false,
       addedAt: at,
     );
     final refreshAt = subscribed.add(const Duration(days: 3));

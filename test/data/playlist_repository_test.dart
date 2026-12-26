@@ -91,6 +91,29 @@ void main() {
     expect(await titles(list), ['C', 'D', 'B', 'A', 'E']);
   });
 
+  test(
+    'insertAfter: a played episode is new again, so it comes next',
+    () async {
+      final list = await repo.create('Q');
+      final a = await addEpisode('A');
+      final b = await addEpisode('B');
+      final old = await addEpisode('Old');
+      await repo.addAll(list, [a, b]);
+      await PlaybackRepository(db, () => now).markPlayed(old);
+
+      await repo.insertAfter(list, old, afterEpisodeId: a);
+      final position = (await repo.positionOf(list, a))!;
+      expect((await repo.nextAfter(list, position))!.episodeId, old);
+      final episode = await (db.select(
+        db.episodes,
+      )..where((e) => e.id.equals(old))).getSingle();
+      expect(
+        (episode.status, episode.playedAt),
+        (EpisodeStatus.newEpisode, null),
+      );
+    },
+  );
+
   test('addAll appends in order and skips episodes already there', () async {
     final playlistId = (await db.select(db.playlists).getSingle()).id;
     final a = await addEpisode('a');
@@ -227,6 +250,45 @@ void main() {
       expect((await repo.nextAfter(list, positionOfA))!.episodeId, c);
       await repo.setLastEpisode(list, b);
       expect(await repo.resumeEpisode(list), c);
+    });
+
+    test('"resume" goes on behind the last one, however it left', () async {
+      final d = await addEpisode('D');
+      await repo.add(list, d);
+      // Finished and cleaned up later.
+      await repo.setLastEpisode(list, b);
+      await playback.markFinished(b, playlistId: list, keepInPlaylist: true);
+      await repo.removeFinished(FinishedRemoval.now);
+      expect(await repo.resumeEpisode(list), c);
+      // Marked as played by hand; the next one was played elsewhere.
+      await playback.markPlayed(d);
+      await repo.add(list, d);
+      await playback.markPlayed(c);
+      expect(await titles(list), ['A', 'D']);
+      expect(await repo.resumeEpisode(list), a, reason: 'none left behind it');
+      // Taken out by hand.
+      await repo.add(list, c);
+      await playback.markUnplayed(c);
+      await repo.setLastEpisode(list, a);
+      await repo.remove(list, a);
+      expect(await repo.resumeEpisode(list), c);
+    });
+
+    test('played again after "unplayed": the time starts anew', () async {
+      Future<int> clean() => repo.removeFinished(FinishedRemoval.after5Minutes);
+      await playback.markPlayed(a, keepInPlaylists: true);
+      await playback.markUnplayed(a);
+      clock = clock.add(const Duration(days: 1));
+      await playback.markPlayed(a, keepInPlaylists: true);
+      expect(await clean(), 0);
+      // The same when it was then heard from elsewhere.
+      await playback.markUnplayed(a);
+      clock = clock.add(const Duration(days: 1));
+      await playback.markFinished(a);
+      expect(await clean(), 0);
+      clock = clock.add(const Duration(minutes: 5));
+      expect(await clean(), 1);
+      expect(await titles(list), ['B', 'C']);
     });
 
     test('removed by mode and age; "never" keeps it', () async {

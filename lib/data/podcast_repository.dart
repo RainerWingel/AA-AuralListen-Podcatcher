@@ -583,6 +583,13 @@ class PodcastRepository {
     const PodcastsCompanion(provisional: Value(false)),
   );
 
+  /// Like [confirmSubscription]; false if it was a subscription already.
+  Future<bool> confirmIfProvisional(int podcastId) async =>
+      await (_db.update(_db.podcasts)
+            ..where((p) => p.id.equals(podcastId) & p.provisional.equals(true)))
+          .write(const PodcastsCompanion(provisional: Value(false))) >
+      0;
+
   /// Deletes the podcast, its episodes (cascade) and its cached cover images.
   Future<void> unsubscribe(int podcastId) async {
     final podcast = await (_db.select(
@@ -1278,6 +1285,7 @@ class PodcastRepository {
           audioMimeType: Value(e.audioMimeType),
           audioSizeBytes: Value(e.audioSizeBytes),
           durationMs: Value(e.duration?.inMilliseconds),
+          feedDurationMissing: Value(e.duration == null),
           pubDate: Value(e.pubDate),
           imageUrl: Value(e.imageUrl),
           chaptersUrl: Value(e.chaptersUrl),
@@ -1292,7 +1300,9 @@ class PodcastRepository {
             audioUrl: Value(e.audioUrl),
             audioMimeType: Value(e.audioMimeType),
             audioSizeBytes: Value(e.audioSizeBytes),
-            durationMs: Value(e.duration?.inMilliseconds),
+            // Without a length in the feed the player's measured one stays.
+            durationMs: Value.absentIfNull(e.duration?.inMilliseconds),
+            feedDurationMissing: Value(e.duration == null),
             pubDate: Value(e.pubDate),
             imageUrl: Value(e.imageUrl),
             chaptersUrl: Value(e.chaptersUrl),

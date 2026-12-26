@@ -304,7 +304,8 @@ VideoOutput.java (third_party/just_audio, PATCH.md) → SurfaceProducer → ders
 - Eine gespielte Folge erneut abspielen → startet bei 0; ab 15 s ist sie wieder `angefangen` (`playedAt` gelöscht → keine
   Löschung nach 96 h), darunter bleibt sie `gespielt`.
 - Die vom Player gemeldete Dauer wird in `episodes.durationMs` übernommen (genauer als die Feed-Angabe) – **außer** sie
-  sieht nach einer VBR-Schätzung aus (siehe unten), dann bleibt die Feed-Dauer.
+  sieht nach einer VBR-Schätzung aus (siehe unten), dann bleibt die Feed-Dauer. Nennt der Feed keine Dauer, bleibt sie
+  auch beim Aktualisieren stehen (Bug 2026-12-26: Jeder Abruf löschte sie).
 - Letzte Folge: `settings['player.lastEpisodeId']`; nach App-Start zeigt der Mini-Player sie an, **ohne** Audio zu laden
   (kein Netzverkehr, bis Play gedrückt wird).
 - **Ruheposition:** Solange kein Audio geladen ist (nach App-Start, nach Stopp/Pause-Timeout), zeigen Mini-/Vollbild-Player
@@ -469,12 +470,15 @@ die geladene Folge. Vorläufige Podcasts haben keine Einstellungen, also nichts 
 - **Intro:** Startet eine Folge **von Anfang an** (gespeicherte Stelle unter 15 s, neu, oder erneutes Hören einer
   gespielten Folge), lädt `_load` sie gleich hinter dem Intro (`_behindIntro`). Eine gespeicherte Stelle, Lesezeichen,
   Zeitstempel, Spulen im Pausenzustand („genau hier", `_exactStart`) bleiben unverändert – auch ein Sprung auf 0:00.
+  Die 15 s bis „angefangen" zählen dann **ab dem Intro-Ende** (`_introStart`, Bug 2026-12-26: Bei Intro ≥ 15 s galt
+  eine Folge schon nach kurzem Antippen als angefangen, eine gespielte nicht mehr als gespielt).
 - **Outro:** Erreicht die Wiedergabe `Länge − Outro`, endet die Folge dort wie bei einem übersprungenen letzten Kapitel
   (`_skipTo` → `_complete`: gespielt, raus aus Playlists, nächste Playlist-Folge; Sleep-Timer „Bis Ende der Folge/des
   Kapitels" stoppen dort). Positionsbasiert in `_onPosition`, nur während der Wiedergabe – Spulen ins Outro beendet die
   Folge also, sobald sie spielt.
 - **Nur bei verlässlicher Länge** (`_lengthTrusted`): genau geladene MP3 (Download, oder Stream nach dem exakten
-  Neuladen, „VBR-MP3"), andere Formate, oder ein MP3-Stream, dessen Länge auf 5 s zur Feed-Länge passt. Sonst greift
+  Neuladen, „VBR-MP3"), andere Formate, oder ein MP3-Stream, dessen Länge auf 5 s zur Feed-Länge passt (nennt der Feed
+  keine, zählt die gespeicherte des Players nicht: `episodes.feedDurationMissing`, v34). Sonst greift
   das Outro nicht – eine geschätzte Länge könnte Minuten zu früh abschneiden.
 - **Kurze Folgen:** beides nur, wenn die Folge mehr als Intro + Outro + 60 s lang ist (`skipMinRest`; Länge unbekannt =
   gilt). Nachrichten-Kurzfolgen und Trailer bleiben so ganz.
@@ -527,10 +531,10 @@ Gruppe „Android Auto" in `podcast_audio_handler_test.dart`.
 **Menübaum (4 Reiter mit weißen Symbolen `res/drawable/ic_car_*`, nur lesen):**
 | Reiter | Inhalt | Tippen auf eine Folge |
 |--------|--------|-----------------------|
-| Playlists | alle Playlists in eigener Reihenfolge → Folgen der Playlist (max. 50) | spielt sie, Playlist wird **aktiv** (wie in der Playlist-Ansicht) |
+| Playlists | alle Playlists in eigener Reihenfolge → Folgen der Playlist (max. 50; hat sie mehr, nur die ungespielten) | spielt sie, Playlist wird **aktiv** (wie in der Playlist-Ansicht) |
 | Neu | neueste **ungespielte** Folgen aller Abos (max. 50, ohne vorläufige Podcasts) | wie ein Tippen auf „Start“ (`playlists.md`: Folge außerhalb einer Playlist – Playlist nur angeboten, also nicht aktiv) |
 | Downloads | fertig heruntergeladene Folgen, zuletzt geladene zuerst (max. 50) | wie Neu |
-| Abos | Podcasts **alphabetisch** als Raster mit Cover (max. 200, damit keiner stillschweigend fehlt) → Folgen, neueste zuerst bzw. Serien in Hörreihenfolge (max. 50) | wie Neu |
+| Abos | Podcasts **alphabetisch** als Raster mit Cover (max. 200, damit keiner stillschweigend fehlt) → Folgen, neueste zuerst bzw. Serien in Hörreihenfolge (max. 50; hat eine Serie mehr, nur die ungespielten – sonst sähe man nur gehörte) | wie Neu |
 
 - **Media-IDs:** Reiter `tab:…`, Ordner `playlist:<id>` / `podcast:<id>`, Folgen `<episodeId>` (gleiche ID wie das laufende
   `MediaItem`, so markiert das Auto die laufende Folge) bzw. `<episodeId>@<playlistId>` in einer Playlist.
@@ -560,7 +564,7 @@ Gruppe „Android Auto" in `podcast_audio_handler_test.dart`.
 - **Sprachbefehle** (`playFromSearch`, Benutzerwunsch 2026-10-30): ohne Worte („Hey Google, spiele AA-AuralListen")
   → die laufende bzw. zuletzt gespielte Folge geht weiter; noch nie etwas gehört → Meldung im Auto. Mit Namen →
   zuerst eine **Playlist** (geht weiter wie „Fortsetzen", wird aktiv), sonst ein **Podcast** (nächste ungespielte Folge:
-  bei Serien die nächste in Hörreihenfolge, sonst die neueste; alles gespielt → die neueste). Der Name muss alle
+  bei Serien die nächste in Hörreihenfolge, sonst die neueste; alles gespielt → die erste dieser Reihenfolge). Der Name muss alle
   gesprochenen Wörter enthalten (Groß/Klein egal); Füllwörter („spiele", „die", „Playlist", „in", „AA-AuralListen" …)
   und Anführungszeichen fallen weg – „Spiele die Playlist 'Wiedergabeliste' in AA-AuralListen" findet „Wiedergabeliste".
   Französische Füllwörter (seit 2026-11-08: „joue", „lance", „la", „le", „l'", „de", „du", „sur", „émission" …) ebenso –

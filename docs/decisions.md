@@ -338,3 +338,9 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-26 · **Mit Ziel-Playlist lädt Auto-Download in Playlist-Reihenfolge** (Benutzer) · Folge der Entscheidung
   darüber: Die Playlist spielt die älteste zuerst, geladen wurde die neueste. Spart mobile Daten. Podcasts ohne
   Ziel-Playlist und Folgen außerhalb der Playlist: wie bisher die neuesten (Serien: Hörreihenfolge).
+- 2026-12-26 · **14 Logikfehler nach Durchsicht der ganzen App behoben** (Benutzer: „alle 14") · Regeln stehen in den
+  Themen-Dateien („Bug 2026-12-26"). Zwei Merker an der Folge (v34) statt abgeleiteter Regeln: Ob ein fehlender
+  Download gelöscht oder nie geladen wurde und ob eine Länge vom Feed stammt, lässt sich später nicht mehr erkennen.
+  „Als Nächstes spielen" macht Gespieltes wieder neu statt eines Sonderfalls je Playlist-Eintrag. **Offen** (dem
+  Benutzer vorgelegt, nicht beauftragt): woanders gehörte Folgen bleiben in der Playlist und behalten ihren Download;
+  ohne Netz springt die Playlist nicht zur nächsten geladenen; angefangene Folgen lädt Auto-Download nicht.

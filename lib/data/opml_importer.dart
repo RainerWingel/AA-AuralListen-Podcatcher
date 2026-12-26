@@ -45,7 +45,13 @@ class OpmlImporter {
           added++;
         } on SubscribeException catch (e) {
           if (e.error == SubscribeError.alreadySubscribed) {
-            already++;
+            // Only looked at so far (provisional): the import subscribes.
+            final id = e.existingPodcastId;
+            if (id != null && await _repository.confirmIfProvisional(id)) {
+              added++;
+            } else {
+              already++;
+            }
           } else {
             failed.add(feed.title ?? feed.url);
           }

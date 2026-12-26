@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../core/clock.dart';
 import '../core/text_utils.dart';
 import 'db/app_database.dart';
+import 'resume_place.dart';
 
 /// Setting "Fertige Folgen aus Playlist entfernen" (user wish 2026-10-06):
 /// when an episode played to the end leaves the playlist it was played
@@ -214,7 +215,8 @@ class PlaylistRepository {
   }
 
   /// "Resume": the episode last played from [playlistId] if it is still in
-  /// there, otherwise the first entry. Null = the playlist is empty.
+  /// there (its follower once it left, see [keepResumePlaces]), otherwise the
+  /// first entry. Null = the playlist is empty.
   Future<int?> resumeEpisode(int playlistId) async {
     final last = (await (_db.select(
       _db.playlists,
@@ -292,15 +294,19 @@ class PlaylistRepository {
     final delay = mode.delay;
     if (delay == null) return Future.value(0);
     final cutoff = _clock().subtract(delay);
-    return (_db.delete(_db.playlistItems)..where(
-          (i) =>
-              _finished(i) &
-              i.finishedAt.isSmallerOrEqualValue(cutoff) &
-              (keepEpisodeId == null
-                  ? const Constant(true)
-                  : i.episodeId.equals(keepEpisodeId).not()),
-        ))
-        .go();
+    return keepResumePlaces(
+      _db,
+      () =>
+          (_db.delete(_db.playlistItems)..where(
+                (i) =>
+                    _finished(i) &
+                    i.finishedAt.isSmallerOrEqualValue(cutoff) &
+                    (keepEpisodeId == null
+                        ? const Constant(true)
+                        : i.episodeId.equals(keepEpisodeId).not()),
+              ))
+              .go(),
+    );
   }
 
   /// Sets the category color (null = none).
@@ -403,12 +409,16 @@ class PlaylistRepository {
         return added;
       });
 
-  Future<void> remove(int playlistId, int episodeId) =>
-      (_db.delete(_db.playlistItems)..where(
-            (i) =>
-                i.playlistId.equals(playlistId) & i.episodeId.equals(episodeId),
-          ))
-          .go();
+  Future<void> remove(int playlistId, int episodeId) => keepResumePlaces(
+    _db,
+    () =>
+        (_db.delete(_db.playlistItems)..where(
+              (i) =>
+                  i.playlistId.equals(playlistId) &
+                  i.episodeId.equals(episodeId),
+            ))
+            .go(),
+  );
 
   /// Rewrites the whole order of [playlistId]. Date = publication date;
   /// episodes without one go last in both date orders.
@@ -454,13 +464,26 @@ class PlaylistRepository {
 
   /// "Als nächstes spielen": puts [episodeId] directly behind
   /// [afterEpisodeId]; an entry already in the playlist is moved there.
-  /// Without [afterEpisodeId] in the playlist it goes to the end.
+  /// Without [afterEpisodeId] in the playlist it goes to the end. A played
+  /// episode becomes new again: [nextAfter] would skip it otherwise.
   Future<void> insertAfter(
     int playlistId,
     int episodeId, {
     required int afterEpisodeId,
   }) => _db.transaction(() async {
     await add(playlistId, episodeId);
+    await (_db.update(_db.episodes)..where(
+          (e) =>
+              e.id.equals(episodeId) &
+              e.status.equalsValue(EpisodeStatus.played),
+        ))
+        .write(
+          const EpisodesCompanion(
+            status: Value(EpisodeStatus.newEpisode),
+            playedAt: Value(null),
+            positionMs: Value(0),
+          ),
+        );
     final ids = (await entries(
       playlistId,
     )).map((e) => e.item.episodeId).toList()..remove(episodeId);

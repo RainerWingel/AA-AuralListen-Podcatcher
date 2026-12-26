@@ -284,6 +284,13 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// A played episode is being replayed but has not reached
   /// [PlaybackRepository.inProgressFrom] yet: it stays "played" until then.
   bool _replayOfPlayed = false;
+
+  /// Episode started behind its podcast's intro, and where: the 15 s until
+  /// it counts as started run from there (kept across a reload).
+  ({int episodeId, Duration start})? _introStart;
+
+  Duration _countingFrom(int episodeId) =>
+      _introStart?.episodeId == episodeId ? _introStart!.start : Duration.zero;
   bool _completing = false;
   bool _skipping = false;
 
@@ -653,6 +660,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     _activePlaylistId = null;
     _suggestedPlaylistId = null;
     _playlistPosition = -1;
+    _introStart = null; // episode ids may mean others now
     _setIdlePosition(Duration.zero);
     mediaItem.add(null);
     _broadcastState();
@@ -1303,7 +1311,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     // there went back to 0:00). A replay under 15 s is not stored either.
     final saved = _exactStart || row.podcast.provisional
         ? _idlePosition
-        : !_replayOfPlayed
+        : episode.status == EpisodeStatus.inProgress
         ? Duration(milliseconds: episode.positionMs)
         : Duration.zero;
     // Exact after an interruption or a seek while unloaded; otherwise
@@ -1315,6 +1323,11 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     final start = _exactStart
         ? saved
         : _behindIntro(resumeStart(saved), episode.durationMs);
+    if (!_exactStart) {
+      _introStart = start == resumeStart(saved)
+          ? null
+          : (episodeId: id, start: start);
+    }
     _exactStart = false;
     _seekAfterLoad = null; // already part of [start]
 
@@ -1458,11 +1471,11 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
             (mime.contains('mpeg') || mime.contains('mp3')));
   }
 
-  /// Position shown before loading: played episodes and positions under
-  /// 15 s start over, so they show 0:00.
+  /// Position shown before loading: new and played episodes (heard for less
+  /// than 15 s) start over, so they show 0:00.
   Duration _savedPosition(Episode episode) {
     final saved = Duration(milliseconds: episode.positionMs);
-    return episode.status == EpisodeStatus.played ||
+    return episode.status != EpisodeStatus.inProgress ||
             saved < PlaybackRepository.inProgressFrom
         ? Duration.zero
         : saved;
@@ -1472,13 +1485,19 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// 15 s: that one stays "played" (and starts over next time) until then.
   Future<void> _persistPosition(int id, Duration position) async {
     if (await _playback.isProvisional(id)) return;
+    final startedAt = _countingFrom(id);
     if (_replayOfPlayed) {
-      if (position < PlaybackRepository.inProgressFrom) return;
+      if (position < startedAt + PlaybackRepository.inProgressFrom) return;
       _replayOfPlayed = false;
       await _playback.restartPlayed(id);
     }
     final heard = !_heardMarked && _reachedHeardShare(position);
-    await _playback.savePosition(id, position, heard: heard);
+    await _playback.savePosition(
+      id,
+      position,
+      heard: heard,
+      startedAt: startedAt,
+    );
     if (heard) _heardMarked = true;
   }
 
@@ -1559,7 +1578,8 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   /// The player's length is exact enough to end the episode by it before
   /// its end (outro): an exact MP3 load (downloads, estimated streams after
   /// the reload), other formats, or an MP3 stream that agrees with the
-  /// feed. A wrong estimate would otherwise cut minutes off.
+  /// feed. A wrong estimate would otherwise cut minutes off – so an earlier
+  /// value of the player does not count as the feed's.
   bool get _lengthTrusted {
     if (_durationDecided || _sourceIsLocal) return true;
     final episode = _loadingEpisode;
@@ -1568,6 +1588,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     final feedMs = episode.durationMs;
     final length = _engine.duration;
     return feedMs != null &&
+        !episode.feedDurationMissing &&
         length != null &&
         (length.inMilliseconds - feedMs).abs() <=
             outroLengthTolerance.inMilliseconds;

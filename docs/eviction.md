@@ -49,6 +49,9 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
 - Eine Folge gilt als **gespielt**, sobald sie bis zum Ende abgelaufen ist (`data-model.md`; bis 2026-10-03: ab 98 %).
 - Heruntergeladene, **gespielte** Folgen werden **96 Stunden nach `playedAt`** automatisch gelöscht
   (sofern „Gespielte Folgen löschen" für den Podcast an ist – Standard: an).
+- **Nach dem Hören erneut heruntergeladen** (von Hand, `completedAt` nach `playedAt`): Die 96 Stunden zählen ab dem
+  Download, so lange löscht auch das Speicherlimit sie nicht (`_downloadedAgainSince`, Bug 2026-12-26: Eine vor Tagen
+  gehörte Folge verschwand beim nächsten Aufräumen gleich wieder).
 - **Nicht gespielte** Folgen werden **nie** automatisch gelöscht.
 - Gespielte Folgen, die **noch in einer Playlist** stehen (zu Ende gehört aus einer anderen Playlist, `playlists.md`),
   werden ebenfalls nicht gelöscht – weder nach 96 h noch bei vollem Speicher (`DownloadService._notInAnyPlaylist`).
@@ -76,7 +79,13 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
   von Hand geht „Erneut herunterladen" weiterhin.
 - **Themen-Filter** (Netzwerk-Feeds): Ist `autoDownloadThemes` gesetzt, zählen und laden nur Folgen dieser Themen
   (leere Liste = nichts). Folgen ohne Thema fallen bei gesetztem Filter heraus. Neue Themen sind nicht automatisch dabei.
-- Budget: Feed-Größenangabe (`audioSizeBytes`) gegen das Speicherlimit; reicht es nicht, wird gestoppt.
+- Budget: Feed-Größenangabe (`audioSizeBytes`) gegen das Speicherlimit. Belegt sind fertige **und** wartende/laufende
+  Downloads (`_waitingBytes`; sonst reihte jede Wartung ohne WLAN weitere ein). Passt eine Folge nicht mehr, wird nur
+  **sie** ausgelassen; kleinere und die anderen Podcasts laden weiter (Bug 2026-12-26: Vorher endete der ganze Lauf).
+- **Von Hand gelöscht oder abgebrochen = abgelehnt** (`episodes.downloadDeclined`, v34, Bug 2026-12-26):
+  `DownloadService.removeByHand` merkt das bei ungespielten Folgen, Auto-Download lässt sie danach aus und nimmt die
+  nächste. Erst ein Download von Hand hebt es auf. Neue Lösch-/Abbrechen-Knöpfe müssen `removeByHand` nehmen, nicht
+  `delete`/`cancel` (die sind für das Aufräumen).
 - **Video-Folgen** (MIME `video/*`, Benutzerwunsch 2026-11-12) lädt Auto-Download **immer nur über WLAN**, auch bei
   „Immer" – sie sind ein Vielfaches größer. „Jetzt über Mobilfunk laden" geht wie sonst von Hand. **Von Hand**
   (Folgen-Menü → Herunterladen / Erneut herunterladen) fragt die App bei Video-Folgen vorher nach
@@ -102,6 +111,7 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
   Der Themen-Filter gilt auch hier (leere Auswahl = nichts); der Erst-Import beim Abonnieren, verschobene Feeds und
   Folgen, die „Neue als gespielt markieren" schon erfasst hat, zählen nicht. Von Hand entfernte Folgen kommen nicht
   wieder (kein Auffüllen auf N). Ältere Folgen: langes Drücken auf den Podcast bzw. das Thema („… in Playlist").
+  Lädt Auto-Download ältere, noch nicht eingereihte Folgen, kommen auch die als Gruppe **älteste zuerst** hinein.
   `episodes.playlistOffered` (v33) merkt sich, dass eine Folge schon eingereiht war: Wird sie später automatisch geladen,
   kommt sie nicht noch einmal hinein.
 - Manuelle Downloads (langes Drücken → „Herunterladen") laufen über jedes Netz.
@@ -114,7 +124,7 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
 
 ### Wartung (`runMaintenance`)
 Reihenfolge: Abgleich → 96-h-Löschung → Speicherlimit → Auto-Download. Läuft beim App-Start (nach dem Refresh), nach jedem
-Pull-to-Refresh, beim **Schließen** der Podcast-Einstellungen (nicht bei jeder Änderung darin – sonst lädt das
+Pull-to-Refresh (alle Feeds oder nur ein Podcast auf seiner Seite), beim **Schließen** der Podcast-Einstellungen (nicht bei jeder Änderung darin – sonst lädt das
 Einschalten von Auto-Download sofort mit der alten Anzahl; Bug 2026-09-30), nach Änderung des Limits und über „Jetzt aufräumen" (Downloads-Tab, Optionen).
 Kein Hintergrund-Job. Gleichzeitige Aufrufe teilen sich einen Lauf.
 

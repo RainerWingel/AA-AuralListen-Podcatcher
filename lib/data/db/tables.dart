@@ -155,6 +155,16 @@ class Episodes extends Table {
   /// auto-download does not add it again if it was removed by hand.
   BoolColumn get playlistOffered =>
       boolean().withDefault(const Constant(false))();
+
+  /// Its download was deleted or canceled by hand while unplayed (v34):
+  /// auto-download leaves it alone until it is downloaded by hand again.
+  BoolColumn get downloadDeclined =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The feed gives no length (v34): [durationMs] then comes from the player
+  /// only and may be its estimate (docs/playback.md "VBR-MP3").
+  BoolColumn get feedDurationMissing =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get addedAt => dateTime()();
 
   @override
@@ -211,7 +221,7 @@ class Playlists extends Table {
 
   /// Episode last played from this playlist ("Resume") – schema v7. No
   /// foreign key: it may point to an episode that has left the playlist
-  /// meanwhile; resuming then starts at the top (docs/playlists.md).
+  /// meanwhile; see `keepResumePlaces` (docs/playlists.md).
   IntColumn get lastEpisodeId => integer().nullable()();
 
   /// Category color (background in the lists) – schema v9. Null = none.

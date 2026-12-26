@@ -2067,6 +2067,53 @@ void main() {
       expect(engine.loadedAt, const Duration(seconds: 30));
     });
 
+    test('started 15 s behind the intro, not at the intro\'s end', () async {
+      await skips(30, 0);
+      final id = await fresh('n');
+      await handler.playEpisode(id);
+      engine.emitPosition(const Duration(seconds: 44));
+      await handler.pause();
+      await pumpEventQueue();
+      expect((await episode(id)).status, EpisodeStatus.newEpisode);
+      // Still new, so it begins behind the intro again.
+      await handler.stop();
+      await handler.play();
+      expect(engine.loadedAt, const Duration(seconds: 30));
+      engine.emitPosition(const Duration(seconds: 45));
+      await handler.pause();
+      await pumpEventQueue();
+      expect((await episode(id)).status, EpisodeStatus.inProgress);
+    });
+
+    test('listening into a played episode leaves it played', () async {
+      await skips(30, 0);
+      final id = await fresh('n');
+      await PlaybackRepository(db, () => now).markPlayed(id);
+      await handler.playEpisode(id);
+      engine.emitPosition(const Duration(seconds: 44));
+      await handler.pause();
+      await pumpEventQueue();
+      expect((await episode(id)).status, EpisodeStatus.played);
+      await handler.play();
+      engine.emitPosition(const Duration(seconds: 46));
+      await handler.pause();
+      await pumpEventQueue();
+      expect((await episode(id)).status, EpisodeStatus.inProgress);
+    });
+
+    test('no outro by the player\'s own earlier estimate', () async {
+      await skips(0, 30);
+      // The feed gives no length; the stored one is the player's.
+      final id = await fresh('u', lengthMs: 600000);
+      await (db.update(db.episodes)..where((e) => e.id.equals(id))).write(
+        const EpisodesCompanion(feedDurationMissing: Value(true)),
+      );
+      await handler.playEpisode(id);
+      engine.emitPosition(const Duration(minutes: 9, seconds: 45));
+      await pumpEventQueue();
+      expect((await episode(id)).status, isNot(EpisodeStatus.played));
+    });
+
     test('a saved place and "exactly here" stay as they are', () async {
       await skips(30, 0);
       await handler.playEpisode(episodeId);
