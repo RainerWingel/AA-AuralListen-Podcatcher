@@ -554,7 +554,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoDownloadPlaylistHint =>
-      'Sans téléchargement automatique, les nouveaux épisodes sont seulement ajoutés et lus en streaming. Les épisodes que vous téléchargez vous-même sont aussi ajoutés. Si la playlist a été supprimée, l’application la recrée la fois suivante.';
+      'Chaque nouvel épisode est ajouté aussitôt. Tant qu’il n’est pas téléchargé, il est lu en streaming. Les épisodes que vous téléchargez vous-même sont aussi ajoutés. Si la playlist a été supprimée, l’application la recrée la fois suivante.';
 
   @override
   String get episodeCounter => 'Numéro d’épisode sur la pochette';

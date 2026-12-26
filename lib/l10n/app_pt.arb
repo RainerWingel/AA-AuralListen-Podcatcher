@@ -151,7 +151,7 @@
   "autoDownloadMaxHint": "Novos episódios são baixados até haver esta quantidade de não ouvidos no celular. Nada é excluído por isso.",
   "autoDownloadPlaylist": "Adicionar novos episódios à playlist",
   "autoDownloadPlaylistNone": "Nenhuma",
-  "autoDownloadPlaylistHint": "Sem download automático, os novos episódios só são adicionados e ouvidos por streaming. Os episódios que você baixar manualmente também são adicionados. Se a playlist foi excluída, o app a cria de novo na próxima vez.",
+  "autoDownloadPlaylistHint": "Cada novo episódio é adicionado na hora. Enquanto não for baixado, é ouvido por streaming. Os episódios que você baixar manualmente também são adicionados. Se a playlist foi excluída, o app a cria de novo na próxima vez.",
   "episodeCounter": "Número do episódio na capa",
   "episodeCounterHint": "Uma faixa estreita na borda esquerda das capas nas listas de episódios.",
   "episodeNumbering": "Numeração",

@@ -802,6 +802,50 @@ void main() {
       },
     );
 
+    test('the download limit does not hold back the playlist; removed by hand '
+        'stays removed (bug 2026-12-26)', () async {
+      final playlists = PlaylistRepository(db, () => now);
+      final target = await playlists.create('Morgens');
+      await setPodcast(
+        PodcastsCompanion(
+          autoDownloadMode: const Value(AutoDownloadMode.always),
+          autoDownloadMaxEpisodes: const Value(1),
+          autoPlaylistId: Value(target),
+          autoPlaylistName: const Value('Morgens'),
+        ),
+      );
+      Future<Podcast> podcast() => (db.select(
+        db.podcasts,
+      )..where((p) => p.id.equals(podcastId))).getSingle();
+      Future<List<int>> items() async => [
+        for (final e in await playlists.entries(target)) e.episode.id,
+      ];
+      Future<void> played(int id) =>
+          (db.update(db.episodes)..where((e) => e.id.equals(id))).write(
+            const EpisodesCompanion(status: Value(EpisodeStatus.played)),
+          );
+
+      // Known before the playlist was chosen: joins when it is downloaded.
+      final old = await addEpisode('1', pubDate: DateTime(2026, 9, 1));
+      expect(await service.autoDownload(), 1);
+      await engine.finish(old, bytes: 10);
+      expect(await items(), [old]);
+
+      // Two new ones arrive: both at once, although none is downloaded.
+      final a = await addEpisode('2', pubDate: DateTime(2026, 9, 2));
+      final b = await addEpisode('3', pubDate: DateTime(2026, 9, 3));
+      await service.addNewToPlaylist(await podcast(), [a, b]);
+      expect(await service.autoDownload(), 0);
+      expect(await items(), [old, a, b]);
+
+      // Removed by hand, downloaded later: not back in the playlist.
+      await playlists.remove(target, b);
+      await played(old);
+      expect(await service.autoDownload(), 1);
+      expect(engine.active.keys, [b]);
+      expect(await items(), [old, a]);
+    });
+
     test('only selected themes are auto-downloaded', () async {
       await setPodcast(
         const PodcastsCompanion(

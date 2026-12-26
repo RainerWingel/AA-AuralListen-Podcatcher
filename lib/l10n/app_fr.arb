@@ -151,7 +151,7 @@
   "autoDownloadMaxHint": "Les nouveaux épisodes sont téléchargés jusqu’à ce que ce nombre d’épisodes non écoutés soit sur le téléphone. Rien n’est supprimé pour autant.",
   "autoDownloadPlaylist": "Ajouter les nouveaux épisodes à la playlist",
   "autoDownloadPlaylistNone": "Aucune",
-  "autoDownloadPlaylistHint": "Sans téléchargement automatique, les nouveaux épisodes sont seulement ajoutés et lus en streaming. Les épisodes que vous téléchargez vous-même sont aussi ajoutés. Si la playlist a été supprimée, l’application la recrée la fois suivante.",
+  "autoDownloadPlaylistHint": "Chaque nouvel épisode est ajouté aussitôt. Tant qu’il n’est pas téléchargé, il est lu en streaming. Les épisodes que vous téléchargez vous-même sont aussi ajoutés. Si la playlist a été supprimée, l’application la recrée la fois suivante.",
   "episodeCounter": "Numéro d’épisode sur la pochette",
   "episodeCounterHint": "Une fine bande sur le bord gauche des pochettes dans les listes d’épisodes.",
   "episodeNumbering": "Numérotation",

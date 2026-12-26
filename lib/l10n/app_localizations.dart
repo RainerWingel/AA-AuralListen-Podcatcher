@@ -1017,7 +1017,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoDownloadPlaylistHint.
   ///
   /// In de, this message translates to:
-  /// **'Ohne Auto-Download werden neue Folgen nur eingereiht und gestreamt. Auch von Hand heruntergeladene Folgen kommen in die Playlist. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.'**
+  /// **'Jede neue Folge kommt sofort in die Playlist. Solange sie nicht heruntergeladen ist, wird sie gestreamt. Auch von Hand heruntergeladene Folgen kommen in die Playlist. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.'**
   String get autoDownloadPlaylistHint;
 
   /// No description provided for @episodeCounter.

@@ -2042,6 +2042,21 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _playlistOfferedMeta = const VerificationMeta(
+    'playlistOffered',
+  );
+  @override
+  late final GeneratedColumn<bool> playlistOffered = GeneratedColumn<bool>(
+    'playlist_offered',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("playlist_offered" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _addedAtMeta = const VerificationMeta(
     'addedAt',
   );
@@ -2074,6 +2089,7 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
     positionMs,
     playedAt,
     finishedListening,
+    playlistOffered,
     addedAt,
   ];
   @override
@@ -2219,6 +2235,15 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
         ),
       );
     }
+    if (data.containsKey('playlist_offered')) {
+      context.handle(
+        _playlistOfferedMeta,
+        playlistOffered.isAcceptableOrUnknown(
+          data['playlist_offered']!,
+          _playlistOfferedMeta,
+        ),
+      );
+    }
     if (data.containsKey('added_at')) {
       context.handle(
         _addedAtMeta,
@@ -2318,6 +2343,10 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
         DriftSqlType.bool,
         data['${effectivePrefix}finished_listening'],
       )!,
+      playlistOffered: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}playlist_offered'],
+      )!,
       addedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}added_at'],
@@ -2371,6 +2400,10 @@ class Episode extends DataClass implements Insertable<Episode> {
   /// "played", which a manual "mark as played" also sets. Basis of the 🔥 on
   /// Start (docs/ui-ux.md).
   final bool finishedListening;
+
+  /// Was put into the podcast's target playlist once (v33). A later
+  /// auto-download does not add it again if it was removed by hand.
+  final bool playlistOffered;
   final DateTime addedAt;
   const Episode({
     required this.id,
@@ -2392,6 +2425,7 @@ class Episode extends DataClass implements Insertable<Episode> {
     required this.positionMs,
     this.playedAt,
     required this.finishedListening,
+    required this.playlistOffered,
     required this.addedAt,
   });
   @override
@@ -2442,6 +2476,7 @@ class Episode extends DataClass implements Insertable<Episode> {
       map['played_at'] = Variable<DateTime>(playedAt);
     }
     map['finished_listening'] = Variable<bool>(finishedListening);
+    map['playlist_offered'] = Variable<bool>(playlistOffered);
     map['added_at'] = Variable<DateTime>(addedAt);
     return map;
   }
@@ -2489,6 +2524,7 @@ class Episode extends DataClass implements Insertable<Episode> {
           ? const Value.absent()
           : Value(playedAt),
       finishedListening: Value(finishedListening),
+      playlistOffered: Value(playlistOffered),
       addedAt: Value(addedAt),
     );
   }
@@ -2520,6 +2556,7 @@ class Episode extends DataClass implements Insertable<Episode> {
       positionMs: serializer.fromJson<int>(json['positionMs']),
       playedAt: serializer.fromJson<DateTime?>(json['playedAt']),
       finishedListening: serializer.fromJson<bool>(json['finishedListening']),
+      playlistOffered: serializer.fromJson<bool>(json['playlistOffered']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
     );
   }
@@ -2548,6 +2585,7 @@ class Episode extends DataClass implements Insertable<Episode> {
       'positionMs': serializer.toJson<int>(positionMs),
       'playedAt': serializer.toJson<DateTime?>(playedAt),
       'finishedListening': serializer.toJson<bool>(finishedListening),
+      'playlistOffered': serializer.toJson<bool>(playlistOffered),
       'addedAt': serializer.toJson<DateTime>(addedAt),
     };
   }
@@ -2572,6 +2610,7 @@ class Episode extends DataClass implements Insertable<Episode> {
     int? positionMs,
     Value<DateTime?> playedAt = const Value.absent(),
     bool? finishedListening,
+    bool? playlistOffered,
     DateTime? addedAt,
   }) => Episode(
     id: id ?? this.id,
@@ -2599,6 +2638,7 @@ class Episode extends DataClass implements Insertable<Episode> {
     positionMs: positionMs ?? this.positionMs,
     playedAt: playedAt.present ? playedAt.value : this.playedAt,
     finishedListening: finishedListening ?? this.finishedListening,
+    playlistOffered: playlistOffered ?? this.playlistOffered,
     addedAt: addedAt ?? this.addedAt,
   );
   Episode copyWithCompanion(EpisodesCompanion data) {
@@ -2638,6 +2678,9 @@ class Episode extends DataClass implements Insertable<Episode> {
       finishedListening: data.finishedListening.present
           ? data.finishedListening.value
           : this.finishedListening,
+      playlistOffered: data.playlistOffered.present
+          ? data.playlistOffered.value
+          : this.playlistOffered,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
     );
   }
@@ -2664,13 +2707,14 @@ class Episode extends DataClass implements Insertable<Episode> {
           ..write('positionMs: $positionMs, ')
           ..write('playedAt: $playedAt, ')
           ..write('finishedListening: $finishedListening, ')
+          ..write('playlistOffered: $playlistOffered, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     podcastId,
     guid,
@@ -2690,8 +2734,9 @@ class Episode extends DataClass implements Insertable<Episode> {
     positionMs,
     playedAt,
     finishedListening,
+    playlistOffered,
     addedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2715,6 +2760,7 @@ class Episode extends DataClass implements Insertable<Episode> {
           other.positionMs == this.positionMs &&
           other.playedAt == this.playedAt &&
           other.finishedListening == this.finishedListening &&
+          other.playlistOffered == this.playlistOffered &&
           other.addedAt == this.addedAt);
 }
 
@@ -2738,6 +2784,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
   final Value<int> positionMs;
   final Value<DateTime?> playedAt;
   final Value<bool> finishedListening;
+  final Value<bool> playlistOffered;
   final Value<DateTime> addedAt;
   const EpisodesCompanion({
     this.id = const Value.absent(),
@@ -2759,6 +2806,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     this.positionMs = const Value.absent(),
     this.playedAt = const Value.absent(),
     this.finishedListening = const Value.absent(),
+    this.playlistOffered = const Value.absent(),
     this.addedAt = const Value.absent(),
   });
   EpisodesCompanion.insert({
@@ -2781,6 +2829,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     this.positionMs = const Value.absent(),
     this.playedAt = const Value.absent(),
     this.finishedListening = const Value.absent(),
+    this.playlistOffered = const Value.absent(),
     required DateTime addedAt,
   }) : podcastId = Value(podcastId),
        guid = Value(guid),
@@ -2807,6 +2856,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     Expression<int>? positionMs,
     Expression<DateTime>? playedAt,
     Expression<bool>? finishedListening,
+    Expression<bool>? playlistOffered,
     Expression<DateTime>? addedAt,
   }) {
     return RawValuesInsertable({
@@ -2829,6 +2879,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       if (positionMs != null) 'position_ms': positionMs,
       if (playedAt != null) 'played_at': playedAt,
       if (finishedListening != null) 'finished_listening': finishedListening,
+      if (playlistOffered != null) 'playlist_offered': playlistOffered,
       if (addedAt != null) 'added_at': addedAt,
     });
   }
@@ -2853,6 +2904,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     Value<int>? positionMs,
     Value<DateTime?>? playedAt,
     Value<bool>? finishedListening,
+    Value<bool>? playlistOffered,
     Value<DateTime>? addedAt,
   }) {
     return EpisodesCompanion(
@@ -2875,6 +2927,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
       positionMs: positionMs ?? this.positionMs,
       playedAt: playedAt ?? this.playedAt,
       finishedListening: finishedListening ?? this.finishedListening,
+      playlistOffered: playlistOffered ?? this.playlistOffered,
       addedAt: addedAt ?? this.addedAt,
     );
   }
@@ -2941,6 +2994,9 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     if (finishedListening.present) {
       map['finished_listening'] = Variable<bool>(finishedListening.value);
     }
+    if (playlistOffered.present) {
+      map['playlist_offered'] = Variable<bool>(playlistOffered.value);
+    }
     if (addedAt.present) {
       map['added_at'] = Variable<DateTime>(addedAt.value);
     }
@@ -2969,6 +3025,7 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
           ..write('positionMs: $positionMs, ')
           ..write('playedAt: $playedAt, ')
           ..write('finishedListening: $finishedListening, ')
+          ..write('playlistOffered: $playlistOffered, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
@@ -7536,6 +7593,7 @@ typedef $$EpisodesTableCreateCompanionBuilder = EpisodesCompanion Function({
   Value<int> positionMs,
   Value<DateTime?> playedAt,
   Value<bool> finishedListening,
+  Value<bool> playlistOffered,
   required DateTime addedAt,
 });
 typedef $$EpisodesTableUpdateCompanionBuilder = EpisodesCompanion Function({
@@ -7558,6 +7616,7 @@ typedef $$EpisodesTableUpdateCompanionBuilder = EpisodesCompanion Function({
   Value<int> positionMs,
   Value<DateTime?> playedAt,
   Value<bool> finishedListening,
+  Value<bool> playlistOffered,
   Value<DateTime> addedAt,
 });
 
@@ -7790,6 +7849,11 @@ class $$EpisodesTableFilterComposer
 
   ColumnFilters<bool> get finishedListening => $composableBuilder(
     column: $table.finishedListening,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get playlistOffered => $composableBuilder(
+    column: $table.playlistOffered,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8071,6 +8135,11 @@ class $$EpisodesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get playlistOffered => $composableBuilder(
+    column: $table.playlistOffered,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get addedAt => $composableBuilder(
     column: $table.addedAt,
     builder: (column) => ColumnOrderings(column),
@@ -8176,6 +8245,11 @@ class $$EpisodesTableAnnotationComposer
 
   GeneratedColumn<bool> get finishedListening => $composableBuilder(
     column: $table.finishedListening,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get playlistOffered => $composableBuilder(
+    column: $table.playlistOffered,
     builder: (column) => column,
   );
 
@@ -8411,6 +8485,7 @@ class $$EpisodesTableTableManager
                 Value<int> positionMs = const Value.absent(),
                 Value<DateTime?> playedAt = const Value.absent(),
                 Value<bool> finishedListening = const Value.absent(),
+                Value<bool> playlistOffered = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
               }) => EpisodesCompanion(
                 id: id,
@@ -8432,6 +8507,7 @@ class $$EpisodesTableTableManager
                 positionMs: positionMs,
                 playedAt: playedAt,
                 finishedListening: finishedListening,
+                playlistOffered: playlistOffered,
                 addedAt: addedAt,
               ),
           createCompanionCallback:
@@ -8455,6 +8531,7 @@ class $$EpisodesTableTableManager
                 Value<int> positionMs = const Value.absent(),
                 Value<DateTime?> playedAt = const Value.absent(),
                 Value<bool> finishedListening = const Value.absent(),
+                Value<bool> playlistOffered = const Value.absent(),
                 required DateTime addedAt,
               }) => EpisodesCompanion.insert(
                 id: id,
@@ -8476,6 +8553,7 @@ class $$EpisodesTableTableManager
                 positionMs: positionMs,
                 playedAt: playedAt,
                 finishedListening: finishedListening,
+                playlistOffered: playlistOffered,
                 addedAt: addedAt,
               ),
           withReferenceMapper: (p0) => p0

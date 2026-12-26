@@ -330,3 +330,8 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-21 · **Von Hand Heruntergeladenes auch in die Ziel-Playlist** (Benutzer, GitHub-Issue 32) · Kein neuer Schalter:
   Wer eine Ziel-Playlist einstellt, erwartet dort auch selbst geladene Folgen (ersetzt „Manuelle Downloads betrifft das
   nicht"). Ausgenommen sind Downloads aus einer Playlist heraus, sonst lägen die Folgen ungewollt in zwei.
+- 2026-12-26 · **Neue Folgen immer sofort in die Ziel-Playlist, die Anzahl begrenzt nur Downloads** (Benutzer) · Bisher
+  kam mit Auto-Download nur in die Playlist, was geladen wurde; bei Anzahl 3 fehlte die vierte Folge und landete später
+  sogar hinter der fünften. Bewusst in Kauf genommen: Nicht geladene Folgen werden gestreamt, auch bei „Nur WLAN".
+  Merker je Folge (`episodes.playlistOffered`, v33) statt eines Zeitstempels am Podcast: Er bleibt auch nach Umzug des
+  Feeds oder geänderter Themen-Auswahl richtig.

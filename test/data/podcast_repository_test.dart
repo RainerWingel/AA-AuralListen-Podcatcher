@@ -997,6 +997,7 @@ void main() {
       positionMs: 0,
       status: EpisodeStatus.newEpisode,
       finishedListening: false,
+      playlistOffered: false,
       addedAt: at,
     );
     final refreshAt = subscribed.add(const Duration(days: 3));
@@ -1103,7 +1104,7 @@ void main() {
     expect(autoPlayedThemesOf((await repo.watchPodcast(id).first)!), isEmpty);
   });
 
-  group('without auto-download, new episodes go to the playlist', () {
+  group('new episodes go to the target playlist', () {
     String item(String guid, String theme) =>
         '<item><title>T$guid</title><guid>$guid</guid>'
         '<link>https://wrint.network.podigee.io/podcast/1-$theme/$guid</link>'
@@ -1164,6 +1165,17 @@ void main() {
       expect(playlister.calls, hasLength(1));
     });
 
+    test('also with auto-download on (bug 2026-12-26)', () async {
+      final id = await subscribed(mode: AutoDownloadMode.wifiOnly);
+      await refreshWith(id, [
+        item('4', 'zum-thema'),
+        item('3', 'zum-thema'),
+        item('1', 'zum-thema'),
+        item('2', 'die-wrintheit'),
+      ]);
+      expect(playlister.calls.single, hasLength(2));
+    });
+
     test('only the selected topics', () async {
       final id = await subscribed();
       await repo.setAutoDownloadThemes(id, {'zum-thema'});
@@ -1188,41 +1200,22 @@ void main() {
       expect(playlister.calls, hasLength(1));
     });
 
-    test(
-      'not with auto-download on, without playlist or when played',
-      () async {
-        final downloading = await subscribed(mode: AutoDownloadMode.always);
-        await refreshWith(downloading, [
-          item('3', 'x'),
-          item('1', 'zum-thema'),
-        ]);
-        expect(playlister.calls, isEmpty);
+    test('not without playlist or when played', () async {
+      final id = await subscribed(withPlaylist: false);
+      await refreshWith(id, [item('3', 'x'), item('1', 'zum-thema')]);
+      expect(playlister.calls, isEmpty);
 
-        await repo.updatePodcastSettings(
-          downloading,
-          autoDownloadMode: AutoDownloadMode.off,
-        );
-        await (db.update(db.podcasts)..where((p) => p.id.equals(downloading)))
-            .write(const PodcastsCompanion(autoPlaylistId: Value(null)));
-        await refreshWith(downloading, [
-          item('4', 'x'),
-          item('3', 'x'),
-          item('1', 'zum-thema'),
-        ]);
-        expect(playlister.calls, isEmpty);
-
-        await (db.update(db.podcasts)..where((p) => p.id.equals(downloading)))
-            .write(const PodcastsCompanion(autoPlaylistId: Value(1)));
-        await repo.setAutoPlayedTheme(downloading, 'zum-thema', enabled: true);
-        await refreshWith(downloading, [
-          item('5', 'zum-thema'),
-          item('4', 'x'),
-          item('3', 'x'),
-          item('1', 'zum-thema'),
-        ]);
-        expect(playlister.calls, isEmpty); // marked as played on arrival
-      },
-    );
+      await (db.update(db.podcasts)..where((p) => p.id.equals(id))).write(
+        const PodcastsCompanion(autoPlaylistId: Value(1)),
+      );
+      await repo.setAutoPlayedTheme(id, 'zum-thema', enabled: true);
+      await refreshWith(id, [
+        item('4', 'zum-thema'),
+        item('3', 'x'),
+        item('1', 'zum-thema'),
+      ]);
+      expect(playlister.calls, isEmpty); // marked as played on arrival
+    });
   });
 
   test('Podlove chapters from the feed are stored once', () async {

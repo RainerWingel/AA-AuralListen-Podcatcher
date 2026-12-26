@@ -830,7 +830,7 @@ class PodcastRepository {
           );
           if (!stored) return RefreshOutcome.skipped;
           // A moved feed may carry new ids for old episodes: not now.
-          if (!moved) await _streamNewEpisodes(podcast.id, now);
+          if (!moved) await _playlistNewEpisodes(podcast.id, now);
           return moved ? RefreshOutcome.moved : RefreshOutcome.updated;
       }
     } catch (e) {
@@ -1049,22 +1049,19 @@ class PodcastRepository {
         );
   }
 
-  /// Without auto-download, the episodes the refresh at [now] fetched go into
-  /// the podcast's target playlist and are streamed (user wish 2026-10-10).
+  /// The episodes the refresh at [now] fetched go into the podcast's target
+  /// playlist (user wish 2026-10-10), whether they are downloaded or not:
+  /// the auto-download limit is none for the playlist (bug 2026-12-26).
   /// Once, on arrival: one removed by hand does not come back. Only the
   /// themes selected for auto-download; episodes just marked as played by
   /// "Neue automatisch als gespielt markieren" stay out.
-  Future<void> _streamNewEpisodes(int podcastId, DateTime now) async {
+  Future<void> _playlistNewEpisodes(int podcastId, DateTime now) async {
     final playlister = _newEpisodePlaylister;
     if (playlister == null) return;
     final podcast = await (_db.select(
       _db.podcasts,
     )..where((p) => p.id.equals(podcastId))).getSingleOrNull();
-    if (podcast == null ||
-        podcast.autoDownloadMode != AutoDownloadMode.off ||
-        podcast.autoPlaylistId == null) {
-      return;
-    }
+    if (podcast == null || podcast.autoPlaylistId == null) return;
     final themes = autoDownloadThemesOf(podcast);
     if (themes != null && themes.isEmpty) return;
     final episodes =

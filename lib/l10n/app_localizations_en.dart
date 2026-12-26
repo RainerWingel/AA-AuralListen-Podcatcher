@@ -548,7 +548,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoDownloadPlaylistHint =>
-      'Without auto-download, new episodes are only queued and streamed. Episodes you download yourself are added too. If the playlist was deleted, the app creates it again next time.';
+      'Every new episode is added right away. Until it is downloaded, it is streamed. Episodes you download yourself are added too. If the playlist was deleted, the app creates it again next time.';
 
   @override
   String get episodeCounter => 'Episode number on the cover';

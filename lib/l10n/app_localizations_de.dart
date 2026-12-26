@@ -549,7 +549,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoDownloadPlaylistHint =>
-      'Ohne Auto-Download werden neue Folgen nur eingereiht und gestreamt. Auch von Hand heruntergeladene Folgen kommen in die Playlist. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.';
+      'Jede neue Folge kommt sofort in die Playlist. Solange sie nicht heruntergeladen ist, wird sie gestreamt. Auch von Hand heruntergeladene Folgen kommen in die Playlist. Wurde die Playlist gelöscht, legt die App sie beim nächsten Mal wieder an.';
 
   @override
   String get episodeCounter => 'Folgennummer am Cover';

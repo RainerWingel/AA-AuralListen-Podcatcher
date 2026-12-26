@@ -150,6 +150,11 @@ class Episodes extends Table {
   /// Start (docs/ui-ux.md).
   BoolColumn get finishedListening =>
       boolean().withDefault(const Constant(false))();
+
+  /// Was put into the podcast's target playlist once (v33). A later
+  /// auto-download does not add it again if it was removed by hand.
+  BoolColumn get playlistOffered =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get addedAt => dateTime()();
 
   @override

@@ -537,10 +537,10 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
               podcast.autoDownloadMode == AutoDownloadMode.wifiOnly ||
               episode.isVideo,
         );
-        // Optional per podcast: also append it to a playlist (skipped if it
-        // is there already).
-        if (await _targetPlaylist(podcast) case final playlistId?) {
-          await _playlists?.add(playlistId, episode.id);
+        // Optional per podcast: older episodes join the playlist now; new
+        // ones did on arrival and stay out if removed by hand since.
+        if (!episode.playlistOffered) {
+          await addNewToPlaylist(podcast, [episode.id]);
         }
         queued++;
         missing--;
@@ -549,12 +549,17 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
     return queued;
   }
 
-  /// Streaming instead of downloading: episodes a refresh just fetched go to
-  /// the podcast's target playlist, no download (user wish 2026-10-10).
+  /// Appends episodes to the podcast's target playlist, if it has one, and
+  /// remembers that ([Episodes.playlistOffered]). Those a refresh just fetched
+  /// come here without a download (user wish 2026-10-10).
   @override
   Future<void> addNewToPlaylist(Podcast podcast, List<int> episodeIds) async {
     if (await _targetPlaylist(podcast) case final playlistId?) {
-      await _playlists?.addAll(playlistId, episodeIds);
+      await _db.transaction(() async {
+        await _playlists?.addAll(playlistId, episodeIds);
+        await (_db.update(_db.episodes)..where((e) => e.id.isIn(episodeIds)))
+            .write(const EpisodesCompanion(playlistOffered: Value(true)));
+      });
     }
   }
 

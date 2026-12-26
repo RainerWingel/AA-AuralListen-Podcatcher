@@ -151,7 +151,7 @@
   "autoDownloadMaxHint": "New episodes are downloaded until this many unplayed ones are on the phone. Nothing is deleted by this.",
   "autoDownloadPlaylist": "Add new episodes to playlist",
   "autoDownloadPlaylistNone": "None",
-  "autoDownloadPlaylistHint": "Without auto-download, new episodes are only queued and streamed. Episodes you download yourself are added too. If the playlist was deleted, the app creates it again next time.",
+  "autoDownloadPlaylistHint": "Every new episode is added right away. Until it is downloaded, it is streamed. Episodes you download yourself are added too. If the playlist was deleted, the app creates it again next time.",
   "episodeCounter": "Episode number on the cover",
   "episodeCounterHint": "A narrow strip on the left edge of the covers in episode lists.",
   "episodeNumbering": "Numbering",

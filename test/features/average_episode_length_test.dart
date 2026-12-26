@@ -14,6 +14,7 @@ void main() {
     positionMs: 0,
     status: EpisodeStatus.newEpisode,
     finishedListening: false,
+    playlistOffered: false,
     addedAt: DateTime.utc(2026),
   );
 

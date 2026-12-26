@@ -83,7 +83,8 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
   herunterladen" lädt Video-Folgen nur über WLAN (Satz im Bestätigungsdialog); Audio unverändert sofort. Dateiendung aus dem
   MIME-Typ (`mp4`, `m4v`, `mov`, `webm`); 96-h-Regel und Speicherlimit gelten unverändert.
 - **Ziel-Playlist** (optional pro Podcast, „Neue Folgen zur Playlist hinzufügen"; Benutzerwunsch 2026-09-30): jede
-  automatisch eingereihte Folge wird auch ans Ende dieser Playlist gehängt (schon enthalten → übersprungen). Umbenannt →
+  **neue** Folge kommt beim Refresh sofort ans Ende dieser Playlist, ob sie geladen wird oder nicht (siehe nächster
+  Punkt); **ältere** Folgen (z. B. vom Abonnieren) erst, wenn Auto-Download sie lädt. Umbenannt →
   Name wird nachgeführt; gelöscht → beim nächsten Auto-Download unter dem gespeicherten Namen neu angelegt
   (`DownloadService._targetPlaylist`) – **einmal**, auch wenn mehrere Podcasts darauf zeigten: Alle Podcasts mit der alten
   ID zeigen danach auf die neue; gibt es schon eine Playlist mit genau dem Namen, wird sie wiederverwendet. Aufrufe laufen
@@ -91,13 +92,16 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
   **Von Hand** (GitHub-Issue 32, 2026-12-21): „Herunterladen" im Folgen-Menü hängt die Folge ebenfalls an die
   Ziel-Playlist (`DownloadService.downloadByHand`), egal ob Auto-Download an oder aus ist; die Themen-Auswahl gilt.
   Nicht bei „Erneut herunterladen", im Menü innerhalb einer Playlist, bei „Alles herunterladen" und beim Download-Tipp des Players.
-- **Nur streamen** (Benutzerwunsch 2026-10-10): Ist Auto-Download **Aus** und eine Ziel-Playlist gewählt, hängt der
-  Refresh die neu hinzugekommenen Folgen (`addedAt` = Abruf, Status `neu`) **einmalig** ans Ende der Playlist – ohne
-  Download, ohne Budget (`PodcastRepository._streamNewEpisodes` → `DownloadService.addNewToPlaylist`, älteste zuerst).
+- **Neue Folgen sofort in die Playlist** (Benutzerwunsch 2026-10-10 für Auto-Download **Aus**; seit 2026-12-26 in jedem
+  Modus): Der Refresh hängt die neu hinzugekommenen Folgen (`addedAt` = Abruf, Status `neu`) **einmalig** ans Ende der
+  Playlist – ohne Download, ohne Budget (`PodcastRepository._playlistNewEpisodes` → `DownloadService.addNewToPlaylist`,
+  älteste zuerst). Die Anzahl N und das Speicherlimit begrenzen nur die Downloads; vorher fehlte bei N = 3 die vierte
+  Folge in der Playlist. Noch nicht geladene Folgen werden gestreamt, auch bei „Nur WLAN" (also evtl. über Mobilfunk).
   Der Themen-Filter gilt auch hier (leere Auswahl = nichts); der Erst-Import beim Abonnieren, verschobene Feeds und
   Folgen, die „Neue als gespielt markieren" schon erfasst hat, zählen nicht. Von Hand entfernte Folgen kommen nicht
   wieder (kein Auffüllen auf N). Ältere Folgen: langes Drücken auf den Podcast bzw. das Thema („… in Playlist").
-  Ist Auto-Download an, bleibt es beim Verhalten oben.
+  `episodes.playlistOffered` (v33) merkt sich, dass eine Folge schon eingereiht war: Wird sie später automatisch geladen,
+  kommt sie nicht noch einmal hinein.
 - Manuelle Downloads (langes Drücken → „Herunterladen") laufen über jedes Netz.
 - **Vorläufige Podcasts** (`podcasts.provisional`) werden nie heruntergeladen – weder automatisch noch von Hand
   (`DownloadService.download` lehnt ab); erst nach „Abonnieren".

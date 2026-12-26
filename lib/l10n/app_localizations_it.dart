@@ -549,7 +549,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get autoDownloadPlaylistHint =>
-      'Senza download automatico, i nuovi episodi vengono solo aggiunti e ascoltati in streaming. Anche gli episodi che scarichi a mano vengono aggiunti. Se la playlist è stata eliminata, l’app la ricrea la volta successiva.';
+      'Ogni nuovo episodio viene aggiunto subito. Finché non è scaricato, viene ascoltato in streaming. Anche gli episodi che scarichi a mano vengono aggiunti. Se la playlist è stata eliminata, l’app la ricrea la volta successiva.';
 
   @override
   String get episodeCounter => 'Numero dell’episodio sulla copertina';
