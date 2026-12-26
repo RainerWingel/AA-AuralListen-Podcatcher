@@ -180,7 +180,8 @@ Code: `PodcastAudioHandler` (Abschnitt „hang detection"), Infobox in `AppShell
     Wiederholungen wie oben · Server antwortet normal → mitten in der Wiedergabe ein Aussetzer (wiederholen); beim
     Laden noch ein Versuch, scheitert der auch → **Format nicht abspielbar** (z. B. Server liefert Text statt Audio –
     ExoPlayer meldet das als Quellen-, nicht als Decoder-Fehler).
-  - Antippen ohne Netz → Infobox „nicht geladen werden …", keine automatischen Wiederholungen.
+  - Antippen ohne Netz → Infobox „nicht geladen werden …", keine automatischen Wiederholungen. Wollte dagegen die
+    Playlist selbst weiterspielen, kommt ihre nächste heruntergeladene Folge (`playlists.md`).
   - Geprüft im Emulator mit einem lokalen Test-Feed (404-Folge, Text-statt-Audio-Folge).
 - Infoboxen: Jede Meldung ist ein eigenes Objekt (`PlaybackProblemNotice`), sonst zeigte ein Provider die gleiche
   Meldung beim zweiten Mal nicht mehr an.

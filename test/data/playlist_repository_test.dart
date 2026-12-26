@@ -284,7 +284,7 @@ void main() {
       // The same when it was then heard from elsewhere.
       await playback.markUnplayed(a);
       clock = clock.add(const Duration(days: 1));
-      await playback.markFinished(a);
+      await playback.markFinished(a, keepInPlaylist: true);
       expect(await clean(), 0);
       clock = clock.add(const Duration(minutes: 5));
       expect(await clean(), 1);

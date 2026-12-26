@@ -1846,6 +1846,102 @@ void main() {
       expect(problems, isEmpty);
     });
 
+    group('no network: the playlist goes on with a downloaded one', () {
+      late List<int> ids;
+      late int list;
+      late Set<int> onDevice;
+
+      setUp(() async {
+        await handler.dispose();
+        engine = FakePlayerEngine();
+        onDevice = {};
+        handler = PodcastAudioHandler(
+          engine: engine,
+          playback: PlaybackRepository(db, () => now),
+          settings: settings,
+          playlists: playlists,
+          localAudioFile: (id) async =>
+              onDevice.contains(id) ? File('/data/episodes/$id.mp3') : null,
+          checkStream: (_) async => serverSays,
+        );
+        problems = [];
+        handler.problems.listen(problems.add);
+        list = (await db.select(db.playlists).getSingle()).id;
+        ids = [
+          episodeId,
+          for (final guid in ['2', '3', '4']) await addEpisode(guid),
+        ];
+        await playlists.addAll(list, ids);
+        await handler.playEpisode(ids[0], playlistId: list);
+      });
+
+      test('at the end of an episode; the skipped ones stay', () async {
+        onDevice = {ids[3]};
+        engine
+          ..failNextLoads = 1
+          ..complete();
+        await pumpEventQueue();
+        expect(handler.currentEpisodeId, ids[3]);
+        expect(handler.activePlaylistId, list);
+        expect(handler.playbackState.value.playing, isTrue);
+        expect(problems, [PlaybackProblem.skippedOffline]);
+        expect((await episode(ids[1])).status, EpisodeStatus.newEpisode);
+        expect([
+          for (final e in await playlists.entries(list)) e.episode.id,
+        ], containsAll(ids.sublist(1)));
+      });
+
+      test('also with ⏭; an episode already heard does not count', () async {
+        onDevice = {ids[2], ids[3]};
+        await PlaybackRepository(
+          db,
+          () => now,
+        ).markPlayed(ids[2], keepInPlaylists: true);
+        engine.failNextLoads = 1;
+        await handler.skipToNext();
+        await pumpEventQueue();
+        expect(handler.currentEpisodeId, ids[3]);
+      });
+
+      test('nothing downloaded: stops with the message', () async {
+        engine
+          ..failLoads = true
+          ..complete();
+        await pumpEventQueue();
+        expect(handler.currentEpisodeId, ids[1]);
+        expect(handler.playbackState.value.playing, isFalse);
+        expect(problems, [PlaybackProblem.loadFailed]);
+      });
+
+      test('an episode tapped by the user is never skipped', () async {
+        onDevice = {ids[3]};
+        engine.failNextLoads = 1;
+        await handler.playEpisode(ids[1], playlistId: list);
+        await pumpEventQueue();
+        expect(handler.currentEpisodeId, ids[1]);
+        expect(problems, [PlaybackProblem.loadFailed]);
+        // Neither after an automatic start that failed: Play means this one.
+        onDevice = {};
+        engine.failLoads = true;
+        await handler.skipToNext();
+        onDevice = {ids[3]};
+        await handler.play();
+        await pumpEventQueue();
+        expect(handler.currentEpisodeId, ids[2]);
+      });
+
+      test('gone at the provider: stops as before', () async {
+        onDevice = {ids[3]};
+        serverSays = StreamCheck.gone;
+        engine
+          ..failNextLoads = 1
+          ..complete();
+        await pumpEventQueue();
+        expect(handler.currentEpisodeId, ids[1]);
+        expect(problems, [PlaybackProblem.episodeGone]);
+      });
+    });
+
     test('no network when tapping Play: network message', () async {
       engine.failLoads = true;
       await handler.playEpisode(episodeId);
@@ -2617,14 +2713,33 @@ void main() {
       expect((await episode()).status, EpisodeStatus.played);
     });
 
-    test('played to the end without active playlist: stays in all', () async {
-      // Only offered (started elsewhere, not tapped).
+    test('played to the end without active playlist: leaves all', () async {
+      final other = await playlists.create('Unterwegs');
+      await playlists.add(other, episodeId);
+      await handler.playEpisode(episodeId);
+      engine.complete();
+      await pumpEventQueue();
+      expect(await itemsOf(playlistId), [ep2, ep3]);
+      expect(await itemsOf(other), isEmpty);
+      expect((await episode()).status, EpisodeStatus.played);
+    });
+
+    test('heard from Start: finished in its playlist, also when the offered '
+        'playlist is tapped after the end', () async {
+      await settings.remove(SettingsKeys.removeFinished); // 5 minutes
+      Future<DateTime?> mark() async => (await (db.select(
+        db.playlistItems,
+      )..where((i) => i.episodeId.equals(episodeId))).getSingle()).finishedAt;
       await handler.playEpisode(episodeId);
       expect(handler.suggestedPlaylistId, playlistId);
       engine.complete();
       await pumpEventQueue();
       expect(await itemsOf(playlistId), [episodeId, ep2, ep3]);
-      expect((await episode()).status, EpisodeStatus.played);
+      expect(await mark(), isNotNull);
+
+      await handler.continueWithSuggestedPlaylist();
+      expect(handler.activePlaylistId, playlistId);
+      expect(await mark(), isNotNull);
     });
 
     test('marked played by hand: leaves ALL playlists', () async {

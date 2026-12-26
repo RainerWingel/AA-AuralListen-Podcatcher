@@ -1259,6 +1259,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить выпуск. Проверьте подключение к интернету.';
 
   @override
+  String get playbackSkippedOffline =>
+      'Нет соединения — воспроизводится следующий скачанный выпуск.';
+
+  @override
   String get playbackStalled =>
       'Воспроизведение зависло и поставлено на паузу. Позиция сохранена — проверьте подключение.';
 

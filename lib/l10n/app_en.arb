@@ -335,6 +335,7 @@
   "backgroundPlaybackRestricted": "Battery optimization is on: Android may stop playback while the screen is off. Tap to open the app settings → Battery → “Unrestricted”.",
   "unplayedCount": "{count, plural, =1{1 unplayed episode} other{{count} unplayed episodes}}",
   "playbackLoadFailed": "The episode could not be loaded. Please check your internet connection.",
+  "playbackSkippedOffline": "No connection – continuing with the next downloaded episode.",
   "playbackStalled": "Playback got stuck and was paused. The position is saved – please check your connection.",
   "sleepTimer": "Sleep timer",
   "sleepTimerOff": "Off",

@@ -356,7 +356,8 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     final suggested = _suggestedPlaylistId;
     if (id == null || suggested == null) return;
     _suggestedPlaylistId = null;
-    await _setActivePlaylist(id, suggested);
+    // Tapped after its end: it stays finished there until it plays again.
+    await _setActivePlaylist(id, suggested, starting: _loaded);
     mediaItem.add(_withPlaylist(mediaItem.value));
     _broadcastState();
   }
@@ -790,7 +791,40 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToNext() async {
     final next = await _nextInPlaylist();
-    if (next != null) await playEpisode(next, playlistId: _activePlaylistId);
+    if (next != null) await _advanceTo(next);
+  }
+
+  /// The episode the active playlist is going on to, while it is started.
+  int? _advancingTo;
+
+  /// Goes on in the active playlist (end of an episode or ⏭). If [next]
+  /// cannot be loaded, the next downloaded one plays instead
+  /// ([_handleFailure]) – unlike an episode the user tapped.
+  Future<void> _advanceTo(int next) async {
+    _advancingTo = next;
+    try {
+      await playEpisode(next, playlistId: _activePlaylistId);
+    } finally {
+      if (_advancingTo == next) _advancingTo = null;
+    }
+  }
+
+  /// The next unplayed episode of the active playlist that is on the device.
+  Future<int?> _nextDownloadedInPlaylist() async {
+    final playlistId = _activePlaylistId;
+    final current = _episodeId;
+    final playlists = _playlists;
+    if (playlistId == null || current == null || playlists == null) return null;
+    var position = await playlists.positionOf(playlistId, current);
+    while (position != null) {
+      final next = await playlists.nextAfter(playlistId, position);
+      if (next == null) return null;
+      if (await _localAudioFile?.call(next.episodeId) != null) {
+        return next.episodeId;
+      }
+      position = next.position;
+    }
+    return null;
   }
 
   /// ⏮ in the full player's playlist row and the Bluetooth "back" key: the
@@ -1219,7 +1253,12 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     return ids != null && ids.length == 1 ? ids.single : null;
   }
 
-  Future<void> _setActivePlaylist(int episodeId, int? playlistId) async {
+  /// [starting]: [episodeId] starts to play from [playlistId] now.
+  Future<void> _setActivePlaylist(
+    int episodeId,
+    int? playlistId, {
+    bool starting = true,
+  }) async {
     final position = playlistId == null
         ? null
         : await _playlists?.positionOf(playlistId, episodeId);
@@ -1231,7 +1270,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       _activePlaylistId = playlistId;
       _playlistPosition = position;
       // Started (again) from there: no longer a finished item.
-      await _playlists?.clearFinished(playlistId, episodeId);
+      if (starting) await _playlists?.clearFinished(playlistId, episodeId);
       // "Resume" in the playlist continues with this episode.
       await _playlists?.setLastEpisode(playlistId, episodeId);
       await _settings.set(
@@ -1726,7 +1765,7 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       if (sleepAtEnd) {
         _applySleepTimer(const SleepTimerOff());
       } else if (next != null) {
-        await playEpisode(next, playlistId: _activePlaylistId);
+        await _advanceTo(next);
         return;
       }
       // Stays the shown episode: follow its playlists again.
@@ -2042,10 +2081,12 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Reacts to a failed load or playback error by its cause:
   /// broken download → delete it and stream; episode gone / unplayable
-  /// format → stop and say so; network → retry per [retry].
+  /// format → stop and say so; network → retry per [retry], or, while the
+  /// playlist goes on by itself, its next downloaded episode.
   Future<void> _handleFailure(Object error, _Retry retry) async {
     final id = _episodeId;
     if (id == null) return;
+    final intent = _playIntent;
     final kind = error is EngineException ? error.kind : EngineErrorKind.other;
     switch (await _classify(kind, midPlayback: retry == _Retry.now)) {
       case _Failure.brokenDownload:
@@ -2065,7 +2106,17 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
       case _Failure.network:
         switch (retry) {
           case _Retry.none:
-            _emitProblem(PlaybackProblem.loadFailed);
+            final next = _advancingTo == id
+                ? await _nextDownloadedInPlaylist()
+                : null;
+            // Paused or another episode chosen meanwhile: that one counts.
+            if (intent != _playIntent) return;
+            if (next == null) {
+              _emitProblem(PlaybackProblem.loadFailed);
+            } else {
+              _emitProblem(PlaybackProblem.skippedOffline);
+              await _advanceTo(next);
+            }
           case _Retry.now:
             await _recover();
           case _Retry.later:
@@ -2254,6 +2305,10 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
 enum PlaybackProblem {
   /// The episode could not be loaded (no network, server error).
   loadFailed,
+
+  /// The playlist could not load its next episode (no network) and went on
+  /// with the next downloaded one.
+  skippedOffline,
 
   /// Playback hung and reloading did not help.
   stalled,

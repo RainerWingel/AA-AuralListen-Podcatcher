@@ -335,6 +335,7 @@
   "backgroundPlaybackRestricted": "L’ottimizzazione della batteria è attiva: Android può interrompere la riproduzione a schermo spento. Tocca per aprire le impostazioni dell’app → Batteria → “Senza limitazioni”.",
   "unplayedCount": "{count, plural, =1{1 episodio non ascoltato} other{{count} episodi non ascoltati}}",
   "playbackLoadFailed": "Impossibile caricare l’episodio. Controlla la connessione a internet.",
+  "playbackSkippedOffline": "Nessuna connessione – si continua con il prossimo episodio scaricato.",
   "playbackStalled": "La riproduzione si è bloccata ed è stata messa in pausa. La posizione è salvata – controlla la connessione.",
   "sleepTimer": "Timer di spegnimento",
   "sleepTimerOff": "Disattivato",

@@ -335,6 +335,7 @@
   "backgroundPlaybackRestricted": "L’optimisation de la batterie est active : Android peut arrêter la lecture écran éteint. Touchez pour ouvrir les réglages de l’application → Batterie → « Non restreinte ».",
   "unplayedCount": "{count, plural, =1{1 épisode non écouté} other{{count} épisodes non écoutés}}",
   "playbackLoadFailed": "L’épisode n’a pas pu être chargé. Vérifiez votre connexion Internet.",
+  "playbackSkippedOffline": "Pas de connexion – on continue avec le prochain épisode téléchargé.",
   "playbackStalled": "La lecture s’est bloquée et a été mise en pause. La position est enregistrée – vérifiez votre connexion.",
   "sleepTimer": "Minuteur de mise en veille",
   "sleepTimerOff": "Désactivé",

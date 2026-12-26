@@ -548,7 +548,16 @@ class DownloadService implements PodcastFilesCleaner, NewEpisodePlaylister {
                   (e) =>
                       e.podcastId.equals(podcast.id) &
                       inThemes(e.theme) &
-                      e.status.equalsValue(EpisodeStatus.newEpisode) &
+                      // Started ones only if they wait in the target playlist
+                      // (user wish 2026-12-26).
+                      (e.status.equalsValue(EpisodeStatus.newEpisode) |
+                          (podcast.autoPlaylistId == null
+                              ? const Constant(false)
+                              : e.status.equalsValue(EpisodeStatus.inProgress) &
+                                    _positionIn(
+                                      podcast.autoPlaylistId!,
+                                      e.id,
+                                    ).isNotNull())) &
                       e.downloadDeclined.equals(false) &
                       // No download yet – or a failed one that is tried
                       // again (up to maxAutoAttempts failures).

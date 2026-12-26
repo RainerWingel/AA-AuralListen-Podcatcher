@@ -1246,6 +1246,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile caricare l’episodio. Controlla la connessione a internet.';
 
   @override
+  String get playbackSkippedOffline =>
+      'Nessuna connessione – si continua con il prossimo episodio scaricato.';
+
+  @override
   String get playbackStalled =>
       'La riproduzione si è bloccata ed è stata messa in pausa. La posizione è salvata – controlla la connessione.';
 

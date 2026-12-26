@@ -597,6 +597,46 @@ void main() {
       expect(await service.autoDownload(), 1);
     });
 
+    test('a started episode only if it waits in the target playlist', () async {
+      final playlists = PlaylistRepository(db, () => now);
+      final target = await playlists.create('Morgens');
+      final podcast = await autoPodcast('a');
+      final started = await addEpisode(
+        '1',
+        podcast: podcast,
+        status: EpisodeStatus.inProgress,
+      );
+      expect(await service.autoDownload(), 0);
+      // In another playlist: no.
+      await playlists.add(await playlists.create('Andere'), started);
+      await (db.update(db.podcasts)..where((p) => p.id.equals(podcast))).write(
+        PodcastsCompanion(
+          autoPlaylistId: Value(target),
+          autoPlaylistName: const Value('Morgens'),
+        ),
+      );
+      expect(await service.autoDownload(), 0);
+
+      await playlists.add(target, started);
+      expect(await service.autoDownload(), 1);
+      expect(engine.active.keys, [started]);
+    });
+
+    test('heard outside its playlist: the download goes after 96 h', () async {
+      final playlists = PlaylistRepository(db, () => now);
+      final list = await playlists.create('Morgens');
+      final id = await addEpisode('1');
+      await playlists.add(list, id);
+      await downloaded(id);
+      await PlaybackRepository(
+        db,
+        () => now,
+      ).markFinished(id, keepInPlaylist: true);
+      now = now.add(DownloadService.deletePlayedAfter);
+      await service.runMaintenance();
+      expect(await row(id), isNull);
+    });
+
     test('first downloads join the target playlist oldest first', () async {
       final playlists = PlaylistRepository(db, () => now);
       final target = await playlists.create('Morgens');

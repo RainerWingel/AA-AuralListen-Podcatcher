@@ -321,6 +321,7 @@ class CarBrowser {
     PlaybackProblem.stalled ||
     PlaybackProblem.episodeGone ||
     PlaybackProblem.unsupportedFormat => true,
+    PlaybackProblem.skippedOffline ||
     PlaybackProblem.brokenDownload ||
     PlaybackProblem.streamChanged ||
     PlaybackProblem.streamVaries => false,
@@ -331,6 +332,7 @@ class CarBrowser {
     final l10n = await _l10n();
     return switch (problem) {
       PlaybackProblem.loadFailed => l10n.playbackLoadFailed,
+      PlaybackProblem.skippedOffline => l10n.playbackSkippedOffline,
       PlaybackProblem.stalled => l10n.playbackStalled,
       PlaybackProblem.brokenDownload => l10n.playbackBrokenDownload,
       PlaybackProblem.episodeGone => l10n.playbackEpisodeGone,

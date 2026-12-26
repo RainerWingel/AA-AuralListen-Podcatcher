@@ -108,11 +108,19 @@ gelesen, die neue Reihenfolge gilt also sofort.
   Hänger-Erkennung, Bug 2026-11-08).
   1. Folge wird als **gespielt** markiert (`playedAt` gesetzt).
   2. Folge wird **nur aus der aktiven Playlist entfernt** (der mit ⏭; Benutzerwunsch 2026-10-03, vorher aus allen) und
-     bleibt in allen anderen. Ohne aktive Playlist (auch wenn eine nur angeboten war) bleibt sie überall.
+     bleibt in allen anderen. **Ohne aktive Playlist** (über „Start" u. a. gehört, auch wenn eine nur angeboten war)
+     verlässt sie **alle** Playlists, wie beim Gespielt-Markieren von Hand (Benutzerwunsch 2026-12-26; vorher blieb sie
+     überall, für immer, samt Download). „Entfernen" folgt jeweils der Einstellung unten (Standard: nach 5 Minuten).
   3. Die **nächste Folge derselben Playlist startet automatisch**.
 - Die „nächste Folge" wird **erst in diesem Moment aus der DB gelesen** – kein Schnappschuss beim Start.
   Dadurch wird eine Folge, die während der Wiedergabe hinzugefügt wurde, automatisch mitgespielt.
 - Ist die Playlist leer, stoppt die Wiedergabe.
+- **Nächste Folge lädt nicht (kein Netz, Serverfehler)** (Benutzerwunsch 2026-12-26): Beim automatischen Weiterspielen
+  und bei ⏭ startet die nächste ungespielte **heruntergeladene** Folge dahinter (`_advanceTo`,
+  `_nextDownloadedInPlaylist`), Infobox „Keine Verbindung – weiter mit der nächsten heruntergeladenen Folge."
+  (`PlaybackProblem.skippedOffline`). Die übersprungenen bleiben ungespielt in der Playlist. Keine heruntergeladen →
+  Stopp mit der bekannten Meldung. Eine **angetippte** Folge wird nie übersprungen, ebenso wenig eine, die beim Anbieter
+  weg ist (404) oder mitten in der Wiedergabe die Verbindung verliert (dort die Wiederholungen aus `playback.md`).
 - Wird eine Folge **außerhalb** einer Playlist gestartet (Start, Podcast-Seite, Downloads, Lesezeichen) und steht sie in
   **genau einer** Playlist, wird diese Playlist nur **angeboten** (Benutzerwunsch 2026-10-03, ersetzt die Regel vom
   2026-09-30 „gilt automatisch als aus der Playlist gespielt"): Zeile „Aus Playlist „X““ im Player **halbtransparent

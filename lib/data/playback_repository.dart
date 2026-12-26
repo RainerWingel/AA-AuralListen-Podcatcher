@@ -110,9 +110,11 @@ class PlaybackRepository {
   }
 
   /// Played to the end: leaves only [playlistId] – the playlist it was
-  /// played from – and stays in all others (user wish 2026-10-03). Without
-  /// an active playlist it stays everywhere. [keepInPlaylist] (setting
-  /// "after 5 minutes" / "never"): marked as finished there instead.
+  /// played from – and stays in all others (user wish 2026-10-03). Heard
+  /// without a playlist it leaves all of them, like [markPlayed]: it would
+  /// stay as played for good and keep its download (user wish 2026-12-26).
+  /// [keepInPlaylist] (setting "after 5 minutes" / "never"): marked as
+  /// finished there instead.
   Future<void> markFinished(
     int episodeId, {
     int? playlistId,
@@ -124,13 +126,15 @@ class PlaybackRepository {
       episodeId,
       const EpisodesCompanion(finishedListening: Value(true)),
     );
+    if (playlistId == null) {
+      return _leavePlaylists([episodeId], keep: keepInPlaylist);
+    }
     final item = _db.playlistItems;
     // Finished there before and heard again: that time starts anew.
     await (_db.update(item)..where(
           (i) => i.episodeId.equals(episodeId) & i.finishedAt.isNotNull(),
         ))
         .write(PlaylistItemsCompanion(finishedAt: Value(_clock())));
-    if (playlistId == null) return;
     Expression<bool> where($PlaylistItemsTable i) =>
         i.episodeId.equals(episodeId) & i.playlistId.equals(playlistId);
     if (keepInPlaylist) {

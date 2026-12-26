@@ -2124,6 +2124,12 @@ abstract class AppLocalizations {
   /// **'Die Folge konnte nicht geladen werden. Bitte Internetverbindung prüfen.'**
   String get playbackLoadFailed;
 
+  /// No description provided for @playbackSkippedOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung – weiter mit der nächsten heruntergeladenen Folge.'**
+  String get playbackSkippedOffline;
+
   /// No description provided for @playbackStalled.
   ///
   /// In de, this message translates to:

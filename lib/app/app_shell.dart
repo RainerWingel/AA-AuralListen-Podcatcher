@@ -45,6 +45,7 @@ class AppShell extends ConsumerWidget {
         ScaffoldMessenger.of(context),
         switch (problem) {
           PlaybackProblem.loadFailed => l10n.playbackLoadFailed,
+          PlaybackProblem.skippedOffline => l10n.playbackSkippedOffline,
           PlaybackProblem.stalled => l10n.playbackStalled,
           PlaybackProblem.brokenDownload => l10n.playbackBrokenDownload,
           PlaybackProblem.episodeGone => l10n.playbackEpisodeGone,

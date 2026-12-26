@@ -772,6 +772,7 @@
     }
   },
   "playbackLoadFailed": "Die Folge konnte nicht geladen werden. Bitte Internetverbindung prüfen.",
+  "playbackSkippedOffline": "Keine Verbindung – weiter mit der nächsten heruntergeladenen Folge.",
   "playbackStalled": "Die Wiedergabe hing und wurde angehalten. Position ist gespeichert – bitte Verbindung prüfen.",
   "sleepTimer": "Sleep-Timer",
   "sleepTimerOff": "Aus",

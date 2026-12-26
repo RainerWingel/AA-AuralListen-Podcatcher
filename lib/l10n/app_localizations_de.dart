@@ -1240,6 +1240,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Folge konnte nicht geladen werden. Bitte Internetverbindung prüfen.';
 
   @override
+  String get playbackSkippedOffline =>
+      'Keine Verbindung – weiter mit der nächsten heruntergeladenen Folge.';
+
+  @override
   String get playbackStalled =>
       'Die Wiedergabe hing und wurde angehalten. Position ist gespeichert – bitte Verbindung prüfen.';
 

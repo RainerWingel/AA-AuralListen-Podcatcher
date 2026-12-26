@@ -341,6 +341,12 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-26 · **14 Logikfehler nach Durchsicht der ganzen App behoben** (Benutzer: „alle 14") · Regeln stehen in den
   Themen-Dateien („Bug 2026-12-26"). Zwei Merker an der Folge (v34) statt abgeleiteter Regeln: Ob ein fehlender
   Download gelöscht oder nie geladen wurde und ob eine Länge vom Feed stammt, lässt sich später nicht mehr erkennen.
-  „Als Nächstes spielen" macht Gespieltes wieder neu statt eines Sonderfalls je Playlist-Eintrag. **Offen** (dem
-  Benutzer vorgelegt, nicht beauftragt): woanders gehörte Folgen bleiben in der Playlist und behalten ihren Download;
-  ohne Netz springt die Playlist nicht zur nächsten geladenen; angefangene Folgen lädt Auto-Download nicht.
+  „Als Nächstes spielen" macht Gespieltes wieder neu statt eines Sonderfalls je Playlist-Eintrag. Drei Fälle, die
+  damals so gewollt waren, hat der Benutzer danach geändert (nächster Eintrag).
+- 2026-12-26 · **Folgen der vollen Ziel-Playlist** (Benutzer: „alle drei") · Seit jede neue Folge sofort in der Playlist
+  liegt, passten drei alte Regeln nicht mehr: (1) Ohne aktive Playlist zu Ende gehört → verlässt alle Playlists
+  (ändert den Eintrag vom 2026-10-03; aus einer Playlist gehört bleibt sie weiter in den **anderen**). (2) Lädt beim
+  Weiterspielen die nächste Folge nicht, kommt die nächste heruntergeladene – mit Infobox, damit nichts unbemerkt
+  übersprungen wird. (3) Auto-Download lädt auch angefangene Folgen, aber nur aus der Ziel-Playlist: Woanders
+  Angespieltes will man oft gar nicht zu Ende hören. Altbestand (früher woanders gehört, noch in der Playlist) wird
+  nicht nachträglich markiert, weil er sich nicht von absichtlich Hinzugefügtem unterscheiden lässt.
