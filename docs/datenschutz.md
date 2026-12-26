@@ -10,7 +10,7 @@ permalink: /datenschutz/
 **App:** AA-AuralListen Podcatcher (Android, Paketname `io.github.rainerwingel.aurallisten`)
 **Entwickler:** Artem A. · Kontakt: über die
 [Issues des GitHub-Projekts](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Stand:** 2. Dezember 2026
+**Stand:** 26. Dezember 2026
 
 ## Kurz gesagt
 
@@ -27,6 +27,7 @@ deinem Gerät.
 - Namen, Rollen, Foto- und Web-Adressen der Moderatoren und Gäste, wenn der Podcast sie in seinem Feed nennt
   (Podcasting-2.0-Angabe `podcast:person`) – sie stammen vom Podcast-Anbieter, nicht von dir, und liegen in derselben
   Datenbank; ihre Fotos im Cover-Zwischenspeicher.
+- Zeitpunkt, Dauer und Ergebnis der letzten 40 Suchen im Hintergrund, falls du sie eingeschaltet hast.
 - Ein kleines Fehlerprotokoll (höchstens 256 KB) mit technischen Fehlermeldungen der App, z. B. wenn ein Feed nicht
   geladen werden konnte – auch darin können Adressen von Feeds stehen. Es wird nie automatisch übertragen.
 
@@ -41,7 +42,8 @@ Deinstallieren der App oder über „Daten löschen" in den Android-Einstellunge
 Die App verbindet sich **direkt** mit folgenden Stellen – nie über einen Server des Entwicklers:
 
 - **Server der Podcast-Anbieter**, um Feeds, Folgen, Cover-Bilder und Kapitel zu laden. Welche Server das sind,
-  bestimmst du durch deine Abos.
+  bestimmst du durch deine Abos. Die Feeds werden beim Öffnen der App abgerufen; schaltest du in den Optionen die „Suche im
+  Hintergrund“ ein (Standard: aus), auch in regelmäßigen Abständen bei geschlossener App.
 - **Server mit Personenfotos:** Nennt ein Podcast Moderatoren oder Gäste mit Foto, lädt die App diese Fotos, sobald du
   die Beschreibung einer Folge öffnest. Sie liegen oft auf anderen Servern als der Feed (z. B. einer Webseite der
   Person); welche das sind, bestimmt der Podcast-Anbieter. Tippst du auf eine Person, öffnet der Browser deren Seite.
@@ -76,7 +78,8 @@ Auto und die Spracherkennung ist Google verantwortlich; es gilt die
 - **Internet / Netzwerkstatus** – Feeds und Folgen laden; „nur über WLAN" für Downloads prüfen.
 - **Vordergrunddienst für Medienwiedergabe, Wake-Lock** – Wiedergabe im Hintergrund und bei ausgeschaltetem
   Bildschirm.
-- **Start nach dem Neustart** – angefangene Downloads nach einem Neustart des Geräts fortsetzen.
+- **Start nach dem Neustart** – angefangene Downloads und, falls eingeschaltet, die Suche im Hintergrund nach einem
+  Neustart des Geräts fortsetzen.
 
 Ohne eigene Berechtigung fragt die App beim Abspielen ab, ob das Handy gerade mit Android Auto verbunden ist – nur
 damit der Auto-Sleep-Timer im Auto nicht startet. Diese Information wird weder gespeichert noch weitergegeben.

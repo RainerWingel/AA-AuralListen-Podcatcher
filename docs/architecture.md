@@ -9,7 +9,7 @@
 | HTTP | `http` | HttpClient |
 | RSS/OPML | `xml` + eigener Parser (volle Kontrolle über Namespaces) | XDocument |
 | Audio | `just_audio` + `audio_service` (beide als angepasste Kopie in `third_party/`, `PATCH.md`) | – |
-| Downloads | `background_downloader` | – |
+| Downloads | `background_downloader` (angepasste Kopie in `third_party/`, `PATCH.md`) | – |
 | Dateien | `path_provider`, `file_picker`, `share_plus`, `archive` | System.IO |
 | Bilder | `cached_network_image` mit begrenztem Cache-Manager | – |
 | Routing | `go_router` | – |

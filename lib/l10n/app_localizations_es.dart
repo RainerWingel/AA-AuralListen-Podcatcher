@@ -1752,4 +1752,59 @@ class AppLocalizationsEs extends AppLocalizations {
   String autoSleepOverlapError(String day, String window) {
     return 'Se solapa con el $day ($window). El cambio no se ha aplicado.';
   }
+
+  @override
+  String get backgroundSearch => 'Búsqueda en segundo plano';
+
+  @override
+  String get backgroundSearchOff =>
+      'Desactivada: episodios nuevos solo al abrir la app';
+
+  @override
+  String get backgroundSearchOn => 'Buscar en segundo plano';
+
+  @override
+  String get backgroundSearchIntro =>
+      'Busca episodios nuevos incluso con la app cerrada. Las listas se llenan y la descarga automática baja los episodios según el ajuste de cada podcast.';
+
+  @override
+  String backgroundSearchEvery(int hours) {
+    return 'Cada $hours h';
+  }
+
+  @override
+  String get backgroundSearchDelay =>
+      'Android decide el momento exacto: la búsqueda puede retrasarse y espera mientras la batería esté baja.';
+
+  @override
+  String get backgroundSearchWifi => 'Solo con wifi';
+
+  @override
+  String get backgroundSearchWifiHint =>
+      'Desactivado: también con datos móviles. Para las descargas sigue valiendo el ajuste del podcast.';
+
+  @override
+  String get backgroundSearchRestricted =>
+      'Optimización de batería activa: Android puede retrasar mucho la búsqueda. Toca para abrir los ajustes de la app → Batería → «Sin restricciones».';
+
+  @override
+  String get backgroundSearchRuns => 'Últimas búsquedas';
+
+  @override
+  String get backgroundSearchNoRuns =>
+      'Ninguna todavía. La primera llega como pronto tras el intervalo elegido.';
+
+  @override
+  String backgroundSearchDone(int seconds) {
+    return 'Lista en $seconds s';
+  }
+
+  @override
+  String get backgroundSearchFailed => 'Fallida';
+
+  @override
+  String get backgroundSearchAborted => 'Interrumpida';
+
+  @override
+  String get backgroundSearchRunning => 'En curso …';
 }

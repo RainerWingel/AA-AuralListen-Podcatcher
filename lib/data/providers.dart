@@ -13,6 +13,7 @@ import '../core/app_color.dart';
 import '../core/app_language.dart';
 import '../core/clock.dart';
 import '../core/panel_design.dart';
+import 'background_search.dart';
 import 'backup/backup_service.dart';
 import 'bookmark_repository.dart';
 import 'chapters/chapter_image_store.dart';
@@ -126,6 +127,23 @@ final downloadItemsProvider = StreamProvider.autoDispose<List<DownloadItem>>(
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(databaseProvider)),
+);
+
+/// Optionen → Suche im Hintergrund.
+final backgroundSearchProvider = StreamProvider<BackgroundSearch>(
+  (ref) => ref
+      .watch(settingsRepositoryProvider)
+      .watch(SettingsKeys.backgroundSearch)
+      .map(BackgroundSearch.decode),
+);
+
+/// Android's scheduler for it (fake in tests).
+final backgroundSearchSchedulerProvider = Provider<BackgroundSearchScheduler>(
+  (ref) => const AndroidBackgroundSearchScheduler(),
+);
+
+final backgroundRunsProvider = FutureProvider.autoDispose<List<BackgroundRun>>(
+  (ref) => ref.watch(backgroundSearchSchedulerProvider).runs(),
 );
 
 final playbackRepositoryProvider = Provider<PlaybackRepository>(

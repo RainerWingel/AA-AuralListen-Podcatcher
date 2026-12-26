@@ -60,6 +60,12 @@ class AppShell extends ConsumerWidget {
         },
       );
     });
+    // At the app start and after every change.
+    ref.listen(backgroundSearchProvider, (_, next) {
+      if (next.value case final settings?) {
+        unawaited(ref.read(backgroundSearchSchedulerProvider).apply(settings));
+      }
+    });
     ref.listen(autoSleepStartsProvider, (_, next) {
       final start = next.value;
       if (start == null) return;

@@ -92,7 +92,8 @@ Code: `lib/data/feed/` (`rss_parser.dart`, `feed_fetcher.dart`, `feed_dates.dart
   `Range: bytes=0-0`, max. 5) und übergibt z. B. `https://cre.fm/…`; Redirects im selben Protokoll (oft kurzlebige
   Tracking-Adressen) macht der Downloader selbst. Ohne Netz bleibt die Original-Adresse. Streaming betrifft das nicht.
 - Eingabe-URLs werden normalisiert: `https://` wird ergänzt, `feed://`/`itpc://`/`pcast://` → `https://`.
-- Aktualisierung nur beim App-Start (`main.dart`) und per Pull-to-Refresh, max. 4 Feeds parallel.
+- Aktualisierung beim App-Start (`main.dart`), per Pull-to-Refresh und, wenn eingeschaltet, im Hintergrund
+  (`background-search.md`); max. 4 Feeds parallel.
 - **Statuszeilen** (Benutzerwunsch 2026-10-10, ab 2026-10-15 eine Zeile **je laufendem Podcast**): Solange „alle
   aktualisieren" läuft (Start und Pull-to-Refresh), stehen unten über dem Mini-Player so viele Zeilen „2 von 11 ·
   Freak Show" wie Podcasts gerade geladen werden (bis zu 4 parallel, ältester oben), darüber ein schmaler

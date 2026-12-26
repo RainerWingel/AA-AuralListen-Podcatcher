@@ -121,30 +121,33 @@ class MainActivity : AudioServiceActivity() {
         ownChannel(flutterEngine, "aurallisten/car")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "isConnected" -> result.success(isCarConnected())
+                    "isConnected" -> result.success(CarConnection.isConnected(this))
+                    else -> result.notImplemented()
+                }
+            }
+        // Search for new episodes while the app is closed (BackgroundSearch.kt).
+        // The other direction of this channel – Android asks Dart to search –
+        // works without an activity.
+        ownChannel(flutterEngine, BackgroundSearch.CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "schedule" -> {
+                        BackgroundSearch.schedule(
+                            applicationContext,
+                            call.argument<Int>("hours") ?: 6,
+                            call.argument<Boolean>("wifiOnly") ?: true,
+                        )
+                        result.success(null)
+                    }
+                    "cancel" -> {
+                        BackgroundSearch.cancel(applicationContext)
+                        result.success(null)
+                    }
+                    "runs" -> result.success(BackgroundSearchRuns(applicationContext).json())
                     else -> result.notImplemented()
                 }
             }
     }
-
-    // The provider androidx.car.app's CarConnection reads (Android Auto app
-    // and Android Automotive publish it): 0 = not connected, 1 = built-in
-    // car system, 2 = phone projected to the car. No provider = no car.
-    private fun isCarConnected(): Boolean =
-        try {
-            contentResolver.query(
-                Uri.parse("content://androidx.car.app.connection"),
-                arrayOf("CarConnectionState"),
-                null,
-                null,
-                null,
-            )?.use { cursor ->
-                val column = cursor.getColumnIndex("CarConnectionState")
-                column >= 0 && cursor.moveToNext() && cursor.getInt(column) != 0
-            } ?: false
-        } catch (e: Exception) {
-            false
-        }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         pipChannel?.setMethodCallHandler(null)

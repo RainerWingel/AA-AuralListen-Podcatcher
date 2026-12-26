@@ -127,7 +127,8 @@ Tests: `test/data/storage/download_service_test.dart` (inkl. Mutationsprobe der 
 Reihenfolge: Abgleich → 96-h-Löschung → Speicherlimit → Auto-Download. Läuft beim App-Start (nach dem Refresh), nach jedem
 Pull-to-Refresh (alle Feeds oder nur ein Podcast auf seiner Seite), beim **Schließen** der Podcast-Einstellungen (nicht bei jeder Änderung darin – sonst lädt das
 Einschalten von Auto-Download sofort mit der alten Anzahl; Bug 2026-09-30), nach Änderung des Limits und über „Jetzt aufräumen" (Downloads-Tab, Optionen).
-Kein Hintergrund-Job. Gleichzeitige Aufrufe teilen sich einen Lauf.
+Bei geschlossener App nur, wenn die Suche im Hintergrund eingeschaltet ist (`background-search.md`); ihre Engine wird
+danach beendet, „Letzte Suchen" hält höchstens 40 Einträge (SharedPreferences). Gleichzeitige Aufrufe teilen sich einen Lauf.
 
 ### Abgleich (`reconcile`)
 - Dateien ohne Eintrag (oder mit `failed`-Eintrag) → löschen (Waisen, Reste).
@@ -174,6 +175,12 @@ Downloads-Tab: „x von y belegt" + Balken, jede Datei mit Größe, 🧹 „Jetz
   System (Kopfhörer, Bluetooth, andere App; `playback.md`, Bug 2026-12-01). ✅
 - `MainActivity` gibt beim Ende der Activity die Handler **aller** eigenen Kanäle frei (`ownChannels`): Die Engine lebt
   für die Hintergrund-Wiedergabe weiter, die Handler hielten sonst die beendete Activity im Speicher (Bug 2026-12-01). ✅
+- **Hilfs-Isolates enden mit der App** (Bug 2026-12-26): Android kann die Engine beenden und den Prozess behalten (Suche im
+  Hintergrund, App weggewischt). Isolates, die das Haupt-Isolate gestartet hat, laufen dann weiter – und weil alle sich
+  einen Heap teilen, blieb der ganze Speicher der App stehen, rund 50 MB je Mal (gemessen: 340 → 800 MB nach zehn Suchen).
+  Schuld waren zwei Isolates von `background_downloader`; Drift beendet seines selbst. Abhilfe: angepasste Kopie
+  `third_party/background_downloader` (`PATCH.md`). Neue Pakete mit `Isolate.spawn` darauf prüfen. Test:
+  `downloader_isolates_test.dart`. ✅
 - **Fehlerprotokoll** (`lib/core/error_log.dart`): unbehandelte Fehler (`FlutterError.onError`,
   `PlatformDispatcher.onError`, App-Start-Schritte, Wiederherstellen) landen in `logs/errors.log` im App-Ordner; höchstens
   2 Dateien à 128 KB (volle Datei → `errors.log.1`), je Eintrag max. 1000 Zeichen + 15 Stack-Zeilen, derselbe Fehler

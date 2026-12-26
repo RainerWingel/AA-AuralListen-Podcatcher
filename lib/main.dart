@@ -16,12 +16,14 @@ import 'audio/shake_sensor.dart';
 import 'audio/stream_check.dart';
 import 'core/app_language.dart';
 import 'core/error_log.dart';
+import 'data/background_search.dart';
 import 'data/bookmark_repository.dart';
 import 'data/car_repository.dart';
 import 'data/db/app_database.dart';
 import 'data/history_repository.dart';
 import 'data/playback_repository.dart';
 import 'data/playlist_repository.dart';
+import 'data/podcast_repository.dart' show RefreshSummary;
 import 'data/providers.dart';
 import 'data/settings_keys.dart';
 import 'data/settings_repository.dart';
@@ -125,7 +127,15 @@ Future<void> main() async {
   );
 
   unawaited(handler.restoreLastEpisode());
-  unawaited(_startup(container, errorLog));
+  // Android may have started the app only to search for new episodes, without
+  // a screen (docs/background-search.md).
+  BackgroundSearchRunner(
+    appStart: _startup(container, errorLog),
+    refresh: () => _refresh(container, errorLog),
+    inUse: () =>
+        handler.playbackState.value.processingState !=
+        AudioProcessingState.idle,
+  ).listen();
 
   runApp(
     UncontrolledProviderScope(
@@ -136,19 +146,14 @@ Future<void> main() async {
 }
 
 /// Background work after the UI is up: finish downloads that completed while
-/// the app was closed, refresh feeds (only on app start – no background
-/// refresh, see docs/decisions.md), then clean up / auto-download. Each step
-/// runs even if one before it failed (bug 2026-12-01: one error skipped the
-/// clean-up for the whole session).
-Future<void> _startup(ProviderContainer container, ErrorLog log) async {
-  Future<void> step(String name, Future<void> Function() run) async {
-    try {
-      await run();
-    } on Object catch (e, stack) {
-      log.record(e, stack, source: 'startup $name');
-    }
-  }
-
+/// the app was closed, refresh feeds, then clean up / auto-download. Never
+/// throws; returns the result of the refresh (null = failed).
+Future<RefreshSummary?> _startup(
+  ProviderContainer container,
+  ErrorLog log,
+) async {
+  Future<void> step(String name, Future<void> Function() run) =>
+      _step(log, name, run);
   final downloads = container.read(downloadServiceProvider);
   await step('downloads', downloads.start);
   // Chapter pictures of gone episodes / above the size limit.
@@ -158,6 +163,34 @@ Future<void> _startup(ProviderContainer container, ErrorLog log) async {
   );
   // Covers above the size limit (the count limit alone allows ~1 GB).
   await step('cover cache', CoverCacheManager.instance.trimToSize);
-  await step('refresh', container.read(podcastRepositoryProvider).refreshAll);
-  await step('maintenance', downloads.runMaintenance);
+  return _refresh(container, log);
+}
+
+/// Refreshes all feeds, then cleans up and downloads.
+Future<RefreshSummary?> _refresh(
+  ProviderContainer container,
+  ErrorLog log,
+) async {
+  final summary = await _step(
+    log,
+    'refresh',
+    container.read(podcastRepositoryProvider).refreshAll,
+  );
+  await _step(
+    log,
+    'maintenance',
+    container.read(downloadServiceProvider).runMaintenance,
+  );
+  return summary;
+}
+
+/// Each step runs even if one before it failed (bug 2026-12-01: one error
+/// skipped the clean-up for the whole session).
+Future<T?> _step<T>(ErrorLog log, String name, Future<T> Function() run) async {
+  try {
+    return await run();
+  } on Object catch (e, stack) {
+    log.record(e, stack, source: 'startup $name');
+    return null;
+  }
 }

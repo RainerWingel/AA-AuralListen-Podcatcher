@@ -18,6 +18,7 @@ import 'package:aapodcastguru/core/app_language.dart';
 import 'package:aapodcastguru/core/app_platform.dart';
 import 'package:aapodcastguru/core/link_color.dart';
 import 'package:aapodcastguru/core/panel_design.dart';
+import 'package:aapodcastguru/data/background_search.dart';
 import 'package:aapodcastguru/data/db/app_database.dart';
 import 'package:aapodcastguru/data/feed/opml.dart';
 import 'package:aapodcastguru/data/playback_repository.dart';
@@ -57,6 +58,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'support/fake_app_platform.dart';
+import 'support/fake_background_search.dart';
 import 'support/fake_battery_optimization.dart';
 import 'support/fake_download_engine.dart';
 import 'support/fake_picture_in_picture.dart';
@@ -214,6 +216,7 @@ void main() {
   late Directory episodesDir;
   late FakeDownloadEngine downloadEngine;
   late FakeBatteryOptimization battery;
+  late FakeBackgroundSearchScheduler backgroundSearch;
   late FakeAppPlatform appPlatform;
   // Wallpaper color of the simulated phone; null = none (Android < 12).
   Color? wallpaperColor;
@@ -224,6 +227,7 @@ void main() {
     episodesDir = Directory.systemTemp.createTempSync('widget_episodes_');
     downloadEngine = FakeDownloadEngine(episodesDir);
     battery = FakeBatteryOptimization();
+    backgroundSearch = FakeBackgroundSearchScheduler();
     appPlatform = FakeAppPlatform();
     wallpaperColor = null;
     // Midday: the Auto-Sleep-Timer (on by default at night) stays out of
@@ -265,6 +269,7 @@ void main() {
           audioHandlerProvider.overrideWithValue(handler),
           downloadEngineProvider.overrideWithValue(downloadEngine),
           batteryOptimizationProvider.overrideWithValue(battery),
+          backgroundSearchSchedulerProvider.overrideWithValue(backgroundSearch),
           appPlatformProvider.overrideWithValue(appPlatform),
           wallpaperColorProvider.overrideWithValue(wallpaperColor),
           episodesDirectoryProvider.overrideWithValue(() async => episodesDir),
@@ -2431,6 +2436,75 @@ void main() {
       await settle(tester);
       await openDesign(tester);
       expect(find.widgetWithText(ListTile, 'Orange'), findsOneWidget);
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'background search: off by default, every change reaches Android',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 4000)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      await settle(tester);
+      expect(backgroundSearch.applied, [const BackgroundSearch()]);
+
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Optionen'));
+      await settle(tester);
+      final tile = find.widgetWithText(ListTile, 'Suche im Hintergrund');
+      await tester.dragUntilVisible(
+        tile,
+        find.byType(ListView),
+        const Offset(0, -200),
+      );
+      await settle(tester);
+      expect(find.textContaining('Aus: neue Folgen nur'), findsOneWidget);
+      await tester.tap(tile);
+      await settle(tester);
+      expect(find.text('Letzte Suchen'), findsNothing);
+
+      await tester.tap(find.text('Im Hintergrund suchen'));
+      await settle(tester);
+      expect(backgroundSearch.applied.last, const BackgroundSearch(on: true));
+      expect(find.textContaining('Noch keine.'), findsOneWidget);
+      // The battery optimisation is on: the way to the system settings.
+      await tester.tap(find.textContaining('Akku-Optimierung aktiv'));
+      await settle(tester);
+      expect(battery.settingsOpened, 1);
+
+      await tester.tap(find.text('Alle 3 Std.'));
+      await settle(tester);
+      await tester.tap(find.text('Nur im WLAN'));
+      await settle(tester);
+      expect(
+        backgroundSearch.applied.last,
+        const BackgroundSearch(on: true, hours: 3, wifiOnly: false),
+      );
+
+      // Back in the app after some runs: the list is read again.
+      final start = DateTime(2026, 12, 26, 14, 5);
+      backgroundSearch.latest = [
+        (start: start, outcome: BackgroundRunOutcome.running, duration: null),
+        (
+          start: start.subtract(const Duration(hours: 3)),
+          outcome: BackgroundRunOutcome.ok,
+          duration: const Duration(seconds: 12),
+        ),
+      ];
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+      expect(find.text('Fertig nach 12 Sek.'), findsOneWidget);
+      expect(find.textContaining('14:05'), findsOneWidget);
       await disposeApp(tester);
     },
   );

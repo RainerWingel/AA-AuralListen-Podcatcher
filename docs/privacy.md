@@ -10,7 +10,7 @@ permalink: /privacy/
 **App:** AA-AuralListen Podcatcher (Android, package name `io.github.rainerwingel.aurallisten`)
 **Developer:** Artem A. · Contact: via the
 [issues of the GitHub project](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Last updated:** December 2, 2026
+**Last updated:** December 26, 2026
 
 ## In short
 
@@ -26,6 +26,7 @@ reports and no server of the developer. Everything you create in the app stays o
 - Names, roles, photo and web addresses of hosts and guests, if the podcast lists them in its feed (Podcasting 2.0
   element `podcast:person`) – they come from the podcast provider, not from you, and are kept in the same database;
   their photos in the cover cache.
+- Time, duration and result of the latest 40 background searches, if you have switched them on.
 - A small error log (at most 256 KB) with technical error messages of the app, e.g. when a feed could not be loaded –
   it may contain feed addresses too. It is never transmitted automatically.
 
@@ -40,7 +41,8 @@ the Android settings removes everything.
 The app connects **directly** to the following – never through a server of the developer:
 
 - **Servers of the podcast providers**, to load feeds, episodes, cover images and chapters. Which servers these are is
-  determined by your subscriptions.
+  determined by your subscriptions. Feeds are fetched when you open the app; if you switch on "Background search" in the
+  options (off by default), also at regular intervals while the app is closed.
 - **Servers with photos of people:** If a podcast lists hosts or guests with a photo, the app loads these photos when you
   open the description of an episode. They are often on other servers than the feed (e.g. a website of the person);
   which ones is determined by the podcast provider. Tapping a person opens their page in the browser.
@@ -74,7 +76,8 @@ on the device. Google is responsible for Android Auto and speech recognition; th
 
 - **Internet / network state** – load feeds and episodes; check "Wi-Fi only" for downloads.
 - **Foreground service for media playback, wake lock** – playback in the background and with the screen off.
-- **Start after reboot** – continue unfinished downloads after the device restarts.
+- **Start after reboot** – continue unfinished downloads and, if switched on, the background search after the
+  device restarts.
 
 Without any extra permission, the app checks while starting playback whether the phone is connected to Android Auto –
 only so that the auto sleep timer does not start in the car. This information is neither stored nor passed on.

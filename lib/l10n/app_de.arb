@@ -1193,5 +1193,34 @@
         "type": "String"
       }
     }
-  }
+  },
+  "backgroundSearch": "Suche im Hintergrund",
+  "backgroundSearchOff": "Aus: neue Folgen nur beim Öffnen der App",
+  "backgroundSearchOn": "Im Hintergrund suchen",
+  "backgroundSearchIntro": "Sucht auch bei geschlossener App nach neuen Folgen. Playlists füllen sich, und Auto-Download lädt die Folgen, wie beim Podcast eingestellt.",
+  "backgroundSearchEvery": "Alle {hours} Std.",
+  "@backgroundSearchEvery": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundSearchDelay": "Den genauen Zeitpunkt bestimmt Android: Die Suche kann sich verspäten und wartet, solange der Akku fast leer ist.",
+  "backgroundSearchWifi": "Nur im WLAN",
+  "backgroundSearchWifiHint": "Aus: auch über mobile Daten. Für Downloads gilt weiter die Einstellung des Podcasts.",
+  "backgroundSearchRestricted": "Akku-Optimierung aktiv: Android kann die Suche stark verzögern. Tippen öffnet die App-Einstellungen → Akku → „Nicht eingeschränkt“.",
+  "backgroundSearchRuns": "Letzte Suchen",
+  "backgroundSearchNoRuns": "Noch keine. Die erste kommt frühestens nach dem eingestellten Abstand.",
+  "backgroundSearchDone": "Fertig nach {seconds} Sek.",
+  "@backgroundSearchDone": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundSearchFailed": "Fehlgeschlagen",
+  "backgroundSearchAborted": "Abgebrochen",
+  "backgroundSearchRunning": "Läuft …"
 }

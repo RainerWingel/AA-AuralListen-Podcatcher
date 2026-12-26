@@ -2819,6 +2819,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Überschneidet sich mit {day} ({window}). Die Änderung wurde nicht übernommen.'**
   String autoSleepOverlapError(String day, String window);
+
+  /// No description provided for @backgroundSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche im Hintergrund'**
+  String get backgroundSearch;
+
+  /// No description provided for @backgroundSearchOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus: neue Folgen nur beim Öffnen der App'**
+  String get backgroundSearchOff;
+
+  /// No description provided for @backgroundSearchOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Hintergrund suchen'**
+  String get backgroundSearchOn;
+
+  /// No description provided for @backgroundSearchIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Sucht auch bei geschlossener App nach neuen Folgen. Playlists füllen sich, und Auto-Download lädt die Folgen, wie beim Podcast eingestellt.'**
+  String get backgroundSearchIntro;
+
+  /// No description provided for @backgroundSearchEvery.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {hours} Std.'**
+  String backgroundSearchEvery(int hours);
+
+  /// No description provided for @backgroundSearchDelay.
+  ///
+  /// In de, this message translates to:
+  /// **'Den genauen Zeitpunkt bestimmt Android: Die Suche kann sich verspäten und wartet, solange der Akku fast leer ist.'**
+  String get backgroundSearchDelay;
+
+  /// No description provided for @backgroundSearchWifi.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur im WLAN'**
+  String get backgroundSearchWifi;
+
+  /// No description provided for @backgroundSearchWifiHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus: auch über mobile Daten. Für Downloads gilt weiter die Einstellung des Podcasts.'**
+  String get backgroundSearchWifiHint;
+
+  /// No description provided for @backgroundSearchRestricted.
+  ///
+  /// In de, this message translates to:
+  /// **'Akku-Optimierung aktiv: Android kann die Suche stark verzögern. Tippen öffnet die App-Einstellungen → Akku → „Nicht eingeschränkt“.'**
+  String get backgroundSearchRestricted;
+
+  /// No description provided for @backgroundSearchRuns.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzte Suchen'**
+  String get backgroundSearchRuns;
+
+  /// No description provided for @backgroundSearchNoRuns.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine. Die erste kommt frühestens nach dem eingestellten Abstand.'**
+  String get backgroundSearchNoRuns;
+
+  /// No description provided for @backgroundSearchDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig nach {seconds} Sek.'**
+  String backgroundSearchDone(int seconds);
+
+  /// No description provided for @backgroundSearchFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlgeschlagen'**
+  String get backgroundSearchFailed;
+
+  /// No description provided for @backgroundSearchAborted.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen'**
+  String get backgroundSearchAborted;
+
+  /// No description provided for @backgroundSearchRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft …'**
+  String get backgroundSearchRunning;
 }
 
 class _AppLocalizationsDelegate

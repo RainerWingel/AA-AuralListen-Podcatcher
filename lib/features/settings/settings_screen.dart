@@ -113,6 +113,7 @@ class SettingsScreen extends ConsumerWidget {
           const _VideoPipTile(),
           const _BackgroundPlaybackTile(),
           SettingsSectionHeader(l10n.settingsSectionSubscriptions),
+          const _BackgroundSearchTile(),
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),
             title: Text(l10n.opmlImport),
@@ -265,6 +266,29 @@ class _SleepShakeTile extends ConsumerWidget {
               : settings.set(SettingsKeys.sleepShake, 'false'),
         );
       },
+    );
+  }
+}
+
+class _BackgroundSearchTile extends ConsumerWidget {
+  const _BackgroundSearchTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final search = ref.watch(backgroundSearchProvider).value;
+    return ListTile(
+      leading: const Icon(Icons.cloud_sync_outlined),
+      title: Text(l10n.backgroundSearch),
+      subtitle: Text(
+        search == null || !search.on
+            ? l10n.backgroundSearchOff
+            : [
+                l10n.backgroundSearchEvery(search.hours),
+                if (search.wifiOnly) l10n.backgroundSearchWifi,
+              ].join(' · '),
+      ),
+      onTap: () => context.go(Routes.backgroundSearch),
     );
   }
 }

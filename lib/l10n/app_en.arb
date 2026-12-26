@@ -450,5 +450,20 @@
   "durationHours": "{hours} hr",
   "autoSleepSpanSameDay": "Length {length}",
   "autoSleepSpanNextDay": "Length {length}, ends the next day",
-  "autoSleepOverlapError": "Overlaps with {day} ({window}). The change was not applied."
+  "autoSleepOverlapError": "Overlaps with {day} ({window}). The change was not applied.",
+  "backgroundSearch": "Background search",
+  "backgroundSearchOff": "Off: new episodes only when you open the app",
+  "backgroundSearchOn": "Search in the background",
+  "backgroundSearchIntro": "Looks for new episodes even while the app is closed. Playlists fill up and auto-download fetches the episodes as set for each podcast.",
+  "backgroundSearchEvery": "Every {hours} h",
+  "backgroundSearchDelay": "Android decides the exact time: the search may be late and waits while the battery is low.",
+  "backgroundSearchWifi": "Wi-Fi only",
+  "backgroundSearchWifiHint": "Off: also over mobile data. Downloads still follow the setting of the podcast.",
+  "backgroundSearchRestricted": "Battery optimization is on: Android may delay the search a lot. Tap to open the app settings → Battery → “Unrestricted”.",
+  "backgroundSearchRuns": "Latest searches",
+  "backgroundSearchNoRuns": "None yet. The first one comes after the chosen interval at the earliest.",
+  "backgroundSearchDone": "Done in {seconds} s",
+  "backgroundSearchFailed": "Failed",
+  "backgroundSearchAborted": "Interrupted",
+  "backgroundSearchRunning": "Running …"
 }

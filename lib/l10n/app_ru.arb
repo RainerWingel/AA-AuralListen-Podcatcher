@@ -450,5 +450,20 @@
   "durationHours": "{hours} ч",
   "autoSleepSpanSameDay": "Длительность {length}",
   "autoSleepSpanNextDay": "Длительность {length}, заканчивается на следующий день",
-  "autoSleepOverlapError": "Пересекается с окном: {day} ({window}). Изменение не применено."
+  "autoSleepOverlapError": "Пересекается с окном: {day} ({window}). Изменение не применено.",
+  "backgroundSearch": "Поиск в фоне",
+  "backgroundSearchOff": "Выкл.: новые выпуски только при открытии приложения",
+  "backgroundSearchOn": "Искать в фоне",
+  "backgroundSearchIntro": "Ищет новые выпуски, даже когда приложение закрыто. Плейлисты пополняются, а автозагрузка работает по настройкам подкаста.",
+  "backgroundSearchEvery": "Каждые {hours} ч",
+  "backgroundSearchDelay": "Точное время выбирает Android: поиск может задержаться и ждёт, пока батарея почти разряжена.",
+  "backgroundSearchWifi": "Только по Wi-Fi",
+  "backgroundSearchWifiHint": "Выкл.: также через мобильный интернет. Для загрузок действует настройка подкаста.",
+  "backgroundSearchRestricted": "Оптимизация батареи включена: Android может сильно задерживать поиск. Нажмите, чтобы открыть настройки приложения → Батарея → «Без ограничений».",
+  "backgroundSearchRuns": "Последние поиски",
+  "backgroundSearchNoRuns": "Пока не было. Первый поиск — не раньше чем через выбранный интервал.",
+  "backgroundSearchDone": "Готово за {seconds} с",
+  "backgroundSearchFailed": "Не удалось",
+  "backgroundSearchAborted": "Прервано",
+  "backgroundSearchRunning": "Выполняется …"
 }

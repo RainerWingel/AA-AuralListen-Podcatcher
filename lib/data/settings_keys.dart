@@ -66,6 +66,10 @@ abstract final class SettingsKeys {
   /// Hören); missing = on.
   static const videoPip = 'player.videoPip';
 
+  /// Search for new episodes while the app is closed: JSON of a
+  /// BackgroundSearch (on, hours, wifiOnly). Missing = off.
+  static const backgroundSearch = 'feeds.backgroundSearch';
+
   /// Milliseconds since epoch when an update brought video episodes (schema
   /// v30). A podcast's first refresh after that marks the old video episodes
   /// it finds as played (docs/feeds-and-directories.md). Missing = installed

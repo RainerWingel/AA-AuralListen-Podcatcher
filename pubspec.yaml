@@ -54,7 +54,9 @@ dependencies:
   audio_service:
     path: third_party/audio_service
   audio_session: ^0.2.4
-  background_downloader: ^9.5.9
+  # Patched copy (helper isolates end with the app) – third_party/background_downloader/PATCH.md
+  background_downloader:
+    path: third_party/background_downloader
   archive: ^4.3.0
   dynamic_color: ^2.1.0
 

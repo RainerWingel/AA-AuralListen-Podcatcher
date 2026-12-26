@@ -11,6 +11,7 @@ import '../features/playlists/playlist_screen.dart';
 import '../features/playlists/playlists_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/auto_sleep_screen.dart';
+import '../features/settings/background_search_screen.dart';
 import '../features/settings/design_screen.dart';
 import '../features/settings/info_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -109,6 +110,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'design',
                     builder: (context, state) => const DesignScreen(),
+                  ),
+                  GoRoute(
+                    path: 'hintergrund-suche',
+                    builder: (context, state) => const BackgroundSearchScreen(),
                   ),
                   GoRoute(
                     path: 'auto-sleep-timer',

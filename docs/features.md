@@ -10,7 +10,7 @@ Portugiesisch (Brasilien), Russisch und Italienisch (Abfrage beim ersten Start, 
 | F1 | Podcast suchen | iTunes, fyyd, Podcast Index → `feeds-and-directories.md` |
 | F2 | Abo per RSS-URL | Eingabe + Validierung |
 | F3 | OPML-Import | Castbox-Export übernehmen |
-| F4 | Feed-Aktualisierung | beim App-Start + Pull-to-Refresh, **keine** Hintergrund-Aktualisierung |
+| F4 | Feed-Aktualisierung | beim App-Start + Pull-to-Refresh; im Hintergrund nur, wenn eingeschaltet (Standard: aus) → `background-search.md` |
 | F5 | Folgenliste | pro Podcast und „Neu" über alle Abos |
 | F6 | Wiedergabe | Streaming oder lokal, Hintergrund, Benachrichtigung, Sperrbildschirm, Bluetooth → `playback.md` |
 | F7 | Sprünge | −15 s / +30 s |
@@ -56,5 +56,5 @@ Portugiesisch (Brasilien), Russisch und Italienisch (Abfrage beim ersten Start, 
 | F17 | Dark Mode | |
 
 ## Bewusst NICHT
-Stille kürzen, CarPlay, Sync/Cloud, Hintergrund-Feed-Update,
+Stille kürzen, CarPlay, Sync/Cloud,
 Transkripte, KI-Funktionen, Statistiken, SD-Karte (Gerät hat keinen Slot).

@@ -5,7 +5,8 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-09-27 · **Flutter statt Lynx** · ausgereifte Pakete für Hintergrund-Audio und Downloads; Lynx-Ökosystem dafür noch dünn.
 - 2026-09-27 · **Android-first, Sideload per APK, kein Store** · iOS-Sideload ohne bezahlten Developer-Account nur 7 Tage gültig. Code bleibt plattformneutral, iOS-Ordner existiert.
 - 2026-09-27 · **Nur lokale Daten, kein Sync** · Anforderung des Benutzers.
-- 2026-09-27 · **Kein Hintergrund-Feed-Update** · Refresh nur beim App-Start und per Pull-to-Refresh.
+- 2026-09-27 · **Kein Hintergrund-Feed-Update** · Refresh nur beim App-Start und per Pull-to-Refresh. *(Ersetzt am
+  2026-12-26: auf Wunsch einschaltbar, Standard aus.)*
 - 2026-09-27 · **Nur Deutsch** · UI-Texte trotzdem über gen-l10n (ARB), damit sie zentral liegen.
 - 2026-09-27 · **AGENTS.md + Themen-Doku unter docs/** · Claude und ChatGPT arbeiten abwechselnd; AGENTS.md bleibt kurz, Agenten lesen/schreiben nur relevante Themen. CLAUDE.md enthält nur `@AGENTS.md`.
 - 2026-09-27 · **applicationId `io.github.rainerwingel.aapodcastguru`** · Vorgabe des Benutzers; unveränderlich.
@@ -350,3 +351,12 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   übersprungen wird. (3) Auto-Download lädt auch angefangene Folgen, aber nur aus der Ziel-Playlist: Woanders
   Angespieltes will man oft gar nicht zu Ende hören. Altbestand (früher woanders gehört, noch in der Playlist) wird
   nicht nachträglich markiert, weil er sich nicht von absichtlich Hinzugefügtem unterscheiden lässt.
+- 2026-12-26 · **Suche im Hintergrund, Standard aus** (Benutzer) · Ersetzt „Kein Hintergrund-Feed-Update" (2026-09-27) für
+  alle, die es einschalten; Voraussetzung für Benachrichtigungen bei neuen Folgen (Stufe 2, erst nach einer Messung, wie
+  zuverlässig Samsung die Suche ausführt). WorkManager direkt statt der Pakete `workmanager` /
+  `flutter_local_notifications`: Die Bibliothek steckt über den Downloader schon in der App, und nur so läuft die Suche in
+  der gemeinsamen Engine statt in einer zweiten, die gleichzeitig in die Datenbank schriebe. Kein Push über Google
+  (F-Droid, Datenschutz).
+- 2026-12-26 · **`background_downloader` als angepasste Kopie** · Zwei Hilfs-Isolates des Pakets überlebten das Ende der
+  Engine und hielten je Mal rund 50 MB fest (`eviction.md`). Auch 9.8.1 hat den Fehler; ein Update brächte zudem eine
+  neue Datenhaltung mit. Kopie 9.5.9 (BSD-3) mit einer kleinen Änderung, wie bei `audio_service` und `just_audio`.

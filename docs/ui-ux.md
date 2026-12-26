@@ -313,6 +313,10 @@ Optionen → Hören, nach „Fertige Folgen aus Playlist entfernen": Schalter mi
 Darunter **„Bild im Bild"** (Schalter, Standard an, ausgegraut wenn „Bild bei Video-Folgen" aus ist): „Beim Verlassen
 der App läuft das Video in einem kleinen Fenster weiter."
 
+### Suche im Hintergrund
+Optionen → Abos → „Suche im Hintergrund" (Untertitel: „Aus: …" bzw. „Alle 6 Std. · Nur im WLAN") → eigene Seite mit
+Schalter, Abstand (3/6/12 Std.), „Nur im WLAN", Akku-Hinweis und „Letzte Suchen". Regeln: `background-search.md`.
+
 ### Auto-Sleep-Timer (Benutzerwunsch 2026-11-12)
 Optionen → Hören → „Auto-Sleep-Timer" (Untertitel: Modus und Dauer, z. B. „Ein · 30 Minuten") → eigene Seite
 (`auto_sleep_screen.dart`, Route `/einstellungen/auto-sleep-timer`). Verhalten: `playback.md`.

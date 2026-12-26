@@ -1774,4 +1774,59 @@ class AppLocalizationsRu extends AppLocalizations {
   String autoSleepOverlapError(String day, String window) {
     return 'Пересекается с окном: $day ($window). Изменение не применено.';
   }
+
+  @override
+  String get backgroundSearch => 'Поиск в фоне';
+
+  @override
+  String get backgroundSearchOff =>
+      'Выкл.: новые выпуски только при открытии приложения';
+
+  @override
+  String get backgroundSearchOn => 'Искать в фоне';
+
+  @override
+  String get backgroundSearchIntro =>
+      'Ищет новые выпуски, даже когда приложение закрыто. Плейлисты пополняются, а автозагрузка работает по настройкам подкаста.';
+
+  @override
+  String backgroundSearchEvery(int hours) {
+    return 'Каждые $hours ч';
+  }
+
+  @override
+  String get backgroundSearchDelay =>
+      'Точное время выбирает Android: поиск может задержаться и ждёт, пока батарея почти разряжена.';
+
+  @override
+  String get backgroundSearchWifi => 'Только по Wi-Fi';
+
+  @override
+  String get backgroundSearchWifiHint =>
+      'Выкл.: также через мобильный интернет. Для загрузок действует настройка подкаста.';
+
+  @override
+  String get backgroundSearchRestricted =>
+      'Оптимизация батареи включена: Android может сильно задерживать поиск. Нажмите, чтобы открыть настройки приложения → Батарея → «Без ограничений».';
+
+  @override
+  String get backgroundSearchRuns => 'Последние поиски';
+
+  @override
+  String get backgroundSearchNoRuns =>
+      'Пока не было. Первый поиск — не раньше чем через выбранный интервал.';
+
+  @override
+  String backgroundSearchDone(int seconds) {
+    return 'Готово за $seconds с';
+  }
+
+  @override
+  String get backgroundSearchFailed => 'Не удалось';
+
+  @override
+  String get backgroundSearchAborted => 'Прервано';
+
+  @override
+  String get backgroundSearchRunning => 'Выполняется …';
 }
