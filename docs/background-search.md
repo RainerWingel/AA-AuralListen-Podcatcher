@@ -17,8 +17,8 @@ nichts (kein Verbrauch, kein geplanter Auftrag). Darauf baut die Benachrichtigun
 Schalter **„Neue Folgen melden"** auf derselben Seite, **Standard: aus**, nur sichtbar, wenn die Suche an ist
 (`BackgroundSearch.notify`). Code: `lib/data/new_episode_notifier.dart` (was gemeldet wird),
 `NewEpisodesNotification.kt` (Anzeige).
-- **Eine Sammelmeldung** „n neue Folgen", die nächste ersetzt sie. Aufgeklappt bis zu 5 Zeilen „Podcast: Folge", darunter
-  „+ n weitere". Tippen öffnet die App; sobald die App zu sehen ist, verschwindet die Meldung.
+- **Eine Sammelmeldung** „n neue Folgen", die nächste ersetzt sie. Aufgeklappt bis zu 5 Zeilen „Podcast: Folge" und
+  „+ n weitere" (Samsung zeigt das neben dem App-Namen). Tippen öffnet die App; sobald die App zu sehen ist, verschwindet die Meldung.
 - **Still** (Kategorie „Neue Folgen", `IMPORTANCE_LOW`), weil auch nachts gesucht wird. Ton lässt sich in Android einschalten.
 - **Berechtigung** `POST_NOTIFICATIONS` (Android 13+) fragt die App erst beim Einschalten ab. Abgelehnt → Schalter bleibt
   aus, Infobox mit Weg zu den Einstellungen. Später in Android gesperrt → Hinweiszeile auf der Seite.
@@ -73,3 +73,8 @@ die übrigen passen im Zeitmuster). Die Läufe, die Android selbst startete, kam
   sperrt solchen Apps das Netz im Hintergrund und erlaubt nur 3 Job-Sitzungen in 24 Std.; die waren durch die Läufe
   desselben Tages schon verbraucht. Wie oft die Suche bei einer wirklich selten benutzten App läuft, ist also nicht gemessen.
 - Nicht gemessen: ganze Nächte mit der Korrektur, Samsungs Tiefschlaf für lange unbenutzte Apps.
+
+**Benachrichtigung geprüft (A05s, 2026-12-29)** mit einem eigenen Feed vom Mac (`adb reverse tcp:8099 tcp:8099`, Adresse
+`http://127.0.0.1:8099/feed.xml`; `localhost` lehnt die App ab) und erzwungenen Läufen: nichts Neues → keine Meldung;
+2 neue, dann 1 weitere → „3 neue Folgen"; weggewischt → nur noch danach gefundene; App offen → keine; Antippen öffnet die
+App. Speicher nach 8 Läufen im selben Prozess mit je einer Meldung: zwischen den Läufen wieder 66 MB.

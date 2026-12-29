@@ -32,7 +32,7 @@ class NewEpisodesMessage {
   /// Expanded: one line per episode, at most [NewEpisodeNotifier.maxLines].
   final List<String> lines;
 
-  /// "+ 3 more" below the lines.
+  /// "+ 3 more" for the episodes without a line.
   final String? more;
 
   Map<String, Object?> toMap() => {
