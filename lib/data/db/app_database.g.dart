@@ -379,6 +379,21 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _notifyNewMeta = const VerificationMeta(
+    'notifyNew',
+  );
+  @override
+  late final GeneratedColumn<bool> notifyNew = GeneratedColumn<bool>(
+    'notify_new',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify_new" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -413,6 +428,7 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
     episodeNumberOffset,
     episodeOwnCount,
     streamVaries,
+    notifyNew,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -669,6 +685,12 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
         ),
       );
     }
+    if (data.containsKey('notify_new')) {
+      context.handle(
+        _notifyNewMeta,
+        notifyNew.isAcceptableOrUnknown(data['notify_new']!, _notifyNewMeta),
+      );
+    }
     return context;
   }
 
@@ -808,6 +830,10 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
         DriftSqlType.bool,
         data['${effectivePrefix}stream_varies'],
       )!,
+      notifyNew: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify_new'],
+      )!,
     );
   }
 
@@ -899,6 +925,10 @@ class Podcast extends DataClass implements Insertable<Podcast> {
   /// newly inserted ads), so resuming a stream can land elsewhere (v16).
   /// Set by the player; the app then recommends downloading (playback.md).
   final bool streamVaries;
+
+  /// Its new episodes are part of the notification, if that is switched on
+  /// at all (v35, docs/background-search.md).
+  final bool notifyNew;
   const Podcast({
     required this.id,
     required this.feedUrl,
@@ -932,6 +962,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     required this.episodeNumberOffset,
     required this.episodeOwnCount,
     required this.streamVaries,
+    required this.notifyNew,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1004,6 +1035,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     map['episode_number_offset'] = Variable<int>(episodeNumberOffset);
     map['episode_own_count'] = Variable<bool>(episodeOwnCount);
     map['stream_varies'] = Variable<bool>(streamVaries);
+    map['notify_new'] = Variable<bool>(notifyNew);
     return map;
   }
 
@@ -1071,6 +1103,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       episodeNumberOffset: Value(episodeNumberOffset),
       episodeOwnCount: Value(episodeOwnCount),
       streamVaries: Value(streamVaries),
+      notifyNew: Value(notifyNew),
     );
   }
 
@@ -1120,6 +1153,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       ),
       episodeOwnCount: serializer.fromJson<bool>(json['episodeOwnCount']),
       streamVaries: serializer.fromJson<bool>(json['streamVaries']),
+      notifyNew: serializer.fromJson<bool>(json['notifyNew']),
     );
   }
   @override
@@ -1162,6 +1196,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       'episodeNumberOffset': serializer.toJson<int>(episodeNumberOffset),
       'episodeOwnCount': serializer.toJson<bool>(episodeOwnCount),
       'streamVaries': serializer.toJson<bool>(streamVaries),
+      'notifyNew': serializer.toJson<bool>(notifyNew),
     };
   }
 
@@ -1198,6 +1233,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     int? episodeNumberOffset,
     bool? episodeOwnCount,
     bool? streamVaries,
+    bool? notifyNew,
   }) => Podcast(
     id: id ?? this.id,
     feedUrl: feedUrl ?? this.feedUrl,
@@ -1242,6 +1278,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     episodeNumberOffset: episodeNumberOffset ?? this.episodeNumberOffset,
     episodeOwnCount: episodeOwnCount ?? this.episodeOwnCount,
     streamVaries: streamVaries ?? this.streamVaries,
+    notifyNew: notifyNew ?? this.notifyNew,
   );
   Podcast copyWithCompanion(PodcastsCompanion data) {
     return Podcast(
@@ -1319,6 +1356,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       streamVaries: data.streamVaries.present
           ? data.streamVaries.value
           : this.streamVaries,
+      notifyNew: data.notifyNew.present ? data.notifyNew.value : this.notifyNew,
     );
   }
 
@@ -1356,7 +1394,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           ..write('episodeCounter: $episodeCounter, ')
           ..write('episodeNumberOffset: $episodeNumberOffset, ')
           ..write('episodeOwnCount: $episodeOwnCount, ')
-          ..write('streamVaries: $streamVaries')
+          ..write('streamVaries: $streamVaries, ')
+          ..write('notifyNew: $notifyNew')
           ..write(')'))
         .toString();
   }
@@ -1395,6 +1434,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     episodeNumberOffset,
     episodeOwnCount,
     streamVaries,
+    notifyNew,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1431,7 +1471,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           other.episodeCounter == this.episodeCounter &&
           other.episodeNumberOffset == this.episodeNumberOffset &&
           other.episodeOwnCount == this.episodeOwnCount &&
-          other.streamVaries == this.streamVaries);
+          other.streamVaries == this.streamVaries &&
+          other.notifyNew == this.notifyNew);
 }
 
 class PodcastsCompanion extends UpdateCompanion<Podcast> {
@@ -1467,6 +1508,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
   final Value<int> episodeNumberOffset;
   final Value<bool> episodeOwnCount;
   final Value<bool> streamVaries;
+  final Value<bool> notifyNew;
   const PodcastsCompanion({
     this.id = const Value.absent(),
     this.feedUrl = const Value.absent(),
@@ -1500,6 +1542,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     this.episodeNumberOffset = const Value.absent(),
     this.episodeOwnCount = const Value.absent(),
     this.streamVaries = const Value.absent(),
+    this.notifyNew = const Value.absent(),
   });
   PodcastsCompanion.insert({
     this.id = const Value.absent(),
@@ -1534,6 +1577,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     this.episodeNumberOffset = const Value.absent(),
     this.episodeOwnCount = const Value.absent(),
     this.streamVaries = const Value.absent(),
+    this.notifyNew = const Value.absent(),
   }) : feedUrl = Value(feedUrl),
        title = Value(title),
        subscribedAt = Value(subscribedAt);
@@ -1570,6 +1614,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     Expression<int>? episodeNumberOffset,
     Expression<bool>? episodeOwnCount,
     Expression<bool>? streamVaries,
+    Expression<bool>? notifyNew,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1607,6 +1652,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
         'episode_number_offset': episodeNumberOffset,
       if (episodeOwnCount != null) 'episode_own_count': episodeOwnCount,
       if (streamVaries != null) 'stream_varies': streamVaries,
+      if (notifyNew != null) 'notify_new': notifyNew,
     });
   }
 
@@ -1643,6 +1689,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     Value<int>? episodeNumberOffset,
     Value<bool>? episodeOwnCount,
     Value<bool>? streamVaries,
+    Value<bool>? notifyNew,
   }) {
     return PodcastsCompanion(
       id: id ?? this.id,
@@ -1678,6 +1725,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
       episodeNumberOffset: episodeNumberOffset ?? this.episodeNumberOffset,
       episodeOwnCount: episodeOwnCount ?? this.episodeOwnCount,
       streamVaries: streamVaries ?? this.streamVaries,
+      notifyNew: notifyNew ?? this.notifyNew,
     );
   }
 
@@ -1784,6 +1832,9 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     if (streamVaries.present) {
       map['stream_varies'] = Variable<bool>(streamVaries.value);
     }
+    if (notifyNew.present) {
+      map['notify_new'] = Variable<bool>(notifyNew.value);
+    }
     return map;
   }
 
@@ -1821,7 +1872,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
           ..write('episodeCounter: $episodeCounter, ')
           ..write('episodeNumberOffset: $episodeNumberOffset, ')
           ..write('episodeOwnCount: $episodeOwnCount, ')
-          ..write('streamVaries: $streamVaries')
+          ..write('streamVaries: $streamVaries, ')
+          ..write('notifyNew: $notifyNew')
           ..write(')'))
         .toString();
   }
@@ -6786,6 +6838,7 @@ typedef $$PodcastsTableCreateCompanionBuilder = PodcastsCompanion Function({
   Value<int> episodeNumberOffset,
   Value<bool> episodeOwnCount,
   Value<bool> streamVaries,
+  Value<bool> notifyNew,
 });
 typedef $$PodcastsTableUpdateCompanionBuilder = PodcastsCompanion Function({
   Value<int> id,
@@ -6820,6 +6873,7 @@ typedef $$PodcastsTableUpdateCompanionBuilder = PodcastsCompanion Function({
   Value<int> episodeNumberOffset,
   Value<bool> episodeOwnCount,
   Value<bool> streamVaries,
+  Value<bool> notifyNew,
 });
 
 final class $$PodcastsTableReferences
@@ -7032,6 +7086,11 @@ class $$PodcastsTableFilterComposer
 
   ColumnFilters<bool> get streamVaries => $composableBuilder(
     column: $table.streamVaries,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notifyNew => $composableBuilder(
+    column: $table.notifyNew,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7254,6 +7313,11 @@ class $$PodcastsTableOrderingComposer
     column: $table.streamVaries,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get notifyNew => $composableBuilder(
+    column: $table.notifyNew,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PodcastsTableAnnotationComposer
@@ -7404,6 +7468,9 @@ class $$PodcastsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get notifyNew =>
+      $composableBuilder(column: $table.notifyNew, builder: (column) => column);
+
   Expression<T> episodesRefs<T extends Object>(
     Expression<T> Function($$EpisodesTableAnnotationComposer a) f,
   ) {
@@ -7515,6 +7582,7 @@ class $$PodcastsTableTableManager
                 Value<int> episodeNumberOffset = const Value.absent(),
                 Value<bool> episodeOwnCount = const Value.absent(),
                 Value<bool> streamVaries = const Value.absent(),
+                Value<bool> notifyNew = const Value.absent(),
               }) => PodcastsCompanion(
                 id: id,
                 feedUrl: feedUrl,
@@ -7548,6 +7616,7 @@ class $$PodcastsTableTableManager
                 episodeNumberOffset: episodeNumberOffset,
                 episodeOwnCount: episodeOwnCount,
                 streamVaries: streamVaries,
+                notifyNew: notifyNew,
               ),
           createCompanionCallback:
               ({
@@ -7583,6 +7652,7 @@ class $$PodcastsTableTableManager
                 Value<int> episodeNumberOffset = const Value.absent(),
                 Value<bool> episodeOwnCount = const Value.absent(),
                 Value<bool> streamVaries = const Value.absent(),
+                Value<bool> notifyNew = const Value.absent(),
               }) => PodcastsCompanion.insert(
                 id: id,
                 feedUrl: feedUrl,
@@ -7616,6 +7686,7 @@ class $$PodcastsTableTableManager
                 episodeNumberOffset: episodeNumberOffset,
                 episodeOwnCount: episodeOwnCount,
                 streamVaries: streamVaries,
+                notifyNew: notifyNew,
               ),
           withReferenceMapper: (p0) => p0
               .map(

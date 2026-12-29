@@ -315,7 +315,9 @@ der App läuft das Video in einem kleinen Fenster weiter."
 
 ### Suche im Hintergrund
 Optionen → Abos → „Suche im Hintergrund" (Untertitel: „Aus: …" bzw. „Alle 6 Std. · Nur im WLAN") → eigene Seite mit
-Schalter, Abstand (3/6/12 Std.), „Nur im WLAN", Akku-Hinweis und „Letzte Suchen". Regeln: `background-search.md`.
+Schalter, Abstand (3/6/12 Std.), „Nur im WLAN", Akku-Hinweis, „Neue Folgen melden" (Standard aus; darunter „Podcasts mit
+Benachrichtigung" → eigene Seite mit Schalter je Podcast und „Alle Podcasts") und „Letzte Suchen". Regeln:
+`background-search.md`.
 
 ### Auto-Sleep-Timer (Benutzerwunsch 2026-11-12)
 Optionen → Hören → „Auto-Sleep-Timer" (Untertitel: Modus und Dauer, z. B. „Ein · 30 Minuten") → eigene Seite

@@ -14,6 +14,7 @@ import '../features/settings/auto_sleep_screen.dart';
 import '../features/settings/background_search_screen.dart';
 import '../features/settings/design_screen.dart';
 import '../features/settings/info_screen.dart';
+import '../features/settings/notify_podcasts_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/subscriptions/podcast_detail_screen.dart';
 import '../features/subscriptions/subscriptions_screen.dart';
@@ -114,6 +115,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'hintergrund-suche',
                     builder: (context, state) => const BackgroundSearchScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'podcasts',
+                        builder: (context, state) =>
+                            const NotifyPodcastsScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'auto-sleep-timer',

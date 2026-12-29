@@ -465,5 +465,17 @@
   "backgroundSearchDone": "Finita in {seconds} s",
   "backgroundSearchFailed": "Non riuscita",
   "backgroundSearchAborted": "Interrotta",
-  "backgroundSearchRunning": "In corso …"
+  "backgroundSearchRunning": "In corso …",
+  "notifyNew": "Avvisa dei nuovi episodi",
+  "notifyNewHint": "Notifica silenziosa quando la ricerca in background trova qualcosa. Non contano gli argomenti deselezionati e gli episodi già visti nell’app.",
+  "notifyPodcasts": "Podcast con notifica",
+  "notifyAll": "Tutti",
+  "notifySome": "{on} di {total}",
+  "notifyAllPodcasts": "Tutti i podcast",
+  "notifyBlocked": "Le notifiche sono disattivate in Android. Tocca per aprire le impostazioni.",
+  "notifyDenied": "Serve il permesso di Android.",
+  "notifySettings": "Impostazioni",
+  "notifyChannel": "Nuovi episodi",
+  "notifyTitle": "{count, plural, one{{count} nuovo episodio} many{{count} nuovi episodi} other{{count} nuovi episodi}}",
+  "notifyMore": "+ altri {count}"
 }

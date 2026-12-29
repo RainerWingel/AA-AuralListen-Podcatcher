@@ -363,3 +363,6 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-29 · **Suche im Hintergrund über `JobScheduler` statt WorkManager** · Ersetzt den technischen Weg vom 2026-12-26.
   Die Messung zeigte 12 von 23 Läufen ohne Netz, weil WorkManagers eigener Timer die Suche im Ruhezustand ohne Androids
   Freigabe startete (`background-search.md`). `JobScheduler` gehört zu Android, die Bibliothek entfällt.
+- 2026-12-29 · **Benachrichtigung bei neuen Folgen** (Benutzer: „Ja, Stufe 2 bauen") · Standard aus, eine Sammelmeldung statt
+  einer je Folge, Auswahl je Podcast. Direkt mit Androids `NotificationManager` statt `flutter_local_notifications`: Es ist
+  eine einzige einfache Meldung, und sie entsteht dort, wo Android die Suche startet. Still, weil auch nachts gesucht wird.

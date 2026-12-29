@@ -708,6 +708,15 @@ class PodcastRepository {
     ),
   );
 
+  /// Whether new episodes of the podcast are reported by the notification
+  /// (docs/background-search.md).
+  Future<void> setNotifyNew(int podcastId, {required bool enabled}) =>
+      _updatePodcast(podcastId, PodcastsCompanion(notifyNew: Value(enabled)));
+
+  Future<void> setNotifyNewForAll({required bool enabled}) => _db
+      .update(_db.podcasts)
+      .write(PodcastsCompanion(notifyNew: Value(enabled)));
+
   /// Playlist for auto-downloaded episodes of this podcast (null = none).
   /// The name is kept so a deleted playlist can be created again.
   Future<void> setAutoPlaylist(int podcastId, Playlist? playlist) =>

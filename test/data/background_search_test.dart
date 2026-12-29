@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aapodcastguru/data/background_search.dart';
+import 'package:aapodcastguru/data/new_episode_notifier.dart';
 import 'package:aapodcastguru/data/podcast_repository.dart' show RefreshSummary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,12 @@ void main() {
     });
 
     test('survive being stored', () {
-      const settings = BackgroundSearch(on: true, hours: 12, wifiOnly: false);
+      const settings = BackgroundSearch(
+        on: true,
+        hours: 12,
+        wifiOnly: false,
+        notify: true,
+      );
       expect(BackgroundSearch.decode(settings.encode()), settings);
     });
   });
@@ -90,6 +96,7 @@ void main() {
           return good;
         },
         inUse: () => false,
+        newEpisodes: ({required showing}) async => null,
       );
       final first = runner.search();
       appStart.complete(good);
@@ -110,33 +117,59 @@ void main() {
           appStart: Future.value(summary),
           refresh: () async => summary,
           inUse: () => false,
+          newEpisodes: ({required showing}) async => null,
         );
         expect(await runner.search(), outcome);
       }
     });
 
-    test('answers Android', () async {
+    test('answers Android; the notification only after a search that '
+        'worked', () async {
+      final asked = <bool>[];
+      var result = good;
       BackgroundSearchRunner(
         appStart: Future.value(good),
-        refresh: () async => good,
+        refresh: () async => result,
         inUse: () => true,
+        newEpisodes: ({required showing}) async {
+          asked.add(showing);
+          return const NewEpisodesMessage(
+            channel: 'c',
+            title: 't',
+            text: 'x',
+            lines: ['x'],
+          );
+        },
       ).listen();
       addTearDown(
         () => BackgroundSearchRunner.channel.setMethodCallHandler(null),
       );
-      Future<Object?> ask(String method) async {
+      Future<Object?> ask(String method, [Object? arguments]) async {
         const codec = StandardMethodCodec();
         final answer = Completer<ByteData?>();
         await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .handlePlatformMessage(
               BackgroundSearchRunner.channel.name,
-              codec.encodeMethodCall(MethodCall(method)),
+              codec.encodeMethodCall(MethodCall(method, arguments)),
               answer.complete,
             );
         return codec.decodeEnvelope((await answer.future)!);
       }
 
-      expect(await ask('search'), 'ok');
+      expect(await ask('search', {'showing': true}), {
+        'outcome': 'ok',
+        'message': {
+          'channel': 'c',
+          'title': 't',
+          'text': 'x',
+          'lines': ['x'],
+          'more': null,
+        },
+      });
+      expect(asked, [true]);
+      result = offline;
+      expect(await ask('search'), {'outcome': 'failed', 'message': null});
+      expect(asked, [true]);
       expect(await ask('inUse'), true);
     });
   });

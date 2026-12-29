@@ -21,6 +21,7 @@ import 'data/bookmark_repository.dart';
 import 'data/car_repository.dart';
 import 'data/db/app_database.dart';
 import 'data/history_repository.dart';
+import 'data/new_episode_notifier.dart';
 import 'data/playback_repository.dart';
 import 'data/playlist_repository.dart';
 import 'data/podcast_repository.dart' show RefreshSummary;
@@ -127,6 +128,13 @@ Future<void> main() async {
   );
 
   unawaited(handler.restoreLastEpisode());
+  // Lives as long as the app, like the container.
+  final notifier = NewEpisodeNotifier(
+    db: db,
+    settings: settings,
+    clock: DateTime.now,
+    l10n: currentL10n,
+  )..start();
   // Android may have started the app only to search for new episodes, without
   // a screen (docs/background-search.md).
   BackgroundSearchRunner(
@@ -135,6 +143,11 @@ Future<void> main() async {
     inUse: () =>
         handler.playbackState.value.processingState !=
         AudioProcessingState.idle,
+    newEpisodes: ({required showing}) => _step<NewEpisodesMessage?>(
+      errorLog,
+      'new episodes',
+      () => notifier.collect(showing: showing),
+    ),
   ).listen();
 
   runApp(

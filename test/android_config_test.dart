@@ -106,6 +106,7 @@ void main() {
       ),
     );
     expect(manifest, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+    expect(manifest, contains('android.permission.POST_NOTIFICATIONS'));
     expect(
       File(
         'android/app/src/main/kotlin/io/github/rainerwingel/aurallisten/'

@@ -1807,4 +1807,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backgroundSearchRunning => 'En curso …';
+
+  @override
+  String get notifyNew => 'Avisar de episodios nuevos';
+
+  @override
+  String get notifyNewHint =>
+      'Notificación silenciosa cuando la búsqueda en segundo plano encuentra algo. No cuentan los temas no seleccionados ni los episodios que ya has visto en la app.';
+
+  @override
+  String get notifyPodcasts => 'Podcasts con notificación';
+
+  @override
+  String get notifyAll => 'Todos';
+
+  @override
+  String notifySome(int on, int total) {
+    return '$on de $total';
+  }
+
+  @override
+  String get notifyAllPodcasts => 'Todos los podcasts';
+
+  @override
+  String get notifyBlocked =>
+      'Las notificaciones están desactivadas en Android. Toca para abrir los ajustes.';
+
+  @override
+  String get notifyDenied => 'Hace falta el permiso de Android.';
+
+  @override
+  String get notifySettings => 'Ajustes';
+
+  @override
+  String get notifyChannel => 'Episodios nuevos';
+
+  @override
+  String notifyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodios nuevos',
+      many: '$count episodios nuevos',
+      one: '$count episodio nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifyMore(int count) {
+    return '+ $count más';
+  }
 }

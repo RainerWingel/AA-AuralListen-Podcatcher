@@ -104,6 +104,10 @@ class Podcasts extends Table {
   /// newly inserted ads), so resuming a stream can land elsewhere (v16).
   /// Set by the player; the app then recommends downloading (playback.md).
   BoolColumn get streamVaries => boolean().withDefault(const Constant(false))();
+
+  /// Its new episodes are part of the notification, if that is switched on
+  /// at all (v35, docs/background-search.md).
+  BoolColumn get notifyNew => boolean().withDefault(const Constant(true))();
 }
 
 @DataClassName('Episode')

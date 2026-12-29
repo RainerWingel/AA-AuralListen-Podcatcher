@@ -54,6 +54,7 @@ import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -61,6 +62,7 @@ import 'support/fake_app_platform.dart';
 import 'support/fake_background_search.dart';
 import 'support/fake_battery_optimization.dart';
 import 'support/fake_download_engine.dart';
+import 'support/fake_notification_access.dart';
 import 'support/fake_picture_in_picture.dart';
 import 'support/fake_player_engine.dart';
 import 'support/fake_video_output.dart';
@@ -217,6 +219,7 @@ void main() {
   late FakeDownloadEngine downloadEngine;
   late FakeBatteryOptimization battery;
   late FakeBackgroundSearchScheduler backgroundSearch;
+  late FakeNotificationAccess notificationAccess;
   late FakeAppPlatform appPlatform;
   // Wallpaper color of the simulated phone; null = none (Android < 12).
   Color? wallpaperColor;
@@ -228,6 +231,7 @@ void main() {
     downloadEngine = FakeDownloadEngine(episodesDir);
     battery = FakeBatteryOptimization();
     backgroundSearch = FakeBackgroundSearchScheduler();
+    notificationAccess = FakeNotificationAccess();
     appPlatform = FakeAppPlatform();
     wallpaperColor = null;
     // Midday: the Auto-Sleep-Timer (on by default at night) stays out of
@@ -270,6 +274,7 @@ void main() {
           downloadEngineProvider.overrideWithValue(downloadEngine),
           batteryOptimizationProvider.overrideWithValue(battery),
           backgroundSearchSchedulerProvider.overrideWithValue(backgroundSearch),
+          notificationAccessProvider.overrideWithValue(notificationAccess),
           appPlatformProvider.overrideWithValue(appPlatform),
           wallpaperColorProvider.overrideWithValue(wallpaperColor),
           episodesDirectoryProvider.overrideWithValue(() async => episodesDir),
@@ -2445,7 +2450,7 @@ void main() {
     timeout: timeout,
     (tester) async {
       tester.view
-        ..physicalSize = const Size(1080, 4000)
+        ..physicalSize = const Size(1080, 7000)
         ..devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await pumpApp(tester);
@@ -2505,6 +2510,97 @@ void main() {
       await settle(tester);
       expect(find.text('Fertig nach 12 Sek.'), findsOneWidget);
       expect(find.textContaining('14:05'), findsOneWidget);
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
+    'new-episode notification: off by default, asks Android when switched '
+    'on, podcasts can be left out',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 7000)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async {
+        await SettingsRepository(db).set(
+          SettingsKeys.backgroundSearch,
+          const BackgroundSearch(on: true).encode(),
+        );
+        for (final title in ['Alpha', 'Beta', 'Nur angesehen']) {
+          await db
+              .into(db.podcasts)
+              .insert(
+                PodcastsCompanion.insert(
+                  feedUrl: 'https://example.com/$title',
+                  title: title,
+                  subscribedAt: DateTime(2026),
+                  provisional: Value(title == 'Nur angesehen'),
+                ),
+              );
+        }
+      });
+      await pumpApp(tester);
+      await settle(tester);
+      GoRouter.of(tester.element(find.byType(NavigationBar)))
+          .go(Routes.backgroundSearch);
+      await settle(tester);
+      final notify = find.widgetWithText(SwitchListTile, 'Neue Folgen melden');
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await settle(tester);
+      }
+
+      expect(tester.widget<SwitchListTile>(notify).value, isFalse);
+      expect(find.text('Podcasts mit Benachrichtigung'), findsNothing);
+      expect(notificationAccess.asked, 0);
+
+      // Refused: stays off, with a way to the Android settings.
+      notificationAccess.answer = false;
+      await tap(notify);
+      expect(tester.widget<SwitchListTile>(notify).value, isFalse);
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Einstellungen'));
+      await settle(tester);
+      expect(notificationAccess.settingsOpened, 1);
+
+      notificationAccess.answer = true;
+      await tap(notify);
+      expect(
+        backgroundSearch.applied.last,
+        const BackgroundSearch(on: true, notify: true),
+      );
+      expect(find.text('Alle'), findsOneWidget);
+      expect(
+        find.textContaining('Benachrichtigungen sind in Android'),
+        findsNothing,
+      );
+
+      await tap(find.text('Podcasts mit Benachrichtigung'));
+      expect(find.text('Nur angesehen'), findsNothing);
+      await tap(find.widgetWithText(SwitchListTile, 'Beta'));
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.text('1 von 2'), findsOneWidget);
+      await tap(find.text('Podcasts mit Benachrichtigung'));
+      await tap(find.widgetWithText(SwitchListTile, 'Alle Podcasts'));
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.text('Alle'), findsOneWidget);
+
+      // Blocked in Android meanwhile: seen when the app comes back.
+      notificationAccess.allowed = false;
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+      expect(
+        find.textContaining('Benachrichtigungen sind in Android'),
+        findsOneWidget,
+      );
       await disposeApp(tester);
     },
   );

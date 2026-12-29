@@ -85,7 +85,13 @@ class BackgroundSearchService : JobService() {
 
         fun start() {
             runs.add(startTime)
-            call("search") { end(it as? String ?: "failed") }
+            val showing = NewEpisodesNotification.isShowing(context)
+            call("search", mapOf("showing" to showing)) {
+                val answer = it as? Map<*, *>
+                (answer?.get("message") as? Map<*, *>)
+                    ?.let { message -> NewEpisodesNotification.show(context, message) }
+                end(answer?.get("outcome") as? String ?: "failed")
+            }
         }
 
         fun end(outcome: String) {
@@ -115,12 +121,12 @@ class BackgroundSearchService : JobService() {
 
         // Dart may still be starting: Flutter keeps the message until its
         // handler is there (lib/data/background_search.dart).
-        private fun call(method: String, answer: (Any?) -> Unit) {
+        private fun call(method: String, arguments: Any? = null, answer: (Any?) -> Unit) {
             val engine: FlutterEngine = AudioServicePlugin.getFlutterEngine(context)
             MethodChannel(engine.dartExecutor.binaryMessenger, BackgroundSearch.CHANNEL)
                 .invokeMethod(
                     method,
-                    null,
+                    arguments,
                     object : MethodChannel.Result {
                         override fun success(result: Any?) = answer(result)
                         override fun error(code: String, message: String?, details: Any?) = answer(null)

@@ -1829,4 +1829,56 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backgroundSearchRunning => 'Выполняется …';
+
+  @override
+  String get notifyNew => 'Сообщать о новых выпусках';
+
+  @override
+  String get notifyNewHint =>
+      'Беззвучное уведомление, когда поиск в фоне что-то находит. Отключённые темы и выпуски, которые вы уже видели в приложении, не учитываются.';
+
+  @override
+  String get notifyPodcasts => 'Подкасты с уведомлением';
+
+  @override
+  String get notifyAll => 'Все';
+
+  @override
+  String notifySome(int on, int total) {
+    return '$on из $total';
+  }
+
+  @override
+  String get notifyAllPodcasts => 'Все подкасты';
+
+  @override
+  String get notifyBlocked =>
+      'Уведомления отключены в Android. Нажмите, чтобы открыть настройки.';
+
+  @override
+  String get notifyDenied => 'Без разрешения Android это невозможно.';
+
+  @override
+  String get notifySettings => 'Настройки';
+
+  @override
+  String get notifyChannel => 'Новые выпуски';
+
+  @override
+  String notifyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новых выпуска',
+      many: '$count новых выпусков',
+      few: '$count новых выпуска',
+      one: '$count новый выпуск',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifyMore(int count) {
+    return '+ ещё $count';
+  }
 }

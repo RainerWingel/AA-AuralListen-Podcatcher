@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'new_episode_notifier.dart' show NewEpisodesMessage;
 import 'podcast_repository.dart' show RefreshSummary;
 
 /// Optionen → Suche im Hintergrund (docs/background-search.md): the app looks
@@ -12,6 +13,7 @@ class BackgroundSearch {
     this.on = false,
     this.hours = 6,
     this.wifiOnly = true,
+    this.notify = false,
   });
 
   /// Choices for [hours].
@@ -21,15 +23,27 @@ class BackgroundSearch {
   final int hours;
   final bool wifiOnly;
 
-  BackgroundSearch copyWith({bool? on, int? hours, bool? wifiOnly}) =>
-      BackgroundSearch(
-        on: on ?? this.on,
-        hours: hours ?? this.hours,
-        wifiOnly: wifiOnly ?? this.wifiOnly,
-      );
+  /// Report new episodes with a notification (NewEpisodeNotifier).
+  final bool notify;
 
-  String encode() =>
-      jsonEncode({'on': on, 'hours': hours, 'wifiOnly': wifiOnly});
+  BackgroundSearch copyWith({
+    bool? on,
+    int? hours,
+    bool? wifiOnly,
+    bool? notify,
+  }) => BackgroundSearch(
+    on: on ?? this.on,
+    hours: hours ?? this.hours,
+    wifiOnly: wifiOnly ?? this.wifiOnly,
+    notify: notify ?? this.notify,
+  );
+
+  String encode() => jsonEncode({
+    'on': on,
+    'hours': hours,
+    'wifiOnly': wifiOnly,
+    'notify': notify,
+  });
 
   /// Anything unreadable counts as the default (off).
   static BackgroundSearch decode(String? stored) {
@@ -46,6 +60,7 @@ class BackgroundSearch {
       on: json['on'] == true,
       hours: intervals.contains(hours) ? hours as int : 6,
       wifiOnly: json['wifiOnly'] != false,
+      notify: json['notify'] == true,
     );
   }
 
@@ -54,10 +69,11 @@ class BackgroundSearch {
       other is BackgroundSearch &&
       other.on == on &&
       other.hours == hours &&
-      other.wifiOnly == wifiOnly;
+      other.wifiOnly == wifiOnly &&
+      other.notify == notify;
 
   @override
-  int get hashCode => Object.hash(on, hours, wifiOnly);
+  int get hashCode => Object.hash(on, hours, wifiOnly, notify);
 }
 
 enum BackgroundRunOutcome { ok, failed, aborted, running }
@@ -136,6 +152,7 @@ class BackgroundSearchRunner {
     required Future<RefreshSummary?> appStart,
     required this.refresh,
     required this.inUse,
+    required this.newEpisodes,
   }) : _appStart = appStart {
     unawaited(appStart.whenComplete(() => _appStart = null));
   }
@@ -150,13 +167,30 @@ class BackgroundSearchRunner {
   /// Whether something is loaded in the player: the app must stay then.
   final bool Function() inUse;
 
+  /// What the notification says after a successful search, null = nothing to
+  /// report. [showing]: the previous one is still there. Must not throw.
+  final Future<NewEpisodesMessage?> Function({required bool showing})
+  newEpisodes;
+
   void listen() => channel.setMethodCallHandler(
     (call) async => switch (call.method) {
-      'search' => (await search()).name,
+      'search' => await _answerSearch(
+        showing: (call.arguments as Map?)?['showing'] == true,
+      ),
       'inUse' => inUse(),
       _ => throw MissingPluginException(),
     },
   );
+
+  /// Android shows the notification itself: without a screen there is no
+  /// other way from Dart to it.
+  Future<Map<String, Object?>> _answerSearch({required bool showing}) async {
+    final outcome = await search();
+    final message = outcome == BackgroundRunOutcome.ok
+        ? await newEpisodes(showing: showing)
+        : null;
+    return {'outcome': outcome.name, 'message': message?.toMap()};
+  }
 
   Future<BackgroundRunOutcome> search() async {
     final summary = await (_appStart ?? refresh());

@@ -465,5 +465,17 @@
   "backgroundSearchDone": "Готово за {seconds} с",
   "backgroundSearchFailed": "Не удалось",
   "backgroundSearchAborted": "Прервано",
-  "backgroundSearchRunning": "Выполняется …"
+  "backgroundSearchRunning": "Выполняется …",
+  "notifyNew": "Сообщать о новых выпусках",
+  "notifyNewHint": "Беззвучное уведомление, когда поиск в фоне что-то находит. Отключённые темы и выпуски, которые вы уже видели в приложении, не учитываются.",
+  "notifyPodcasts": "Подкасты с уведомлением",
+  "notifyAll": "Все",
+  "notifySome": "{on} из {total}",
+  "notifyAllPodcasts": "Все подкасты",
+  "notifyBlocked": "Уведомления отключены в Android. Нажмите, чтобы открыть настройки.",
+  "notifyDenied": "Без разрешения Android это невозможно.",
+  "notifySettings": "Настройки",
+  "notifyChannel": "Новые выпуски",
+  "notifyTitle": "{count, plural, one{{count} новый выпуск} few{{count} новых выпуска} many{{count} новых выпусков} other{{count} новых выпуска}}",
+  "notifyMore": "+ ещё {count}"
 }

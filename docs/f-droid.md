@@ -83,7 +83,7 @@ Codes 5041–5043, alle drei „verified"): Store-Texte und Changelogs in sieben
 ## Ablauf der Prüfung (Erfahrungen MR !51179)
 - **Codequalitäts-Scan** im MR („32 neue Funde"): listet nur die Berechtigungen je Build-Block (3 ABIs × Berechtigungen),
   INTERNET als „Minor", der Rest „Info". Harmlos, kein Handlungsbedarf. Herkunft: eigenes Manifest (INTERNET, WAKE_LOCK,
-  FOREGROUND_SERVICE[_MEDIA_PLAYBACK]); ACCESS_NETWORK_STATE und RECEIVE_BOOT_COMPLETED kommen von WorkManager
+  FOREGROUND_SERVICE[_MEDIA_PLAYBACK], RECEIVE_BOOT_COMPLETED, POST_NOTIFICATIONS); ACCESS_NETWORK_STATE kommt von WorkManager
   (über `background_downloader`). Neue Berechtigungen → auch `datenschutz.md`/`privacy.md` („Berechtigungen").
 - **„Gibt es schon viele ähnliche Apps"** ist die Standardfrage bei neuen Podcatchern, keine Ablehnung. Antwort kurz und
   persönlich (nicht KI-artig) mit Alleinstellungsmerkmalen: Kapitel einzeln überspringen, Hinweis bei wechselnder Werbung,

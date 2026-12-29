@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 34;
+  int get schemaVersion => 35;
 
   /// Oldest schema that is still migrated (app 1.3.1); see [migration].
   static const oldestMigratedSchema = 20;
@@ -154,6 +154,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 34) {
         await m.addColumn(episodes, episodes.downloadDeclined);
         await m.addColumn(episodes, episodes.feedDurationMissing);
+      }
+      if (from < 35) {
+        await m.addColumn(podcasts, podcasts.notifyNew);
       }
     },
     beforeOpen: (details) async {

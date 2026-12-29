@@ -1,7 +1,7 @@
 # Suche nach neuen Folgen im Hintergrund
 
 Optionen → Abos → **Suche im Hintergrund** (Benutzerwunsch 2026-12-26). **Standard: aus** – ohne den Schalter ändert sich
-nichts (kein Verbrauch, kein geplanter Auftrag). Stufe 1 des Vorhabens „Benachrichtigung bei neuen Folgen" (`roadmap.md`).
+nichts (kein Verbrauch, kein geplanter Auftrag). Darauf baut die Benachrichtigung bei neuen Folgen auf (unten).
 
 ## Verhalten
 - Abstand 3, **6** oder 12 Stunden; **nur im WLAN** (Standard) oder auch über mobile Daten. Bei fast leerem Akku wartet
@@ -12,6 +12,27 @@ nichts (kein Verbrauch, kein geplanter Auftrag). Stufe 1 des Vorhabens „Benach
   Samsung legt lange unbenutzte Apps ganz schlafen. Deshalb zeigt die Seite „Letzte Suchen" (höchstens 40) und bei aktiver
   Akku-Optimierung einen Hinweis mit Weg zur App-Einstellung. Eine misslungene Suche wird nicht wiederholt, die nächste
   reguläre ist der zweite Versuch.
+
+## Benachrichtigung bei neuen Folgen
+Schalter **„Neue Folgen melden"** auf derselben Seite, **Standard: aus**, nur sichtbar, wenn die Suche an ist
+(`BackgroundSearch.notify`). Code: `lib/data/new_episode_notifier.dart` (was gemeldet wird),
+`NewEpisodesNotification.kt` (Anzeige).
+- **Eine Sammelmeldung** „n neue Folgen", die nächste ersetzt sie. Aufgeklappt bis zu 5 Zeilen „Podcast: Folge", darunter
+  „+ n weitere". Tippen öffnet die App; sobald die App zu sehen ist, verschwindet die Meldung.
+- **Still** (Kategorie „Neue Folgen", `IMPORTANCE_LOW`), weil auch nachts gesucht wird. Ton lässt sich in Android einschalten.
+- **Berechtigung** `POST_NOTIFICATIONS` (Android 13+) fragt die App erst beim Einschalten ab. Abgelehnt → Schalter bleibt
+  aus, Infobox mit Weg zu den Einstellungen. Später in Android gesperrt → Hinweiszeile auf der Seite.
+- **Auswahl je Podcast** („Podcasts mit Benachrichtigung", `podcasts.notifyNew`, v35): anfangs alle, auch neue Abos.
+- **Gemeldet** werden Folgen, die seit dem letzten Mal gefunden wurden, als die App zu sehen war
+  (`feeds.newEpisodesSeenAt`). **Nicht** gemeldet:
+  - alte Folgen eines neuen Abos (`addedAt` ≤ `subscribedAt`) und nur angesehene Podcasts (`provisional`)
+  - Themen, die für Auto-Download und Playlist abgewählt sind
+  - schon gespielte oder angefangene Folgen
+  - Folgen, die mehr als 7 Tage vor dem letzten Öffnen der App erschienen (Feed hat alten Folgen neue Kennungen gegeben)
+- Wischt der Benutzer die Meldung weg, sind ihre Folgen erledigt (`feeds.newEpisodesPostedAt`). Steht sie noch da, zählt
+  die nächste sie mit. Findet eine Suche nichts Neues, bleibt alles, wie es ist.
+- Nur die Suche im Hintergrund meldet etwas, nie ein normaler App-Start. Ohne Bildschirm hat Dart keinen Kanal zur
+  Activity: Android fragt mit `search` (und ob die alte Meldung noch steht), Dart antwortet mit Ergebnis und Meldungstext.
 
 ## Technik
 - Android: `BackgroundSearch.kt` – `JobScheduler` von Android direkt (`BackgroundSearchService`), ein Lauf je Abstand,
@@ -33,7 +54,8 @@ nichts (kein Verbrauch, kein geplanter Auftrag). Stufe 1 des Vorhabens „Benach
   begänne der Abstand bei jedem Öffnen von vorn.
 
 ## Tests
-`test/data/background_search_test.dart`, Seite in `test/widget_test.dart`. Der Android-Teil lässt sich nur am Gerät prüfen:
+`test/data/background_search_test.dart`, `test/data/new_episode_notifier_test.dart`, Seite in
+`test/widget_test.dart`. Der Android-Teil lässt sich nur am Gerät prüfen:
 `adb shell cmd jobscheduler run -f io.github.rainerwingel.aurallisten 2000000001` startet einen Lauf sofort; Speicher mit
 `adb shell dumpsys meminfo`, Netzsperren mit `adb shell dumpsys netpolicy`.
 **Messen am USB-Kabel:** Beim Laden lockert Android die Regeln; vorher `adb shell dumpsys battery unplug`, danach

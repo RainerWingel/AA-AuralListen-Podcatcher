@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <!-- The background search goes on after a reboot (BackgroundSearch.kt). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- "n new episodes" (NewEpisodesNotification.kt); asked for only when the
+         user switches it on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- Full name in the system (app info, settings); the launcher shows the
          short activity label below, since longer names get cut off there. -->

@@ -1222,5 +1222,41 @@
   },
   "backgroundSearchFailed": "Fehlgeschlagen",
   "backgroundSearchAborted": "Abgebrochen",
-  "backgroundSearchRunning": "Läuft …"
+  "backgroundSearchRunning": "Läuft …",
+  "notifyNew": "Neue Folgen melden",
+  "notifyNewHint": "Stille Benachrichtigung, wenn die Suche im Hintergrund etwas findet. Abgewählte Themen und Folgen, die du in der App schon gesehen hast, zählen nicht.",
+  "notifyPodcasts": "Podcasts mit Benachrichtigung",
+  "notifyAll": "Alle",
+  "notifySome": "{on} von {total}",
+  "@notifySome": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyAllPodcasts": "Alle Podcasts",
+  "notifyBlocked": "Benachrichtigungen sind in Android ausgeschaltet. Tippen öffnet die Einstellungen.",
+  "notifyDenied": "Ohne Erlaubnis von Android geht es nicht.",
+  "notifySettings": "Einstellungen",
+  "notifyChannel": "Neue Folgen",
+  "notifyTitle": "{count, plural, one{{count} neue Folge} other{{count} neue Folgen}}",
+  "@notifyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyMore": "+ {count} weitere",
+  "@notifyMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -1021,6 +1021,7 @@ void main() {
       provisional: false,
       skipIntroSeconds: 0,
       skipOutroSeconds: 0,
+      notifyNew: true,
     );
     Episode added(DateTime at) => Episode(
       id: 1,

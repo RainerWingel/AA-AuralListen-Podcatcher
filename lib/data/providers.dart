@@ -23,6 +23,7 @@ import 'directory/directory_search.dart';
 import 'feed/feed_fetcher.dart';
 import 'history_repository.dart';
 import 'hot_sources.dart';
+import 'new_episode_notifier.dart';
 import 'opml_importer.dart';
 import 'playback_repository.dart';
 import 'playlist_repository.dart';
@@ -140,6 +141,15 @@ final backgroundSearchProvider = StreamProvider<BackgroundSearch>(
 /// Android's scheduler for it (fake in tests).
 final backgroundSearchSchedulerProvider = Provider<BackgroundSearchScheduler>(
   (ref) => const AndroidBackgroundSearchScheduler(),
+);
+
+/// Android's permission for notifications (fake in tests).
+final notificationAccessProvider = Provider<NotificationAccess>(
+  (ref) => const AndroidNotificationAccess(),
+);
+
+final notificationsAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(notificationAccessProvider).isAllowed(),
 );
 
 final backgroundRunsProvider = FutureProvider.autoDispose<List<BackgroundRun>>(

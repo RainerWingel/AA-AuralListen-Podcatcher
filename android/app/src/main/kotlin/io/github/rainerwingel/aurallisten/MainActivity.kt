@@ -37,6 +37,9 @@ class MainActivity : AudioServiceActivity() {
     // stays in memory (bug 2026-12-01, docs/eviction.md).
     private val ownChannels = mutableListOf<MethodChannel>()
 
+    // Waits for the user's answer to the notification permission.
+    private var permissionResult: MethodChannel.Result? = null
+
     private fun ownChannel(flutterEngine: FlutterEngine, name: String): MethodChannel =
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, name)
             .also { ownChannels += it }
@@ -147,6 +150,40 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Notification about new episodes (NewEpisodesNotification.kt).
+        ownChannel(flutterEngine, NewEpisodesNotification.CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isAllowed" -> result.success(NewEpisodesNotification.isAllowed(this))
+                    "request" ->
+                        if (NewEpisodesNotification.requestPermission(this)) {
+                            permissionResult?.success(false)
+                            permissionResult = result
+                        } else {
+                            result.success(NewEpisodesNotification.isAllowed(this))
+                        }
+                    "openSettings" -> result.success(openNotificationSettings())
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == NewEpisodesNotification.PERMISSION_REQUEST) {
+            permissionResult?.success(NewEpisodesNotification.isAllowed(this))
+            permissionResult = null
+        } else {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        NewEpisodesNotification.cancel(this)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -154,6 +191,7 @@ class MainActivity : AudioServiceActivity() {
         pipChannel = null
         ownChannels.forEach { it.setMethodCallHandler(null) }
         ownChannels.clear()
+        permissionResult = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -240,6 +278,19 @@ class MainActivity : AudioServiceActivity() {
 
     private fun isExempt(): Boolean =
         (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+
+    private fun openNotificationSettings(): Boolean =
+        start(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            } else {
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:$packageName"),
+                )
+            },
+        )
 
     private fun start(intent: Intent): Boolean =
         try {

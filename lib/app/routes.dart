@@ -11,6 +11,7 @@ abstract final class Routes {
   static const info = '$settings/info';
   static const design = '$settings/design';
   static const backgroundSearch = '$settings/hintergrund-suche';
+  static const notifyPodcasts = '$backgroundSearch/podcasts';
   static const autoSleep = '$settings/auto-sleep-timer';
 
   static const search = '$subscriptions/suche';

@@ -10,7 +10,7 @@ permalink: /datenschutz/
 **App:** AA-AuralListen Podcatcher (Android, Paketname `io.github.rainerwingel.aurallisten`)
 **Entwickler:** Artem A. · Kontakt: über die
 [Issues des GitHub-Projekts](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Stand:** 26. Dezember 2026
+**Stand:** 29. Dezember 2026
 
 ## Kurz gesagt
 
@@ -80,6 +80,8 @@ Auto und die Spracherkennung ist Google verantwortlich; es gilt die
   Bildschirm.
 - **Start nach dem Neustart** – angefangene Downloads und, falls eingeschaltet, die Suche im Hintergrund nach einem
   Neustart des Geräts fortsetzen.
+- **Benachrichtigungen** – nur, wenn du „Neue Folgen melden" einschaltest (standardmäßig aus); erst dann fragt die App
+  danach. Die Meldung mit Podcast- und Folgentiteln entsteht auf dem Gerät, ohne einen Push-Dienst.
 
 Ohne eigene Berechtigung fragt die App beim Abspielen ab, ob das Handy gerade mit Android Auto verbunden ist – nur
 damit der Auto-Sleep-Timer im Auto nicht startet. Diese Information wird weder gespeichert noch weitergegeben.

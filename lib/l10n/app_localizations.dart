@@ -2909,6 +2909,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Läuft …'**
   String get backgroundSearchRunning;
+
+  /// No description provided for @notifyNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Folgen melden'**
+  String get notifyNew;
+
+  /// No description provided for @notifyNewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Stille Benachrichtigung, wenn die Suche im Hintergrund etwas findet. Abgewählte Themen und Folgen, die du in der App schon gesehen hast, zählen nicht.'**
+  String get notifyNewHint;
+
+  /// No description provided for @notifyPodcasts.
+  ///
+  /// In de, this message translates to:
+  /// **'Podcasts mit Benachrichtigung'**
+  String get notifyPodcasts;
+
+  /// No description provided for @notifyAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get notifyAll;
+
+  /// No description provided for @notifySome.
+  ///
+  /// In de, this message translates to:
+  /// **'{on} von {total}'**
+  String notifySome(int on, int total);
+
+  /// No description provided for @notifyAllPodcasts.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Podcasts'**
+  String get notifyAllPodcasts;
+
+  /// No description provided for @notifyBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen sind in Android ausgeschaltet. Tippen öffnet die Einstellungen.'**
+  String get notifyBlocked;
+
+  /// No description provided for @notifyDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Erlaubnis von Android geht es nicht.'**
+  String get notifyDenied;
+
+  /// No description provided for @notifySettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get notifySettings;
+
+  /// No description provided for @notifyChannel.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Folgen'**
+  String get notifyChannel;
+
+  /// No description provided for @notifyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{{count} neue Folge} other{{count} neue Folgen}}'**
+  String notifyTitle(int count);
+
+  /// No description provided for @notifyMore.
+  ///
+  /// In de, this message translates to:
+  /// **'+ {count} weitere'**
+  String notifyMore(int count);
 }
 
 class _AppLocalizationsDelegate
