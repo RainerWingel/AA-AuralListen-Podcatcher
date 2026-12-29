@@ -83,9 +83,3 @@ kotlin {
 flutter {
     source = "../.."
 }
-
-dependencies {
-    // Search for new episodes in the background (BackgroundSearch.kt). Already
-    // in the app through background_downloader – same version, no new library.
-    implementation("androidx.work:work-runtime-ktx:2.11.0")
-}

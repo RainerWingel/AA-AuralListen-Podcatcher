@@ -91,4 +91,27 @@ void main() {
       }
     });
   });
+
+  test('the background search is a job only Android can start, and it does '
+      'not use WorkManager (its own timer runs without network)', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(
+      manifest,
+      matches(
+        RegExp(
+          r'android:name="\.BackgroundSearchService"\s+'
+          r'android:permission="android\.permission\.BIND_JOB_SERVICE"',
+        ),
+      ),
+    );
+    expect(manifest, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+    expect(
+      File(
+        'android/app/src/main/kotlin/io/github/rainerwingel/aurallisten/'
+        'BackgroundSearch.kt',
+      ).readAsStringSync(),
+      isNot(contains('import androidx.work')),
+    );
+  });
 }

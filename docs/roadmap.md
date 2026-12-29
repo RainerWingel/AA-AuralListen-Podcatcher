@@ -281,7 +281,8 @@ Bericht mit 12 Funktions- und 5 Design-Ideen (Web-Recherche), Benutzer wählte I
 ## Benachrichtigung bei neuen Folgen (Benutzerwunsch 2026-12-26)
 Standard aus. Plan in drei Stufen, Details in `background-search.md`.
 - [x] Stufe 1: Suche im Hintergrund (Schalter, Abstand, nur WLAN, „Letzte Suchen")
-- [ ] Messung auf dem A05s über etwa 3 Tage: Wie oft lässt Samsung die Suche laufen?
+- [x] Messung auf dem A05s (26.–29.12.): 11 von 23 Läufen erfolgreich, Ursache der Fehlschläge gefunden und behoben
+- [ ] Messung mit der Korrektur wiederholen, diesmal mit eingeschaltetem „Adaptiven Akku"
 - [ ] Stufe 2: Sammelmeldung „n neue Folgen", Auswahl je Podcast (anfangs alle), Berechtigung erst beim Einschalten; nicht
       gemeldet werden alte Folgen neuer Abos, abgewählte Themen und schon gesehene Folgen
 - [ ] Stufe 3: Datenschutzerklärung (Berechtigung), Backup, Speicherprüfung

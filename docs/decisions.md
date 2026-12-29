@@ -360,3 +360,6 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-26 · **`background_downloader` als angepasste Kopie** · Zwei Hilfs-Isolates des Pakets überlebten das Ende der
   Engine und hielten je Mal rund 50 MB fest (`eviction.md`). Auch 9.8.1 hat den Fehler; ein Update brächte zudem eine
   neue Datenhaltung mit. Kopie 9.5.9 (BSD-3) mit einer kleinen Änderung, wie bei `audio_service` und `just_audio`.
+- 2026-12-29 · **Suche im Hintergrund über `JobScheduler` statt WorkManager** · Ersetzt den technischen Weg vom 2026-12-26.
+  Die Messung zeigte 12 von 23 Läufen ohne Netz, weil WorkManagers eigener Timer die Suche im Ruhezustand ohne Androids
+  Freigabe startete (`background-search.md`). `JobScheduler` gehört zu Android, die Bibliothek entfällt.

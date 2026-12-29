@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <!-- The background search goes on after a reboot (BackgroundSearch.kt). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <!-- Full name in the system (app info, settings); the launcher shows the
          short activity label below, since longer names get cut off there. -->
@@ -60,6 +62,11 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
+        <!-- Search for new episodes while the app is closed, off by default
+             (docs/background-search.md); only Android itself can start it. -->
+        <service android:name=".BackgroundSearchService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false"/>
         <!-- Android Auto: media app (menu via the MediaBrowserService above),
              see docs/playback.md. No Google library is needed for this. -->
         <meta-data android:name="com.google.android.gms.car.application"
