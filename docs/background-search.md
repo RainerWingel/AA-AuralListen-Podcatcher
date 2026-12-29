@@ -41,6 +41,13 @@ nichts (kein Verbrauch, kein geplanter Auftrag). Stufe 1 des Vorhabens „Benach
 (`settings get global adaptive_battery_management_enabled`): Ist er aus, stuft Android Apps nicht nach Nutzung ein.
 
 **Erste Messung (A05s, 2026-12-26 22:09 bis 2026-12-29 19:34, alle 3 Std., echter Ruhezustand, Adaptiver Akku aus):**
-23 Läufe, 11 erfolgreich, 12 fehlgeschlagen (WorkManager-Timer ohne Netz; für die letzten vier im Systemprotokoll belegt, die übrigen passen im
-Zeitmuster). Die Läufe, die Android selbst startete,
-kamen höchstens etwa 1¼ Std. zu spät.
+23 Läufe, 11 erfolgreich, 12 fehlgeschlagen (WorkManager-Timer ohne Netz; für die letzten vier im Systemprotokoll belegt,
+die übrigen passen im Zeitmuster). Die Läufe, die Android selbst startete, kamen höchstens etwa 1¼ Std. zu spät.
+
+**Zweite Messung (A05s, 2026-12-29 19:51 bis 22:09, mit `JobScheduler`, Testversion alle 15 Min., Adaptiver Akku an):**
+- Leichter Ruhezustand, App als „aktiv" eingestuft (bis 20:54): 3 Läufe, alle erfolgreich, alle in Androids Wartungsfenstern.
+- Tiefer Ruhezustand (20:54 bis 21:54): kein Lauf und auch kein Fehlschlag, Android wartet.
+- Als „selten benutzt" eingestuft (ab 21:03, von Hand gesetzt): kein Lauf, auch nicht nach dem tiefen Ruhezustand. Android
+  sperrt solchen Apps das Netz im Hintergrund und erlaubt nur 3 Job-Sitzungen in 24 Std.; die waren durch die Läufe
+  desselben Tages schon verbraucht. Wie oft die Suche bei einer wirklich selten benutzten App läuft, ist also nicht gemessen.
+- Nicht gemessen: ganze Nächte mit der Korrektur, Samsungs Tiefschlaf für lange unbenutzte Apps.
