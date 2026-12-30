@@ -72,7 +72,13 @@ die übrigen passen im Zeitmuster). Die Läufe, die Android selbst startete, kam
 - Als „selten benutzt" eingestuft (ab 21:03, von Hand gesetzt): kein Lauf, auch nicht nach dem tiefen Ruhezustand. Android
   sperrt solchen Apps das Netz im Hintergrund und erlaubt nur 3 Job-Sitzungen in 24 Std.; die waren durch die Läufe
   desselben Tages schon verbraucht. Wie oft die Suche bei einer wirklich selten benutzten App läuft, ist also nicht gemessen.
-- Nicht gemessen: ganze Nächte mit der Korrektur, Samsungs Tiefschlaf für lange unbenutzte Apps.
+- Nicht gemessen: Samsungs Tiefschlaf für lange unbenutzte Apps.
+
+**Erste Nacht im Alltag (A05s, 2026-12-29 23:07 bis 2026-12-30 13:16, alle 3 Std., nur WLAN, Akku „Nicht eingeschränkt",
+Adaptiver Akku aus):** 5 Läufe (00:37, 03:37, 06:40, 09:47, 12:45), alle erfolgreich, je etwa 30 Sek. Der Lauf um 09:47 lag
+im tiefen Ruhezustand (09:35 bis 10:35): Mit der Akku-Ausnahme lässt Android die Suche auch dort zu. Am Mittag stand
+eine Meldung „7 neue Folgen" da. Speicher danach bei 5 weiteren Suchen im selben, 14 Std. alten
+Prozess: jeweils wieder 68 bis 75 MB, kein Anstieg. Nicht gemessen: eine ganze Nacht ohne die Akku-Ausnahme.
 
 **Benachrichtigung geprüft (A05s, 2026-12-29)** mit einem eigenen Feed vom Mac (`adb reverse tcp:8099 tcp:8099`, Adresse
 `http://127.0.0.1:8099/feed.xml`; `localhost` lehnt die App ab) und erzwungenen Läufen: nichts Neues → keine Meldung;

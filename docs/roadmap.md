@@ -287,4 +287,4 @@ Standard aus. Plan in drei Stufen, Details in `background-search.md`.
 - [x] Stufe 2: Sammelmeldung „n neue Folgen", Auswahl je Podcast (anfangs alle), Berechtigung erst beim Einschalten; nicht
       gemeldet werden alte Folgen neuer Abos, abgewählte Themen und schon gesehene Folgen
 - [x] Stufe 3: Datenschutzerklärung (Berechtigung), Backup (Spalte und Einstellungen liegen in der Datenbank)
-- [ ] Praxistest: echte neue Folgen über Nacht (Benutzer)
+- [x] Praxistest: echte neue Folgen über Nacht (Benutzer, 2026-12-30, A05s): 5 von 5 Suchen erfolgreich, „7 neue Folgen" gemeldet
