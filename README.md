@@ -21,6 +21,7 @@ Gerät. Geschrieben in Flutter.
 - Neue Podcasts erst vorläufig (grau, nur streamen, nichts wird gespeichert), dann „Abonnieren“
 - Bewertung mit 1–5 Sternen; die Abos sind danach sortiert („★4“ am Cover)
 - Aktualisierung beim Start und per Herunterziehen; Umzüge von Podcasts (neue Feed-Adresse) werden übernommen
+- Auf Wunsch Suche nach neuen Folgen auch bei geschlossener App, mit stiller Benachrichtigung (Podcasts einzeln wählbar)
 - Rote Zahl mit ungespielten Folgen an jedem Abo; Punkt bei frischen Folgen (letzte 96 Stunden)
 - Podcast-Seite mit Beschreibung, Links zur Website und zum Unterstützen (falls im Feed), Suche in den Abos
 - Folgennummer am Cover (aus dem Feed oder eigene Zählung mit Versatz)
@@ -37,6 +38,9 @@ Gerät. Geschrieben in Flutter.
 - Shownotes mit antippbaren Links, Folgennummer und Erscheinungsdatum
 - Kapitel (Podlove, JSON, ID3) mit Fortschritt des laufenden Kapitels und „Skip" je Kapitel, Lesezeichen mit Notiz
 - Sleep-Timer: 5 / 15 / 30 / 60 Minuten, eigene Zeit oder bis Ende der Folge – mit sanftem Ausblenden
+- Auto-Sleep-Timer für die Nacht, Schütteln verlängert den laufenden Sleep-Timer
+- Video-Folgen im Player, im Vollbild und als Bild im Bild, auf Wunsch nur mit Ton
+- Intro und Outro je Podcast überspringen, Zeitstempel in den Shownotes antippbar, Moderatoren und Gäste mit Foto
 - Hörposition wird gemerkt; erst bis zum Ende gehört gilt eine Folge als gespielt
 - Abspielverlauf der letzten 100 zu Ende gehörten Folgen (bleibt auch nach dem Kündigen eines Abos)
 - Robust bei Netzproblemen: Hänger-Erkennung, Fortsetzen an der richtigen Stelle (auch bei MP3s mit wechselnder
@@ -67,8 +71,8 @@ Gerät. Geschrieben in Flutter.
 
 ## Installation
 
-Die Aufnahme bei F-Droid läuft; der Play Store ist nicht geplant. Die signierte APK gibt es unter
-[Releases](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/releases):
+Die App gibt es bei [F-Droid](https://f-droid.org/packages/io.github.rainerwingel.aurallisten/); der Play Store ist nicht
+geplant. Die signierte APK gibt es auch unter [Releases](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/releases):
 
 1. Beim neuesten Release die Datei `…-arm64-v8a.apk` herunterladen (64-Bit-ARM, praktisch alle aktuellen
    Android-Handys).

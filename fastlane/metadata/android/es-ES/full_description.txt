@@ -7,6 +7,7 @@
 <li>Valoraciones de 1 a 5 estrellas – las suscripciones se ordenan por ellas</li>
 <li>Desliza para actualizar, con línea de estado; los podcasts que cambian de dirección se siguen automáticamente</li>
 <li>Contador rojo de episodios sin escuchar; búsqueda en tus suscripciones</li>
+<li>Opcional: búsqueda de episodios nuevos con la app cerrada, con notificación silenciosa</li>
 <li>Página del podcast con descripción plegable, sitio web y enlace de apoyo</li>
 <li>Búsqueda con “Populares” (rankings de Apple) y “Novedades” – según el idioma de la app</li>
 <li>Inicio: una llama marca los podcasts que casi nunca te saltas</li>

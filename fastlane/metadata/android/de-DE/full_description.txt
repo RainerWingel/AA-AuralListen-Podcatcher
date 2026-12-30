@@ -7,6 +7,7 @@
 <li>Podcasts mit 1 bis 5 Sternen bewerten – die Abos sind danach sortiert</li>
 <li>Herunterziehen aktualisiert mit Statuszeile je Podcast; umgezogene Feeds werden übernommen</li>
 <li>Rote Zahl ungespielter Folgen an jedem Abo; Suche innerhalb deiner Abos</li>
+<li>Auf Wunsch Suche nach neuen Folgen bei geschlossener App, mit stiller Meldung</li>
 <li>Podcast-Seite mit aufklappbarer Beschreibung und Links</li>
 <li>Suche mit „Beliebt“ (Apple-Charts) und „Neuheiten“ – je nach App-Sprache</li>
 <li>Start: Flamme für Podcasts und Themen, die du fast nie überspringst</li>
@@ -28,7 +29,6 @@
 
 <p><b>Player</b></p>
 <ul>
-<li>Slider, Play-Reihe und Aktionsknöpfe bleiben fest unten, der Rest scrollt</li>
 <li>Stark geblurrtes Cover oder Kapitelbild als Hintergrund</li>
 <li>Eigene Querformat-Ansicht: Info links, Bedienelemente rechts</li>
 <li>Bedienfeld-Hintergrund wählbar (Optionen → Design): Sternenhimmel, Nordlicht, Wellen, Kristall, Camouflage</li>

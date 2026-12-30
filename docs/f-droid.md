@@ -1,7 +1,7 @@
 # F-Droid
 
 F-Droid baut die App **selbst aus dem Quellcode** (Git-Tag) und signiert sie mit eigenem Schlüssel. Die Store-Texte
-kommen aus diesem Repo. Stand 2026-10-05: eingereicht (MR !51179); Prüfer verlangt ABI-Split-Versionsschema → v1.3.2.
+kommen aus diesem Repo. Seit 2026-10-14 aufgenommen; neue Versionen holt der F-Droid-Bot anhand der Git-Tags selbst.
 
 ## Was im Repo dafür vorbereitet ist
 | Was | Wo |
@@ -179,7 +179,7 @@ Genauso wie die Screenshots – alles kommt aus diesem Repo, nicht aus fdroiddat
 - `title.txt` – App-Name (Stand: „AA-AuralListen Podcatcher")
 - `short_description.txt` – Kurzbeschreibung, **max. 80 Zeichen**
 - `full_description.txt` – lange Beschreibung, **max. 4000 Zeichen**, einfaches HTML erlaubt (`<b>`, `<i>`, `<ul><li>`).
-  Stand 2026-11-08: de-DE 3977, en-US 3983 Zeichen – Neues nur gegen Kürzungen an anderer Stelle.
+  Stand 2026-12-30: de-DE 3987, en-US 3982 Zeichen – Neues nur gegen Kürzungen an anderer Stelle.
 - `images/icon.png` – Symbol (512 × 512)
 
 jeweils unter `fastlane/metadata/android/de-DE/`, `…/en-US/`, `…/fr-FR/`, `…/es-ES/`, `…/pt-BR/`, `…/ru-RU/` und `…/it-IT/` (Inhalt in allen

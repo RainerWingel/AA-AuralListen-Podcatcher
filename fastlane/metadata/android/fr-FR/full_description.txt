@@ -7,6 +7,7 @@
 <li>Notes de 1 à 5 étoiles – les abonnements sont triés selon la note</li>
 <li>Tirer pour actualiser, avec ligne d’état ; les podcasts qui changent d’adresse sont suivis automatiquement</li>
 <li>Compteur rouge des épisodes non écoutés ; recherche dans les abonnements</li>
+<li>En option : recherche de nouveaux épisodes application fermée, avec notification silencieuse</li>
 <li>Page du podcast avec description repliable, site web et lien de soutien</li>
 <li>Recherche avec « Populaires » (classements Apple) et « Nouveautés » – selon la langue de l’application</li>
 <li>Accueil : une flamme pour les podcasts que vous ne sautez presque jamais</li>

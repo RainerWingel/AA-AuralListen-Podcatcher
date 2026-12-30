@@ -1,0 +1,6 @@
+• Nuevo: búsqueda de episodios nuevos con la app cerrada, con notificación silenciosa opcional (desactivada por defecto)
+• Nuevo: velocidad propia de 0,5× a 5,0×
+• Playlists: los episodios nuevos entran al momento; sin internet sigue con el próximo descargado
+• La descarga automática sigue el orden de la playlist
+• Las descargas eliminadas ya no vuelven solas
+• Fuga de memoria corregida y muchas correcciones

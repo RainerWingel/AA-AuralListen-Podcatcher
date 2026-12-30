@@ -1,0 +1,6 @@
+• Nouveau : recherche de nouveaux épisodes application fermée, avec notification silencieuse en option (désactivée par défaut)
+• Nouveau : vitesse personnalisée de 0,5× à 5,0×
+• Playlists : ajout immédiat des nouveaux épisodes ; sans Internet, lecture du prochain épisode téléchargé
+• Le téléchargement auto suit l’ordre de la playlist
+• Les téléchargements supprimés ne reviennent plus
+• Fuite de mémoire corrigée, nombreuses corrections
