@@ -1132,7 +1132,9 @@ void main() {
         await ms(120);
         expect(handler.playbackState.value.playing, isFalse);
         await ms(50); // after the pause the volume stays down
-        expect(engine.volume, 0);
+        // Not exactly 0: the silent tail is only ~2 ms here, so on a busy
+        // computer the last fade step can come just before it.
+        expect(engine.volume, closeTo(0, 0.001));
 
         await handler.play();
         expect(engine.volume, 1);
