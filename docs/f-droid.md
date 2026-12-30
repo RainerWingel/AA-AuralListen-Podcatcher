@@ -63,7 +63,8 @@ gesetzt, APKs per Skript gebaut (alle drei „verified"), ins GitHub-Release gel
 können. **v1.3.5 veröffentlicht 2026-10-27** (Tag auf `beac6f70…`, Codes 5031–5033, alle drei „verified"): mit den
 neuen Store-Texten und acht Screenshots je Sprache. **v1.3.6 veröffentlicht 2026-11-08** (Tag auf `38f9bfae…`,
 Codes 5041–5043, alle drei „verified"): Store-Texte und Changelogs in sieben Sprachen. **v1.4.0 veröffentlicht
-2026-12-02** (Tag auf `f4ed1de1…`, Codes 5051–5053, alle drei „verified"; zweiter Build-Lauf, s. `build-and-release.md`). Ab jetzt der normale Ablauf aus `build-and-release.md` („GitHub-Release").
+2026-12-02** (Tag auf `f4ed1de1…`, Codes 5051–5053, alle drei „verified"; zweiter Build-Lauf, s. `build-and-release.md`). **v1.4.1 veröffentlicht
+2026-12-30** (Tag auf `20f42a09…`, Codes 5061–5063, alle drei „verified"). Ab jetzt der normale Ablauf aus `build-and-release.md` („GitHub-Release").
 1. **Screenshots** machen (siehe unten), in die beiden `phoneScreenshots`-Ordner legen (alte `3.jpg`/`4.jpg` sind
    gelöscht) – Claude committet und pusht sie auf Ansage. **Vor dem Tag**: F-Droid liest Texte und Bilder aus dem
    getaggten Stand.

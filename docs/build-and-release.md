@@ -123,6 +123,12 @@ Bis v1.3.2 (Mac-Build, nur arm64): `flutter build apk --release --split-per-abi`
   Stabilitäts-Durchsicht (+505, Codes 5051/5052/5053; Tag auf `f4ed1de1…`, DB v29 → v32). Minor-Sprung statt 1.3.7
   wegen des Umfangs (Benutzer). Erster Container-Lauf brach bei 5052 mit „Unexpected EINTR errno“ (Dart-VM unter der
   x86-Emulation) ab; der zweite Lauf baute alle drei, „verified“. Bei so einem Abbruch einfach neu starten.
+- v1.4.1 (2026-12-30): https://github.com/RainerWingel/AA-AuralListen-Podcatcher/releases/tag/v1.4.1 – Suche im
+  Hintergrund mit Benachrichtigung, Tags mit Filter und „Alle n Tage aktualisieren", eigenes Tempo, Playlists und
+  Auto-Download überarbeitet, 14 Logikfehler und ein Speicherleck behoben (+506, Codes 5061/5062/5063; Tag auf
+  `20f42a09…`, DB v32 → v36). Lehren zum Container-Build: **immer nur ein Build gleichzeitig** (zwei brauchten 14,5 von
+  15,7 GB in Docker); neben „Unexpected EINTR errno" kann der Build auch **still hängen** (Container unter 5 % CPU, Log
+  wächst nicht) → nach etwa 3 Minuten Stillstand Container beenden und neu starten. Je Architektur sind es rund 12 Minuten.
 - v1.2.1 (2026-09-30): https://github.com/RainerWingel/AA-AuralListen-Podcatcher/releases/tag/v1.2.1 – Englisch,
   Playlist-Fortsetzen und -Farben, Abos-Suche, 15-s-Regel, Download-Fix (http → https)
 
