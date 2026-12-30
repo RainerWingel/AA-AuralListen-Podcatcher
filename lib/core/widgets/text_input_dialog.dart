@@ -12,6 +12,8 @@ Future<String?> showTextInputDialog(
   String initialValue = '',
   String? label,
   bool allowEmpty = false,
+  int? maxLength,
+  TextInputType? keyboardType,
   String? Function(String text)? validate,
 }) => showDialog<String>(
   context: context,
@@ -21,6 +23,8 @@ Future<String?> showTextInputDialog(
     initialValue: initialValue,
     label: label,
     allowEmpty: allowEmpty,
+    maxLength: maxLength,
+    keyboardType: keyboardType,
     validate: validate,
   ),
 );
@@ -32,6 +36,8 @@ class _TextInputDialog extends StatefulWidget {
     required this.initialValue,
     required this.label,
     required this.allowEmpty,
+    required this.maxLength,
+    required this.keyboardType,
     required this.validate,
   });
 
@@ -44,6 +50,9 @@ class _TextInputDialog extends StatefulWidget {
 
   /// Returns '' (instead of null) for an empty field, e.g. an optional note.
   final bool allowEmpty;
+
+  final int? maxLength;
+  final TextInputType? keyboardType;
 
   final String? Function(String text)? validate;
 
@@ -83,6 +92,8 @@ class _TextInputDialogState extends State<_TextInputDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
+        maxLength: widget.maxLength,
+        keyboardType: widget.keyboardType,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
           labelText: widget.label ?? l10n.playlistName,

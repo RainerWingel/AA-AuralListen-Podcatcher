@@ -26,6 +26,7 @@ typedef EpisodeWithPodcast = ({Episode episode, Podcast podcast});
     EpisodeNotes,
     PlayHistory,
     People,
+    PodcastTags,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 35;
+  int get schemaVersion => 36;
 
   /// Oldest schema that is still migrated (app 1.3.1); see [migration].
   static const oldestMigratedSchema = 20;
@@ -157,6 +158,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 35) {
         await m.addColumn(podcasts, podcasts.notifyNew);
+      }
+      if (from < 36) {
+        await m.addColumn(podcasts, podcasts.refreshEveryDays);
+        await m.createTable(podcastTags);
       }
     },
     beforeOpen: (details) async {

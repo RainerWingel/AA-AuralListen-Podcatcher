@@ -78,6 +78,7 @@ class BackupService {
     _db.settings,
     _db.playHistory,
     _db.people,
+    _db.podcastTags,
   ];
 
   // ------------------------------------------------------------------ backup

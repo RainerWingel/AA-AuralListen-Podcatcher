@@ -24,6 +24,7 @@ Gerät. Geschrieben in Flutter.
 - Auf Wunsch Suche nach neuen Folgen auch bei geschlossener App, mit stiller Benachrichtigung (Podcasts einzeln wählbar)
 - Rote Zahl mit ungespielten Folgen an jedem Abo; Punkt bei frischen Folgen (letzte 96 Stunden)
 - Podcast-Seite mit Beschreibung, Links zur Website und zum Unterstützen (falls im Feed), Suche in den Abos
+- Eigene Tags für Podcasts und Filtern danach; selten erscheinende Podcasts auf Wunsch nur alle n Tage aktualisieren
 - Folgennummer am Cover (aus dem Feed oder eigene Zählung mit Versatz)
 - Staffeln: „S2·5" am Cover, Filter nach Staffel; Serien-Podcasts (Hörspiele, Doku-Reihen) in Hörreihenfolge
 

@@ -1,6 +1,6 @@
 • New: search for new episodes while the app is closed, with a silent notification if you like (off by default)
+• New: tags for podcasts, filter your subscriptions by them; update a podcast only every n days if you like
 • New: custom speed from 0.5× to 5.0×
 • Playlists: new episodes are added at once; without internet, playback goes on with the next downloaded one
 • Auto-download follows the order of the playlist
-• Deleted downloads no longer come back by themselves
 • Memory leak fixed, many fixes for playlists, player and Android Auto

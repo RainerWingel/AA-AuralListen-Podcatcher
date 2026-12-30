@@ -1838,4 +1838,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String notifyMore(int count) {
     return '+ $count weitere';
   }
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get tagsHint =>
+      'Frei wählbare Stichwörter. Im Abos-Tab kannst du danach filtern. Ein Tag, den kein Podcast mehr hat, verschwindet.';
+
+  @override
+  String get tagNew => 'Neuer Tag…';
+
+  @override
+  String get tagName => 'Name des Tags';
+
+  @override
+  String get tagRefreshChoose => 'Nur alle … Tage aktualisieren';
+
+  @override
+  String tagRefreshEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Alle $days Tage aktualisieren',
+      one: 'Einmal am Tag aktualisieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRefreshDays(int max) {
+    return 'Tage (1 bis $max)';
+  }
+
+  @override
+  String get tagRefreshHint =>
+      'So oft aktualisiert die App diesen Podcast von selbst und beim Herunterziehen. Sofort geht es auf der Podcast-Seite oder im Abos-Tab, wenn nach Tags gefiltert ist.';
+
+  @override
+  String get tagFilter => 'Nach Tags filtern';
+
+  @override
+  String get tagFilterClear => 'Alle zeigen';
+
+  @override
+  String get tagFilterEmpty =>
+      'Noch keine Tags. Du vergibst sie in den Podcast-Einstellungen.';
+
+  @override
+  String tagFilterActive(int shown, int total) {
+    return '$shown von $total Abos';
+  }
 }

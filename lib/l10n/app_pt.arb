@@ -477,5 +477,17 @@
   "notifySettings": "Configurações",
   "notifyChannel": "Novos episódios",
   "notifyTitle": "{count, plural, one{{count} novo episódio} many{{count} novos episódios} other{{count} novos episódios}}",
-  "notifyMore": "+ {count} outros"
+  "notifyMore": "+ {count} outros",
+  "tags": "Tags",
+  "tagsHint": "Palavras à sua escolha. Você pode filtrar as inscrições por elas. Uma tag que nenhum podcast usa mais desaparece.",
+  "tagNew": "Nova tag…",
+  "tagName": "Nome da tag",
+  "tagRefreshChoose": "Atualizar só a cada … dias",
+  "tagRefreshEvery": "{days, plural, =1{Atualizar uma vez por dia} other{Atualizar a cada {days} dias}}",
+  "tagRefreshDays": "Dias (1 a {max})",
+  "tagRefreshHint": "Com essa frequência, o app atualiza este podcast sozinho e quando você puxa para baixo. Para atualizar na hora, puxe para baixo na página do podcast ou nas inscrições filtradas por tags.",
+  "tagFilter": "Filtrar por tags",
+  "tagFilterClear": "Mostrar tudo",
+  "tagFilterEmpty": "Ainda não há tags. Você as adiciona nos ajustes do podcast.",
+  "tagFilterActive": "{shown} de {total} inscrições"
 }

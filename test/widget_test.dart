@@ -862,6 +862,116 @@ void main() {
   );
 
   testWidgets(
+    'tags: set in the podcast settings, filter and refresh the Abos tab',
+    timeout: timeout,
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2340)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester);
+      Future<int> subscribe(String url) async {
+        final id = await tester.runAsync(
+          () => ProviderScope.containerOf(
+            tester.element(find.byType(NavigationBar)),
+          ).read(podcastRepositoryProvider).subscribe(url),
+        );
+        await settle(tester); // the open lists read the change first
+        return id!;
+      }
+
+      final tagged = await subscribe('https://example.com/feed');
+      final other = await subscribe('https://wrint.example.com/feed');
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Abos'));
+      await settle(tester);
+
+      // No tags yet: the button says where they come from.
+      await tester.tap(find.byTooltip('Nach Tags filtern'));
+      await settle(tester);
+      expect(find.textContaining('Noch keine Tags'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      await tester.tap(find.text('Widget-Podcast'));
+      await settle(tester);
+      await tester.tap(find.byType(PopupMenuButton<void>));
+      await settle(tester);
+      await tester.tap(find.text('Podcast-Einstellungen'));
+      await settle(tester);
+      Future<void> enter(String chip, String text) async {
+        await tester.tap(find.widgetWithText(ActionChip, chip));
+        await settle(tester);
+        await tester.enterText(find.byType(TextField).last, text);
+        await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+        await settle(tester);
+      }
+
+      await enter('Neuer Tag…', 'Wissenschaft');
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Wissenschaft'))
+            .selected,
+        isTrue,
+      );
+      // Not a number of days: the dialog stays open and says so.
+      await enter('Nur alle … Tage aktualisieren', '400');
+      expect(find.text('Tage (1 bis 365)'), findsWidgets);
+      await tester.enterText(find.byType(TextField).last, '50');
+      await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+      await settle(tester);
+      expect(
+        find.widgetWithText(InputChip, 'Alle 50 Tage aktualisieren'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.binding.handlePopRoute(); // settings
+      await settle(tester);
+      await tester.binding.handlePopRoute(); // podcast page
+      await settle(tester);
+
+      // Filter: only the tagged podcast, and a note about it.
+      await tester.tap(find.byTooltip('Nach Tags filtern'));
+      await settle(tester);
+      expect(find.byType(CheckboxListTile), findsNWidgets(2));
+      await tester.tap(find.text('Alle 50 Tage aktualisieren'));
+      await settle(tester);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text('1 von 2 Abos'), findsOneWidget);
+      expect(find.text('Widget-Podcast'), findsOneWidget);
+      expect(find.text('WRINT'), findsNothing);
+
+      // Pulling down refreshes exactly what is shown, before its time.
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      await tester.runAsync(
+        () => db
+            .update(db.podcasts)
+            .write(PodcastsCompanion(lastRefreshAt: Value(yesterday))),
+      );
+      await settle(tester);
+      await tester.fling(
+        find.text('Widget-Podcast'),
+        const Offset(0, 400),
+        1000,
+      );
+      await settle(tester);
+      Future<bool> refreshed(int id) async => (await tester.runAsync(
+        () =>
+            (db.select(db.podcasts)..where((p) => p.id.equals(id))).getSingle(),
+      ))!.lastRefreshAt!.isAfter(yesterday.add(const Duration(hours: 1)));
+      expect(await refreshed(tagged), isTrue);
+      expect(await refreshed(other), isFalse);
+
+      await tester.tap(find.text('Alle zeigen'));
+      await settle(tester);
+      expect(find.text('WRINT'), findsOneWidget);
+      expect(find.text('1 von 2 Abos'), findsNothing);
+
+      await disposeApp(tester);
+    },
+  );
+
+  testWidgets(
     'setting: when finished episodes leave the playlist',
     timeout: timeout,
     (tester) async {

@@ -6,7 +6,7 @@
 <li>Neue Podcasts erst vorläufig: reinhören (nur streamen), dann abonnieren</li>
 <li>Podcasts mit 1 bis 5 Sternen bewerten – die Abos sind danach sortiert</li>
 <li>Herunterziehen aktualisiert mit Statuszeile je Podcast; umgezogene Feeds werden übernommen</li>
-<li>Rote Zahl ungespielter Folgen an jedem Abo; Suche innerhalb deiner Abos</li>
+<li>Rote Zahl ungespielter Folgen an jedem Abo; Abos durchsuchen und nach Tags filtern</li>
 <li>Auf Wunsch Suche nach neuen Folgen bei geschlossener App, mit stiller Meldung</li>
 <li>Podcast-Seite mit aufklappbarer Beschreibung und Links</li>
 <li>Suche mit „Beliebt“ (Apple-Charts) und „Neuheiten“ – je nach App-Sprache</li>

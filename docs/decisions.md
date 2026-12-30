@@ -368,3 +368,7 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
   eine einzige einfache Meldung, und sie entsteht dort, wo Android die Suche startet. Still, weil auch nachts gesucht wird.
 - 2026-12-30 · **Feste Tempo-Stufen nur 1,0x/1,2x/1,5x/2,0x** (Benutzer) · 2,5x und 3,0x (seit 2026-12-21, nie
   veröffentlicht) entfallen wieder: Schnelleres gibt man selbst ein. Weiterhin höchstens 5 eigene Werte.
+- 2026-12-30 · **Tags für Podcasts, Sterne bleiben** (Benutzer, Idee aus GitHub-Issue 32) · Eigene Tags nur zum Filtern, dazu fest
+  eingebaute Tags mit Funktion, zuerst „Alle n Tage aktualisieren". Je Funktion höchstens einer pro Podcast, damit sich nichts
+  widerspricht. Verworfen: Auto-Download von frei vergebenen Tags abhängig machen (mehrere Tags, mehrere Regeln). Die Sterne
+  sortieren weiter die Abos.

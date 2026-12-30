@@ -56,7 +56,7 @@ Suche (Verzeichnisse, neue Podcasts): Lupe oben rechts auf **Start** → Suchbil
 in der AppBar.
 Treffer: Cover, Titel, „Autor · N Folgen", rechts ⊕ (abonnieren) bzw. ✓ (abonniert). Nach dem Abonnieren
 Snackbar „„X" abonniert" mit Aktion „Öffnen".
-Abos-Tab: Lupe + „+" (RSS-URL). Die **Lupe im Abos-Tab sucht nur in den Abos** (Benutzerwunsch 2026-09-30, lokal,
+Abos-Tab: Etikett (nach Tags filtern, `tags.md`), Lupe + „+" (RSS-URL). Die **Lupe im Abos-Tab sucht nur in den Abos** (Benutzerwunsch 2026-09-30, lokal,
 ohne Internet): AppBar wird zum Eingabefeld „In Abos suchen" (← bzw. Android-Zurück schließt, ✕ leert). Treffer
 während des Tippens: Abschnitt „Podcasts" (Name oder Autor, ohne Groß/Klein und Umlaute, `foldForSearch`), darunter
 „Folgen" (Titel oder Show-Notes, `PodcastRepository.searchEpisodes`: Titel-Treffer zuerst, dann neueste, max. 50;

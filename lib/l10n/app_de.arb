@@ -1258,5 +1258,41 @@
         "type": "int"
       }
     }
+  },
+  "tags": "Tags",
+  "tagsHint": "Frei wählbare Stichwörter. Im Abos-Tab kannst du danach filtern. Ein Tag, den kein Podcast mehr hat, verschwindet.",
+  "tagNew": "Neuer Tag…",
+  "tagName": "Name des Tags",
+  "tagRefreshChoose": "Nur alle … Tage aktualisieren",
+  "tagRefreshEvery": "{days, plural, =1{Einmal am Tag aktualisieren} other{Alle {days} Tage aktualisieren}}",
+  "@tagRefreshEvery": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRefreshDays": "Tage (1 bis {max})",
+  "@tagRefreshDays": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRefreshHint": "So oft aktualisiert die App diesen Podcast von selbst und beim Herunterziehen. Sofort geht es auf der Podcast-Seite oder im Abos-Tab, wenn nach Tags gefiltert ist.",
+  "tagFilter": "Nach Tags filtern",
+  "tagFilterClear": "Alle zeigen",
+  "tagFilterEmpty": "Noch keine Tags. Du vergibst sie in den Podcast-Einstellungen.",
+  "tagFilterActive": "{shown} von {total} Abos",
+  "@tagFilterActive": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -394,6 +394,17 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _refreshEveryDaysMeta = const VerificationMeta(
+    'refreshEveryDays',
+  );
+  @override
+  late final GeneratedColumn<int> refreshEveryDays = GeneratedColumn<int>(
+    'refresh_every_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -429,6 +440,7 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
     episodeOwnCount,
     streamVaries,
     notifyNew,
+    refreshEveryDays,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -691,6 +703,15 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
         notifyNew.isAcceptableOrUnknown(data['notify_new']!, _notifyNewMeta),
       );
     }
+    if (data.containsKey('refresh_every_days')) {
+      context.handle(
+        _refreshEveryDaysMeta,
+        refreshEveryDays.isAcceptableOrUnknown(
+          data['refresh_every_days']!,
+          _refreshEveryDaysMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -834,6 +855,10 @@ class $PodcastsTable extends Podcasts with TableInfo<$PodcastsTable, Podcast> {
         DriftSqlType.bool,
         data['${effectivePrefix}notify_new'],
       )!,
+      refreshEveryDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refresh_every_days'],
+      ),
     );
   }
 
@@ -929,6 +954,9 @@ class Podcast extends DataClass implements Insertable<Podcast> {
   /// Its new episodes are part of the notification, if that is switched on
   /// at all (v35, docs/background-search.md).
   final bool notifyNew;
+
+  /// Tag "Alle n Tage aktualisieren" (v36, docs/tags.md); null = always.
+  final int? refreshEveryDays;
   const Podcast({
     required this.id,
     required this.feedUrl,
@@ -963,6 +991,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     required this.episodeOwnCount,
     required this.streamVaries,
     required this.notifyNew,
+    this.refreshEveryDays,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1036,6 +1065,9 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     map['episode_own_count'] = Variable<bool>(episodeOwnCount);
     map['stream_varies'] = Variable<bool>(streamVaries);
     map['notify_new'] = Variable<bool>(notifyNew);
+    if (!nullToAbsent || refreshEveryDays != null) {
+      map['refresh_every_days'] = Variable<int>(refreshEveryDays);
+    }
     return map;
   }
 
@@ -1104,6 +1136,9 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       episodeOwnCount: Value(episodeOwnCount),
       streamVaries: Value(streamVaries),
       notifyNew: Value(notifyNew),
+      refreshEveryDays: refreshEveryDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(refreshEveryDays),
     );
   }
 
@@ -1154,6 +1189,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       episodeOwnCount: serializer.fromJson<bool>(json['episodeOwnCount']),
       streamVaries: serializer.fromJson<bool>(json['streamVaries']),
       notifyNew: serializer.fromJson<bool>(json['notifyNew']),
+      refreshEveryDays: serializer.fromJson<int?>(json['refreshEveryDays']),
     );
   }
   @override
@@ -1197,6 +1233,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
       'episodeOwnCount': serializer.toJson<bool>(episodeOwnCount),
       'streamVaries': serializer.toJson<bool>(streamVaries),
       'notifyNew': serializer.toJson<bool>(notifyNew),
+      'refreshEveryDays': serializer.toJson<int?>(refreshEveryDays),
     };
   }
 
@@ -1234,6 +1271,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     bool? episodeOwnCount,
     bool? streamVaries,
     bool? notifyNew,
+    Value<int?> refreshEveryDays = const Value.absent(),
   }) => Podcast(
     id: id ?? this.id,
     feedUrl: feedUrl ?? this.feedUrl,
@@ -1279,6 +1317,9 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     episodeOwnCount: episodeOwnCount ?? this.episodeOwnCount,
     streamVaries: streamVaries ?? this.streamVaries,
     notifyNew: notifyNew ?? this.notifyNew,
+    refreshEveryDays: refreshEveryDays.present
+        ? refreshEveryDays.value
+        : this.refreshEveryDays,
   );
   Podcast copyWithCompanion(PodcastsCompanion data) {
     return Podcast(
@@ -1357,6 +1398,9 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           ? data.streamVaries.value
           : this.streamVaries,
       notifyNew: data.notifyNew.present ? data.notifyNew.value : this.notifyNew,
+      refreshEveryDays: data.refreshEveryDays.present
+          ? data.refreshEveryDays.value
+          : this.refreshEveryDays,
     );
   }
 
@@ -1395,7 +1439,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           ..write('episodeNumberOffset: $episodeNumberOffset, ')
           ..write('episodeOwnCount: $episodeOwnCount, ')
           ..write('streamVaries: $streamVaries, ')
-          ..write('notifyNew: $notifyNew')
+          ..write('notifyNew: $notifyNew, ')
+          ..write('refreshEveryDays: $refreshEveryDays')
           ..write(')'))
         .toString();
   }
@@ -1435,6 +1480,7 @@ class Podcast extends DataClass implements Insertable<Podcast> {
     episodeOwnCount,
     streamVaries,
     notifyNew,
+    refreshEveryDays,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1472,7 +1518,8 @@ class Podcast extends DataClass implements Insertable<Podcast> {
           other.episodeNumberOffset == this.episodeNumberOffset &&
           other.episodeOwnCount == this.episodeOwnCount &&
           other.streamVaries == this.streamVaries &&
-          other.notifyNew == this.notifyNew);
+          other.notifyNew == this.notifyNew &&
+          other.refreshEveryDays == this.refreshEveryDays);
 }
 
 class PodcastsCompanion extends UpdateCompanion<Podcast> {
@@ -1509,6 +1556,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
   final Value<bool> episodeOwnCount;
   final Value<bool> streamVaries;
   final Value<bool> notifyNew;
+  final Value<int?> refreshEveryDays;
   const PodcastsCompanion({
     this.id = const Value.absent(),
     this.feedUrl = const Value.absent(),
@@ -1543,6 +1591,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     this.episodeOwnCount = const Value.absent(),
     this.streamVaries = const Value.absent(),
     this.notifyNew = const Value.absent(),
+    this.refreshEveryDays = const Value.absent(),
   });
   PodcastsCompanion.insert({
     this.id = const Value.absent(),
@@ -1578,6 +1627,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     this.episodeOwnCount = const Value.absent(),
     this.streamVaries = const Value.absent(),
     this.notifyNew = const Value.absent(),
+    this.refreshEveryDays = const Value.absent(),
   }) : feedUrl = Value(feedUrl),
        title = Value(title),
        subscribedAt = Value(subscribedAt);
@@ -1615,6 +1665,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     Expression<bool>? episodeOwnCount,
     Expression<bool>? streamVaries,
     Expression<bool>? notifyNew,
+    Expression<int>? refreshEveryDays,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1653,6 +1704,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
       if (episodeOwnCount != null) 'episode_own_count': episodeOwnCount,
       if (streamVaries != null) 'stream_varies': streamVaries,
       if (notifyNew != null) 'notify_new': notifyNew,
+      if (refreshEveryDays != null) 'refresh_every_days': refreshEveryDays,
     });
   }
 
@@ -1690,6 +1742,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     Value<bool>? episodeOwnCount,
     Value<bool>? streamVaries,
     Value<bool>? notifyNew,
+    Value<int?>? refreshEveryDays,
   }) {
     return PodcastsCompanion(
       id: id ?? this.id,
@@ -1726,6 +1779,7 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
       episodeOwnCount: episodeOwnCount ?? this.episodeOwnCount,
       streamVaries: streamVaries ?? this.streamVaries,
       notifyNew: notifyNew ?? this.notifyNew,
+      refreshEveryDays: refreshEveryDays ?? this.refreshEveryDays,
     );
   }
 
@@ -1835,6 +1889,9 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
     if (notifyNew.present) {
       map['notify_new'] = Variable<bool>(notifyNew.value);
     }
+    if (refreshEveryDays.present) {
+      map['refresh_every_days'] = Variable<int>(refreshEveryDays.value);
+    }
     return map;
   }
 
@@ -1873,7 +1930,8 @@ class PodcastsCompanion extends UpdateCompanion<Podcast> {
           ..write('episodeNumberOffset: $episodeNumberOffset, ')
           ..write('episodeOwnCount: $episodeOwnCount, ')
           ..write('streamVaries: $streamVaries, ')
-          ..write('notifyNew: $notifyNew')
+          ..write('notifyNew: $notifyNew, ')
+          ..write('refreshEveryDays: $refreshEveryDays')
           ..write(')'))
         .toString();
   }
@@ -6691,6 +6749,221 @@ class PeopleCompanion extends UpdateCompanion<Person> {
   }
 }
 
+class $PodcastTagsTable extends PodcastTags
+    with TableInfo<$PodcastTagsTable, PodcastTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PodcastTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _podcastIdMeta = const VerificationMeta(
+    'podcastId',
+  );
+  @override
+  late final GeneratedColumn<int> podcastId = GeneratedColumn<int>(
+    'podcast_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES podcasts (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [podcastId, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'podcast_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PodcastTagRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('podcast_id')) {
+      context.handle(
+        _podcastIdMeta,
+        podcastId.isAcceptableOrUnknown(data['podcast_id']!, _podcastIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_podcastIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {podcastId, name};
+  @override
+  PodcastTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PodcastTagRow(
+      podcastId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}podcast_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $PodcastTagsTable createAlias(String alias) {
+    return $PodcastTagsTable(attachedDatabase, alias);
+  }
+}
+
+class PodcastTagRow extends DataClass implements Insertable<PodcastTagRow> {
+  final int podcastId;
+  final String name;
+  const PodcastTagRow({required this.podcastId, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['podcast_id'] = Variable<int>(podcastId);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  PodcastTagsCompanion toCompanion(bool nullToAbsent) {
+    return PodcastTagsCompanion(podcastId: Value(podcastId), name: Value(name));
+  }
+
+  factory PodcastTagRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PodcastTagRow(
+      podcastId: serializer.fromJson<int>(json['podcastId']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'podcastId': serializer.toJson<int>(podcastId),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  PodcastTagRow copyWith({int? podcastId, String? name}) => PodcastTagRow(
+    podcastId: podcastId ?? this.podcastId,
+    name: name ?? this.name,
+  );
+  PodcastTagRow copyWithCompanion(PodcastTagsCompanion data) {
+    return PodcastTagRow(
+      podcastId: data.podcastId.present ? data.podcastId.value : this.podcastId,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PodcastTagRow(')
+          ..write('podcastId: $podcastId, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(podcastId, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PodcastTagRow &&
+          other.podcastId == this.podcastId &&
+          other.name == this.name);
+}
+
+class PodcastTagsCompanion extends UpdateCompanion<PodcastTagRow> {
+  final Value<int> podcastId;
+  final Value<String> name;
+  final Value<int> rowid;
+  const PodcastTagsCompanion({
+    this.podcastId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PodcastTagsCompanion.insert({
+    required int podcastId,
+    required String name,
+    this.rowid = const Value.absent(),
+  }) : podcastId = Value(podcastId),
+       name = Value(name);
+  static Insertable<PodcastTagRow> custom({
+    Expression<int>? podcastId,
+    Expression<String>? name,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (podcastId != null) 'podcast_id': podcastId,
+      if (name != null) 'name': name,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PodcastTagsCompanion copyWith({
+    Value<int>? podcastId,
+    Value<String>? name,
+    Value<int>? rowid,
+  }) {
+    return PodcastTagsCompanion(
+      podcastId: podcastId ?? this.podcastId,
+      name: name ?? this.name,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (podcastId.present) {
+      map['podcast_id'] = Variable<int>(podcastId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PodcastTagsCompanion(')
+          ..write('podcastId: $podcastId, ')
+          ..write('name: $name, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6705,6 +6978,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $EpisodeNotesTable episodeNotes = $EpisodeNotesTable(this);
   late final $PlayHistoryTable playHistory = $PlayHistoryTable(this);
   late final $PeopleTable people = $PeopleTable(this);
+  late final $PodcastTagsTable podcastTags = $PodcastTagsTable(this);
   late final Index episodesPubDate = Index(
     'episodes_pub_date',
     'CREATE INDEX episodes_pub_date ON episodes (pub_date)',
@@ -6733,6 +7007,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     episodeNotes,
     playHistory,
     people,
+    podcastTags,
     episodesPubDate,
     peopleEpisode,
     peoplePodcast,
@@ -6802,6 +7077,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('people', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'podcasts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('podcast_tags', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -6839,6 +7121,7 @@ typedef $$PodcastsTableCreateCompanionBuilder = PodcastsCompanion Function({
   Value<bool> episodeOwnCount,
   Value<bool> streamVaries,
   Value<bool> notifyNew,
+  Value<int?> refreshEveryDays,
 });
 typedef $$PodcastsTableUpdateCompanionBuilder = PodcastsCompanion Function({
   Value<int> id,
@@ -6874,6 +7157,7 @@ typedef $$PodcastsTableUpdateCompanionBuilder = PodcastsCompanion Function({
   Value<bool> episodeOwnCount,
   Value<bool> streamVaries,
   Value<bool> notifyNew,
+  Value<int?> refreshEveryDays,
 });
 
 final class $$PodcastsTableReferences
@@ -6913,6 +7197,24 @@ final class $$PodcastsTableReferences
     ).filter((f) => f.podcastId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_peopleRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PodcastTagsTable, List<PodcastTagRow>>
+  _podcastTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.podcastTags,
+    aliasName: 'podcasts__id__podcast_tags__podcast_id',
+  );
+
+  $$PodcastTagsTableProcessedTableManager get podcastTagsRefs {
+    final manager = $$PodcastTagsTableTableManager(
+      $_db,
+      $_db.podcastTags,
+    ).filter((f) => f.podcastId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_podcastTagsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7094,6 +7396,11 @@ class $$PodcastsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get refreshEveryDays => $composableBuilder(
+    column: $table.refreshEveryDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> episodesRefs(
     Expression<bool> Function($$EpisodesTableFilterComposer f) f,
   ) {
@@ -7135,6 +7442,31 @@ class $$PodcastsTableFilterComposer
           }) => $$PeopleTableFilterComposer(
             $db: $db,
             $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> podcastTagsRefs(
+    Expression<bool> Function($$PodcastTagsTableFilterComposer f) f,
+  ) {
+    final $$PodcastTagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.podcastTags,
+      getReferencedColumn: (t) => t.podcastId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PodcastTagsTableFilterComposer(
+            $db: $db,
+            $table: $db.podcastTags,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7318,6 +7650,11 @@ class $$PodcastsTableOrderingComposer
     column: $table.notifyNew,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get refreshEveryDays => $composableBuilder(
+    column: $table.refreshEveryDays,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PodcastsTableAnnotationComposer
@@ -7471,6 +7808,11 @@ class $$PodcastsTableAnnotationComposer
   GeneratedColumn<bool> get notifyNew =>
       $composableBuilder(column: $table.notifyNew, builder: (column) => column);
 
+  GeneratedColumn<int> get refreshEveryDays => $composableBuilder(
+    column: $table.refreshEveryDays,
+    builder: (column) => column,
+  );
+
   Expression<T> episodesRefs<T extends Object>(
     Expression<T> Function($$EpisodesTableAnnotationComposer a) f,
   ) {
@@ -7520,6 +7862,31 @@ class $$PodcastsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> podcastTagsRefs<T extends Object>(
+    Expression<T> Function($$PodcastTagsTableAnnotationComposer a) f,
+  ) {
+    final $$PodcastTagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.podcastTags,
+      getReferencedColumn: (t) => t.podcastId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PodcastTagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.podcastTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PodcastsTableTableManager
@@ -7535,7 +7902,11 @@ class $$PodcastsTableTableManager
           $$PodcastsTableUpdateCompanionBuilder,
           (Podcast, $$PodcastsTableReferences),
           Podcast,
-          PrefetchHooks Function({bool episodesRefs, bool peopleRefs})
+          PrefetchHooks Function({
+            bool episodesRefs,
+            bool peopleRefs,
+            bool podcastTagsRefs,
+          })
         > {
   $$PodcastsTableTableManager(_$AppDatabase db, $PodcastsTable table)
     : super(
@@ -7583,6 +7954,7 @@ class $$PodcastsTableTableManager
                 Value<bool> episodeOwnCount = const Value.absent(),
                 Value<bool> streamVaries = const Value.absent(),
                 Value<bool> notifyNew = const Value.absent(),
+                Value<int?> refreshEveryDays = const Value.absent(),
               }) => PodcastsCompanion(
                 id: id,
                 feedUrl: feedUrl,
@@ -7617,6 +7989,7 @@ class $$PodcastsTableTableManager
                 episodeOwnCount: episodeOwnCount,
                 streamVaries: streamVaries,
                 notifyNew: notifyNew,
+                refreshEveryDays: refreshEveryDays,
               ),
           createCompanionCallback:
               ({
@@ -7653,6 +8026,7 @@ class $$PodcastsTableTableManager
                 Value<bool> episodeOwnCount = const Value.absent(),
                 Value<bool> streamVaries = const Value.absent(),
                 Value<bool> notifyNew = const Value.absent(),
+                Value<int?> refreshEveryDays = const Value.absent(),
               }) => PodcastsCompanion.insert(
                 id: id,
                 feedUrl: feedUrl,
@@ -7687,6 +8061,7 @@ class $$PodcastsTableTableManager
                 episodeOwnCount: episodeOwnCount,
                 streamVaries: streamVaries,
                 notifyNew: notifyNew,
+                refreshEveryDays: refreshEveryDays,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7696,52 +8071,86 @@ class $$PodcastsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({episodesRefs = false, peopleRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (episodesRefs) db.episodes,
-                if (peopleRefs) db.people,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (episodesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Podcast,
-                      $PodcastsTable,
-                      Episode,
-                      $EpisodesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$PodcastsTableReferences
-                          ._episodesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$PodcastsTableReferences(db, table, p0).episodesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'podcast_id',
-                      typedResults: items,
-                    ),
-                  if (peopleRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Podcast,
-                      $PodcastsTable,
-                      Person,
-                      $PeopleTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$PodcastsTableReferences
-                          ._peopleRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$PodcastsTableReferences(db, table, p0).peopleRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'podcast_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                episodesRefs = false,
+                peopleRefs = false,
+                podcastTagsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (episodesRefs) db.episodes,
+                    if (peopleRefs) db.people,
+                    if (podcastTagsRefs) db.podcastTags,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (episodesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Podcast,
+                          $PodcastsTable,
+                          Episode,
+                          $EpisodesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PodcastsTableReferences
+                              ._episodesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PodcastsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).episodesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'podcast_id',
+                          typedResults: items,
+                        ),
+                      if (peopleRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Podcast,
+                          $PodcastsTable,
+                          Person,
+                          $PeopleTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PodcastsTableReferences
+                              ._peopleRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PodcastsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).peopleRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'podcast_id',
+                          typedResults: items,
+                        ),
+                      if (podcastTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Podcast,
+                          $PodcastsTable,
+                          PodcastTagRow,
+                          $PodcastTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PodcastsTableReferences
+                              ._podcastTagsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PodcastsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).podcastTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'podcast_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -7758,7 +8167,11 @@ typedef $$PodcastsTableProcessedTableManager =
       $$PodcastsTableUpdateCompanionBuilder,
       (Podcast, $$PodcastsTableReferences),
       Podcast,
-      PrefetchHooks Function({bool episodesRefs, bool peopleRefs})
+      PrefetchHooks Function({
+        bool episodesRefs,
+        bool peopleRefs,
+        bool podcastTagsRefs,
+      })
     >;
 typedef $$EpisodesTableCreateCompanionBuilder = EpisodesCompanion Function({
   Value<int> id,
@@ -11804,6 +12217,264 @@ typedef $$PeopleTableProcessedTableManager =
       Person,
       PrefetchHooks Function({bool podcastId, bool episodeId})
     >;
+typedef $$PodcastTagsTableCreateCompanionBuilder =
+    PodcastTagsCompanion Function({
+      required int podcastId,
+      required String name,
+      Value<int> rowid,
+    });
+typedef $$PodcastTagsTableUpdateCompanionBuilder =
+    PodcastTagsCompanion Function({
+      Value<int> podcastId,
+      Value<String> name,
+      Value<int> rowid,
+    });
+
+final class $$PodcastTagsTableReferences
+    extends BaseReferences<_$AppDatabase, $PodcastTagsTable, PodcastTagRow> {
+  $$PodcastTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PodcastsTable _podcastIdTable(_$AppDatabase db) =>
+      db.podcasts.createAlias('podcast_tags__podcast_id__podcasts__id');
+
+  $$PodcastsTableProcessedTableManager get podcastId {
+    final $_column = $_itemColumn<int>('podcast_id')!;
+
+    final manager = $$PodcastsTableTableManager(
+      $_db,
+      $_db.podcasts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_podcastIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PodcastTagsTableFilterComposer
+    extends Composer<_$AppDatabase, $PodcastTagsTable> {
+  $$PodcastTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PodcastsTableFilterComposer get podcastId {
+    final $$PodcastsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.podcastId,
+      referencedTable: $db.podcasts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PodcastsTableFilterComposer(
+            $db: $db,
+            $table: $db.podcasts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PodcastTagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PodcastTagsTable> {
+  $$PodcastTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PodcastsTableOrderingComposer get podcastId {
+    final $$PodcastsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.podcastId,
+      referencedTable: $db.podcasts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PodcastsTableOrderingComposer(
+            $db: $db,
+            $table: $db.podcasts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PodcastTagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PodcastTagsTable> {
+  $$PodcastTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$PodcastsTableAnnotationComposer get podcastId {
+    final $$PodcastsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.podcastId,
+      referencedTable: $db.podcasts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PodcastsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.podcasts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PodcastTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PodcastTagsTable,
+          PodcastTagRow,
+          $$PodcastTagsTableFilterComposer,
+          $$PodcastTagsTableOrderingComposer,
+          $$PodcastTagsTableAnnotationComposer,
+          $$PodcastTagsTableCreateCompanionBuilder,
+          $$PodcastTagsTableUpdateCompanionBuilder,
+          (PodcastTagRow, $$PodcastTagsTableReferences),
+          PodcastTagRow,
+          PrefetchHooks Function({bool podcastId})
+        > {
+  $$PodcastTagsTableTableManager(_$AppDatabase db, $PodcastTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PodcastTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PodcastTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PodcastTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> podcastId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PodcastTagsCompanion(
+                podcastId: podcastId,
+                name: name,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int podcastId,
+                required String name,
+                Value<int> rowid = const Value.absent(),
+              }) => PodcastTagsCompanion.insert(
+                podcastId: podcastId,
+                name: name,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PodcastTagsTable, PodcastTagRow>(table),
+                  $$PodcastTagsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({podcastId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (podcastId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.podcastId,
+                        referencedTable: $$PodcastTagsTableReferences
+                            ._podcastIdTable(db),
+                        referencedColumn: $$PodcastTagsTableReferences
+                            ._podcastIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PodcastTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PodcastTagsTable,
+      PodcastTagRow,
+      $$PodcastTagsTableFilterComposer,
+      $$PodcastTagsTableOrderingComposer,
+      $$PodcastTagsTableAnnotationComposer,
+      $$PodcastTagsTableCreateCompanionBuilder,
+      $$PodcastTagsTableUpdateCompanionBuilder,
+      (PodcastTagRow, $$PodcastTagsTableReferences),
+      PodcastTagRow,
+      PrefetchHooks Function({bool podcastId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11830,4 +12501,6 @@ class $AppDatabaseManager {
       $$PlayHistoryTableTableManager(_db, _db.playHistory);
   $$PeopleTableTableManager get people =>
       $$PeopleTableTableManager(_db, _db.people);
+  $$PodcastTagsTableTableManager get podcastTags =>
+      $$PodcastTagsTableTableManager(_db, _db.podcastTags);
 }

@@ -28,6 +28,7 @@ import 'opml_importer.dart';
 import 'playback_repository.dart';
 import 'playlist_repository.dart';
 import 'podcast_repository.dart';
+import 'podcast_tags.dart';
 import 'settings_keys.dart';
 import 'settings_repository.dart';
 import 'storage/cover_cache.dart';
@@ -199,6 +200,16 @@ final opmlImporterProvider = Provider<OpmlImporter>(
 final podcastsProvider = StreamProvider.autoDispose<List<Podcast>>(
   (ref) => ref.watch(podcastRepositoryProvider).watchPodcasts(),
 );
+
+final podcastTagRepositoryProvider = Provider<PodcastTagRepository>(
+  (ref) => PodcastTagRepository(ref.watch(databaseProvider)),
+);
+
+/// Tags by podcast id (docs/tags.md).
+final podcastTagsProvider =
+    StreamProvider.autoDispose<Map<int, Set<PodcastTag>>>(
+      (ref) => ref.watch(podcastTagRepositoryProvider).watchAll(),
+    );
 
 /// Episodes found by the search in the Abos tab (docs/ui-ux.md).
 final subscriptionEpisodeSearchProvider = FutureProvider.autoDispose

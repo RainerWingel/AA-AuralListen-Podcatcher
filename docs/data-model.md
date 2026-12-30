@@ -1,13 +1,13 @@
 # Datenmodell (Drift / SQLite)
 
 Code: `lib/data/db/tables.dart` (Tabellen), `lib/data/db/app_database.dart` (DB, `schemaVersion`).
-Aktuell **schemaVersion 35** (v20 = App 1.3.1/1.3.2; v21: `downloads.failedAttempts`; v22: `podcasts.rating`;
+Aktuell **schemaVersion 36** (v20 = App 1.3.1/1.3.2; v21: `downloads.failedAttempts`; v22: `podcasts.rating`;
 v23: `podcasts.provisional`; v24: `playlist_items.finishedAt`; v25: `podcasts.autoPlayedThemes`; v26: `episodes.finishedListening`, vorbefüllt aus `play_history`; v27: nur Daten – Merker ab 90 % der Länge, Folgen mit
 Position ≥ 90 % nachgetragen; v28: nur Daten – `DELETE FROM chapters`, damit Kapitel samt Bildern neu gelesen werden; v29: `podcasts.speed`, eigenes Abspieltempo je Podcast; v30: nur Daten – `settings` `feeds.videoSince` = Zeitpunkt des Updates mit Video-Folgen, ETag/Last-Modified aller Abos gelöscht, `feeds-and-directories.md`; v31: `podcasts.skipIntroSeconds` +
 `skipOutroSeconds`, Intro/Outro überspringen, `playback.md`; v32: Tabelle `people` (`podcast:person`), dazu
 ETag/Last-Modified aller Abos gelöscht, damit der nächste Refresh die Personen findet, `feeds-and-directories.md`; v33: `episodes.playlistOffered`, schon
 einmal in die Ziel-Playlist eingereiht, `eviction.md`; v34: `episodes.downloadDeclined` + `feedDurationMissing`;
-v35: `podcasts.notifyNew`).
+v35: `podcasts.notifyNew`; v36: `podcasts.refreshEveryDays` und Tabelle `podcast_tags`, `tags.md`).
 **Migriert wird erst ab v20** (`AppDatabase.oldestMigratedSchema`, Benutzerentscheidung 2026-10-05): Die Schritte
 v1–v19 wurden gelöscht, weil keine älteren Installationen bekannt sind (GitHub-APKs nie heruntergeladen, F-Droid
 startet mit 1.3.2). Eine ältere Datenbank wird **leer neu angelegt** statt abzustürzen. Folge: Backups aus App-Versionen
@@ -32,6 +32,7 @@ Nach Änderungen an Tabellen: `dart run build_runner build --delete-conflicting-
 `playback.md` „Intro/Outro überspringen"), autoPlaylistId + autoPlaylistName (v10, Ziel-Playlist für Auto-Downloads, ohne FK – gelöschte wird unter dem Namen neu angelegt), episodeCounter (v11, true) + episodeNumberOffset (v11, 0, −9999…9999), episodeOwnCount (v12, false = Feed-Nummern), notifyNew (v35, true; neue Folgen gehören zur Benachrichtigung, `background-search.md`), streamVaries (v16, false; Server liefert Streams je Anfrage anders → Download-Tipp, `playback.md`) |
 | `episodes` ✅ | id, podcastId (FK, ON DELETE CASCADE), guid (unique je Podcast), title, description (**seit v13 unbenutzt, immer NULL** – Spalte bleibt, weil Löschen die Tabelle samt
 Fremdschlüsseln neu aufbauen würde), audioUrl, audioMimeType, audioSizeBytes (Namen historisch: seit v30 auch Video-Enclosures, Video = MIME `video/*`, `lib/data/video_episodes.dart`), durationMs, pubDate, imageUrl, chaptersUrl, theme (v5, z. B. `zum-thema`), episodeNumber (v11, `itunes:episode`), season (v18, `itunes:season` ≥ 1), status, positionMs, playedAt, playlistOffered (v33, war schon einmal in der Ziel-Playlist, `eviction.md`), downloadDeclined (v34, Download von Hand gelöscht/abgebrochen → Auto-Download lässt sie aus, `eviction.md`), feedDurationMissing (v34, Feed nennt keine Länge → durationMs kommt nur vom Player, `playback.md`), addedAt |
+| `podcast_tags` ✅ (v36) | podcastId (FK, ON DELETE CASCADE), name (PK zusammen); eigene Tags, `tags.md` |
 | `downloads` ✅ (v3) | episodeId (PK, FK → episodes, CASCADE), relativePath (`<id>.<ext>`), state (queued/running/done/failed), sizeBytes, wifiOnly, failedAttempts (v21, Zahl der Fehlschläge – Auto-Download gibt nach 3 auf), createdAt, completedAt. Regeln: `eviction.md` |
 | `playlists` ✅ (v4) | id, name, sortOrder, createdAt, lastEpisodeId (v7, zuletzt aus der Playlist gespielte Folge für „Fortsetzen", ohne FK), color (v9, `PlaylistColor` als Name, null = keine). Standard-Playlist „Wiedergabeliste" (`AppDatabase.defaultPlaylistName`) |
 | `playlist_items` ✅ (v4) | PK (playlistId, episodeId), beide FK mit CASCADE, position (aufsteigend, neu = max + 1), addedAt, finishedAt (v24, zu Ende gehört und behalten – Einstellung „Fertige Folgen aus Playlist entfernen", `playlists.md`) |

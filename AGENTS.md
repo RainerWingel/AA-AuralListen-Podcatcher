@@ -24,6 +24,7 @@ Alles Fachliche steht in Themen-Dateien unter `docs/`.
 | `docs/playlists.md` | Playlist-Verhalten, Weiterspielen, „gespielt"-Regel | Playlists, Warteschlange |
 | `docs/feeds-and-directories.md` | RSS, OPML, Verzeichnis-Suche, API-Keys | Feeds, Suche, Import/Export |
 | `docs/background-search.md` | Suche nach neuen Folgen bei geschlossener App (JobScheduler, eine Engine) | Hintergrund-Arbeit, App-Start, Benachrichtigungen |
+| `docs/tags.md` | Tags für Podcasts, Filter im Abos-Tab, „Alle n Tage aktualisieren" | Abos-Tab, Podcast-Einstellungen, Aktualisierung |
 | `docs/ui-ux.md` | Navigation, Screens, Castbox-Vorbild, Texte | UI-Arbeit |
 | `docs/backup.md` | Backup/Restore (ZIP + SQLite), OPML-Export | neuen Tabellen (!), Backup-Code |
 | `docs/build-and-release.md` | Gerät, Signatur, CI, Secrets, Installation | Build, CI, Release |

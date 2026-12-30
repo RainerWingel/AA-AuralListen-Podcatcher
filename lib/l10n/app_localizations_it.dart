@@ -1854,4 +1854,55 @@ class AppLocalizationsIt extends AppLocalizations {
   String notifyMore(int count) {
     return '+ altri $count';
   }
+
+  @override
+  String get tags => 'Tag';
+
+  @override
+  String get tagsHint =>
+      'Parole a tua scelta. Puoi filtrare le iscrizioni in base ai tag. Un tag che nessun podcast ha più scompare.';
+
+  @override
+  String get tagNew => 'Nuovo tag…';
+
+  @override
+  String get tagName => 'Nome del tag';
+
+  @override
+  String get tagRefreshChoose => 'Aggiorna solo ogni … giorni';
+
+  @override
+  String tagRefreshEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Aggiorna ogni $days giorni',
+      one: 'Aggiorna una volta al giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRefreshDays(int max) {
+    return 'Giorni (da 1 a $max)';
+  }
+
+  @override
+  String get tagRefreshHint =>
+      'Con questa frequenza l’app aggiorna il podcast da sola e quando trascini verso il basso. Per farlo subito, trascina verso il basso nella pagina del podcast o nelle iscrizioni filtrate per tag.';
+
+  @override
+  String get tagFilter => 'Filtra per tag';
+
+  @override
+  String get tagFilterClear => 'Mostra tutto';
+
+  @override
+  String get tagFilterEmpty =>
+      'Ancora nessun tag. Si aggiungono nelle impostazioni del podcast.';
+
+  @override
+  String tagFilterActive(int shown, int total) {
+    return '$shown di $total iscrizioni';
+  }
 }

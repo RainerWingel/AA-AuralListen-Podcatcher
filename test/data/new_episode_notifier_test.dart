@@ -155,6 +155,18 @@ void main() {
     expect((await collect())!.text, 'themed: wanted');
   });
 
+  test('refreshed only every 50 days: episodes since then are news', () async {
+    final id = await podcast('Selten');
+    await episode(id, 'alt', age: const Duration(days: 40));
+    expect(await collect(), isNull);
+    await (db.update(db.podcasts)..where((p) => p.id.equals(id))).write(
+      const PodcastsCompanion(refreshEveryDays: Value(50)),
+    );
+    await episode(id, 'uralt', age: const Duration(days: 60));
+    final message = (await collect())!;
+    expect(message.text, 'Selten: alt');
+  });
+
   test('the next search adds to a notification still there, but keeps quiet '
       'if it found nothing', () async {
     final p = await podcast('P');

@@ -10,7 +10,7 @@ permalink: /privacy/
 **App:** AA-AuralListen Podcatcher (Android, package name `io.github.rainerwingel.aurallisten`)
 **Developer:** Artem A. · Contact: via the
 [issues of the GitHub project](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Last updated:** December 29, 2026
+**Last updated:** December 30, 2026
 
 ## In short
 
@@ -19,7 +19,7 @@ reports and no server of the developer. Everything you create in the app stays o
 
 ## What the app stores on your device
 
-- Subscribed podcasts, episode lists, listening positions, playlists, bookmarks, the playback history (the last 100
+- Subscribed podcasts and your tags for them, episode lists, listening positions, playlists, bookmarks, the playback history (the last 100
   episodes played to the end, can be cleared in the options) and settings – in a database in the
   app's private storage.
 - Downloaded episodes and cached cover images – also in the app's private storage.

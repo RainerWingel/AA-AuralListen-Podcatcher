@@ -1881,4 +1881,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String notifyMore(int count) {
     return '+ ещё $count';
   }
+
+  @override
+  String get tags => 'Теги';
+
+  @override
+  String get tagsHint =>
+      'Любые слова на ваш выбор. По ним можно фильтровать подписки. Тег, которого больше нет ни у одного подкаста, исчезает.';
+
+  @override
+  String get tagNew => 'Новый тег…';
+
+  @override
+  String get tagName => 'Название тега';
+
+  @override
+  String get tagRefreshChoose => 'Обновлять только раз в … дней';
+
+  @override
+  String tagRefreshEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Обновлять раз в $days дня',
+      many: 'Обновлять раз в $days дней',
+      few: 'Обновлять раз в $days дня',
+      one: 'Обновлять раз в $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRefreshDays(int max) {
+    return 'Дни (от 1 до $max)';
+  }
+
+  @override
+  String get tagRefreshHint =>
+      'С такой частотой приложение обновляет этот подкаст само и когда вы тянете список вниз. Чтобы обновить сразу, потяните вниз на странице подкаста или в подписках с фильтром по тегам.';
+
+  @override
+  String get tagFilter => 'Фильтр по тегам';
+
+  @override
+  String get tagFilterClear => 'Показать все';
+
+  @override
+  String get tagFilterEmpty =>
+      'Тегов пока нет. Их добавляют в настройках подкаста.';
+
+  @override
+  String tagFilterActive(int shown, int total) {
+    return 'Подписки: $shown из $total';
+  }
 }

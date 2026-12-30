@@ -10,7 +10,7 @@ permalink: /datenschutz/
 **App:** AA-AuralListen Podcatcher (Android, Paketname `io.github.rainerwingel.aurallisten`)
 **Entwickler:** Artem A. · Kontakt: über die
 [Issues des GitHub-Projekts](https://github.com/RainerWingel/AA-AuralListen-Podcatcher/issues)
-**Stand:** 29. Dezember 2026
+**Stand:** 30. Dezember 2026
 
 ## Kurz gesagt
 
@@ -20,7 +20,7 @@ deinem Gerät.
 
 ## Was die App auf deinem Gerät speichert
 
-- Abonnierte Podcasts, Folgenlisten, Hörpositionen, Playlists, Lesezeichen, der Abspielverlauf (die letzten 100 zu
+- Abonnierte Podcasts und deine Tags dazu, Folgenlisten, Hörpositionen, Playlists, Lesezeichen, der Abspielverlauf (die letzten 100 zu
   Ende gehörten Folgen, in den Optionen löschbar) und Einstellungen – in einer Datenbank
   im privaten Speicher der App.
 - Heruntergeladene Folgen und zwischengespeicherte Cover-Bilder – ebenfalls im privaten Speicher der App.

@@ -14,6 +14,7 @@ import '../settings/opml_import_flow.dart';
 import 'add_feed_dialog.dart';
 import 'play_podcast_episodes.dart';
 import 'refresh_action.dart';
+import 'tag_filter.dart';
 
 /// Grid of all subscribed podcasts (Castbox-like). The search button here
 /// searches only the subscriptions – podcasts and their episodes, locally;
@@ -83,6 +84,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final podcasts = ref.watch(podcastsProvider);
+    final filtered = ref.watch(filteredPodcastIdsProvider);
 
     return PopScope(
       // Android back closes the search first.
@@ -96,12 +98,14 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
             : AppBar(
                 title: Text(l10n.navSubscriptions),
                 actions: [
-                  if (podcasts.value?.isNotEmpty ?? false)
+                  if (podcasts.value?.isNotEmpty ?? false) ...[
+                    const TagFilterButton(),
                     IconButton(
                       tooltip: l10n.subsSearchHint,
                       icon: const Icon(Icons.search),
                       onPressed: () => setState(() => _searching = true),
                     ),
+                  ],
                   IconButton(
                     tooltip: l10n.addFeedAction,
                     icon: const Icon(Icons.add),
@@ -142,9 +146,31 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                 )
               : _searching && _query.isNotEmpty
               ? _SubscriptionSearchResults(podcasts: podcasts, query: _query)
-              : RefreshIndicator(
+              : filtered == null
+              ? RefreshIndicator(
                   onRefresh: () => refreshAllFeeds(context, ref),
                   child: _PodcastGrid(podcasts: podcasts),
+                )
+              : Column(
+                  children: [
+                    TagFilterBar(
+                      shown: filtered.length,
+                      total: podcasts.where((p) => !p.provisional).length,
+                    ),
+                    Expanded(
+                      child: RefreshIndicator(
+                        // Only what is shown, also before its time.
+                        onRefresh: () =>
+                            refreshAllFeeds(context, ref, only: filtered),
+                        child: _PodcastGrid(
+                          podcasts: [
+                            for (final p in podcasts)
+                              if (filtered.contains(p.id)) p,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ),

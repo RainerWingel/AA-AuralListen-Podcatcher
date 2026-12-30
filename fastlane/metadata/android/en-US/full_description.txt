@@ -6,7 +6,7 @@
 <li>New podcasts start out provisional: listen in (streaming only), then subscribe</li>
 <li>Rate podcasts with 1 to 5 stars – your subscriptions are sorted by it</li>
 <li>Pull to refresh with a status line for each podcast being refreshed; moved podcasts (new feed address) are followed automatically</li>
-<li>Red counter of unplayed episodes on each subscription; search within your subscriptions</li>
+<li>Red counter of unplayed episodes on each subscription; search and filter them by tags</li>
 <li>Optional search for new episodes while the app is closed, with a silent notification</li>
 <li>Podcast page with a foldable description and links to the website and to support the podcast</li>
 <li>Search with “Popular” (Apple charts) and “New” – by app language</li>

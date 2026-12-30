@@ -1,6 +1,6 @@
 • Novo: busca de novos episódios com o app fechado, com notificação silenciosa opcional (desativada por padrão)
+• Novo: tags para filtrar as inscrições; atualizar só a cada n dias, se quiser
 • Novo: velocidade própria de 0,5× a 5,0×
 • Playlists: novos episódios entram na hora; sem internet, continua com o próximo baixado
 • O download automático segue a ordem da playlist
-• Downloads excluídos não voltam mais sozinhos
 • Vazamento de memória corrigido e muitas correções

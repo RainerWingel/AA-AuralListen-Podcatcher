@@ -9,6 +9,7 @@ import 'episode_numbers.dart';
 import 'feed/feed_fetcher.dart';
 import 'feed/rss_parser.dart';
 import 'hot_sources.dart';
+import 'podcast_tags.dart';
 import 'settings_keys.dart';
 import 'storage/cover_cache.dart';
 
@@ -120,6 +121,10 @@ class PodcastRepository {
   static const refreshConcurrency = 4;
 
   Future<RefreshSummary>? _runningRefresh;
+
+  /// End of the latest "refresh all" or [refreshOnly], null while none runs:
+  /// they never overlap.
+  Future<void>? _refreshDone;
 
   RefreshProgress? _progress;
   final _progressEvents = StreamController<RefreshProgress?>.broadcast();
@@ -730,13 +735,37 @@ class PodcastRepository {
 
   // ---------------------------------------------------------------- refresh
 
-  /// Refreshes all feeds. Never throws; errors are stored per podcast.
+  /// Refreshes all feeds that are due ([isRefreshDue], tag "Alle n Tage
+  /// aktualisieren"). Never throws; errors are stored per podcast.
   /// Concurrent calls (app start + pull-to-refresh) share one run.
-  Future<RefreshSummary> refreshAll() => _runningRefresh ??= _refreshAll()
-      .whenComplete(() => _runningRefresh = null);
+  Future<RefreshSummary> refreshAll() => _runningRefresh ??= _refreshNext(
+    (podcast) => isRefreshDue(podcast, _clock()),
+  ).whenComplete(() => _runningRefresh = null);
 
-  Future<RefreshSummary> _refreshAll() async {
-    final podcasts = await _db.select(_db.podcasts).get();
+  /// Refreshes exactly these podcasts, due or not (pull-to-refresh in the
+  /// Abos tab filtered by tags).
+  Future<RefreshSummary> refreshOnly(Set<int> podcastIds) =>
+      _refreshNext((podcast) => podcastIds.contains(podcast.id));
+
+  Future<RefreshSummary> _refreshNext(bool Function(Podcast) wanted) {
+    final refresh =
+        _refreshDone?.then((_) => _refreshWhere(wanted)) ??
+        _refreshWhere(wanted);
+    late final Future<void> done;
+    void end() {
+      if (identical(_refreshDone, done)) _refreshDone = null;
+    }
+
+    done = refresh.then((_) => end(), onError: (_) => end());
+    _refreshDone = done;
+    return refresh;
+  }
+
+  Future<RefreshSummary> _refreshWhere(bool Function(Podcast) wanted) async {
+    final podcasts = [
+      for (final p in await _db.select(_db.podcasts).get())
+        if (wanted(p)) p,
+    ];
     final queue = podcasts.iterator;
     var succeeded = 0;
     var failed = 0;

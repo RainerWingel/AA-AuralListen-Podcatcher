@@ -1,6 +1,6 @@
 • Neu: Suche nach neuen Folgen bei geschlossener App, auf Wunsch mit stiller Benachrichtigung (Standard: aus)
+• Neu: Tags für Podcasts, Abos danach filtern; auf Wunsch nur alle n Tage aktualisieren
 • Neu: eigenes Tempo von 0,5× bis 5,0×
 • Playlists: Neue Folgen kommen sofort hinein; ohne Internet geht es mit der nächsten heruntergeladenen weiter
 • Auto-Download folgt der Reihenfolge der Playlist
-• Gelöschte Downloads kommen nicht mehr von selbst wieder
 • Speicherleck behoben, viele Korrekturen für Playlists, Player und Android Auto

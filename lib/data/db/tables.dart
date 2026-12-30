@@ -108,6 +108,21 @@ class Podcasts extends Table {
   /// Its new episodes are part of the notification, if that is switched on
   /// at all (v35, docs/background-search.md).
   BoolColumn get notifyNew => boolean().withDefault(const Constant(true))();
+
+  /// Tag "Alle n Tage aktualisieren" (v36, docs/tags.md); null = always.
+  IntColumn get refreshEveryDays => integer().nullable()();
+}
+
+/// The user's own tags of a podcast (v36, docs/tags.md). A tag exists as long
+/// as a podcast has it.
+@DataClassName('PodcastTagRow')
+class PodcastTags extends Table {
+  IntColumn get podcastId =>
+      integer().references(Podcasts, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+
+  @override
+  Set<Column> get primaryKey => {podcastId, name};
 }
 
 @DataClassName('Episode')

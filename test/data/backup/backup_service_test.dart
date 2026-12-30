@@ -67,6 +67,9 @@ void main() {
           ),
         );
     await db
+        .into(db.podcastTags)
+        .insert(PodcastTagsCompanion.insert(podcastId: podcastId, name: 'Tag'));
+    await db
         .into(db.playHistory)
         .insert(
           PlayHistoryCompanion.insert(
@@ -162,6 +165,7 @@ void main() {
     expect((await target.select(target.chapters).getSingle()).title, 'Kapitel');
     expect((await target.select(target.bookmarks).getSingle()).note, 'Notiz');
     expect((await target.select(target.people).getSingle()).name, 'Gast');
+    expect((await target.select(target.podcastTags).getSingle()).name, 'Tag');
     expect(
       (await target.select(target.episodeNotes).getSingle()).notes,
       'Shownotes',

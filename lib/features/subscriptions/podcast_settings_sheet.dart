@@ -17,6 +17,7 @@ import '../../l10n/app_localizations.dart';
 import '../playlists/playlist_colors.dart';
 import 'change_feed_url_dialog.dart';
 import 'play_podcast_episodes.dart';
+import 'podcast_tags_section.dart';
 
 /// Choices for "keep the newest N unplayed episodes".
 const autoDownloadCounts = <int>[1, 2, 3, 5, 10];
@@ -130,6 +131,8 @@ class _PodcastSettingsSheet extends ConsumerWidget {
             Text(l10n.podcastSettings, style: theme.textTheme.titleMedium),
             Text(podcast.title, maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 16),
+            PodcastTagsSection(podcast: podcast),
+            const Divider(height: 24),
             Text(l10n.autoDownload, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             SegmentedButton<AutoDownloadMode>(

@@ -360,6 +360,26 @@ void main() {
     await db.close();
   });
 
+  test('upgrade to v36: no tags, every podcast is refreshed', () async {
+    final schema = await verifier.schemaAt(35);
+    schema.rawDatabase.execute(
+      'INSERT INTO podcasts (feed_url, title, subscribed_at) '
+      "VALUES ('https://example.com/feed', 'P', 1767225600)",
+    );
+    final db = AppDatabase.forTesting(schema.newConnection());
+    final podcast = await db.select(db.podcasts).getSingle();
+    expect((podcast.title, podcast.refreshEveryDays), ('P', null));
+    expect(await db.select(db.podcastTags).get(), isEmpty);
+    await db.close();
+  });
+
+  test('upgrade v35 → latest matches the current schema', () async {
+    final connection = await verifier.startAt(35);
+    final db = AppDatabase.forTesting(connection);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
+    await db.close();
+  });
+
   test('a new database has no video catch-up marker', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     expect(await db.select(db.settings).get(), isEmpty);

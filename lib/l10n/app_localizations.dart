@@ -2981,6 +2981,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'+ {count} weitere'**
   String notifyMore(int count);
+
+  /// No description provided for @tags.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags'**
+  String get tags;
+
+  /// No description provided for @tagsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Frei wählbare Stichwörter. Im Abos-Tab kannst du danach filtern. Ein Tag, den kein Podcast mehr hat, verschwindet.'**
+  String get tagsHint;
+
+  /// No description provided for @tagNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Tag…'**
+  String get tagNew;
+
+  /// No description provided for @tagName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name des Tags'**
+  String get tagName;
+
+  /// No description provided for @tagRefreshChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur alle … Tage aktualisieren'**
+  String get tagRefreshChoose;
+
+  /// No description provided for @tagRefreshEvery.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =1{Einmal am Tag aktualisieren} other{Alle {days} Tage aktualisieren}}'**
+  String tagRefreshEvery(int days);
+
+  /// No description provided for @tagRefreshDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage (1 bis {max})'**
+  String tagRefreshDays(int max);
+
+  /// No description provided for @tagRefreshHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So oft aktualisiert die App diesen Podcast von selbst und beim Herunterziehen. Sofort geht es auf der Podcast-Seite oder im Abos-Tab, wenn nach Tags gefiltert ist.'**
+  String get tagRefreshHint;
+
+  /// No description provided for @tagFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach Tags filtern'**
+  String get tagFilter;
+
+  /// No description provided for @tagFilterClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle zeigen'**
+  String get tagFilterClear;
+
+  /// No description provided for @tagFilterEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Tags. Du vergibst sie in den Podcast-Einstellungen.'**
+  String get tagFilterEmpty;
+
+  /// No description provided for @tagFilterActive.
+  ///
+  /// In de, this message translates to:
+  /// **'{shown} von {total} Abos'**
+  String tagFilterActive(int shown, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -6,7 +6,7 @@
 <li>I nuovi podcast partono come provvisori: ascoltali (streaming), poi iscriviti</li>
 <li>Valutazioni da 1 a 5 stelle – le iscrizioni sono ordinate in base a esse</li>
 <li>Trascina per aggiornare, con riga di stato; i podcast che cambiano indirizzo vengono seguiti automaticamente</li>
-<li>Contatore rosso degli episodi non ascoltati; ricerca nelle iscrizioni</li>
+<li>Contatore rosso degli episodi non ascoltati; ricerca e filtro per tag nelle iscrizioni</li>
 <li>Facoltativo: ricerca di nuovi episodi ad app chiusa, con notifica silenziosa</li>
 <li>Pagina del podcast con descrizione richiudibile, sito web e link per sostenerlo</li>
 <li>Ricerca con “Popolari” (classifiche Apple) e “Novità” – in base alla lingua dell’app</li>

@@ -64,7 +64,8 @@ class NewEpisodeNotifier {
   static const maxLines = 5;
 
   /// Published longer than this before the app was last open: an old episode
-  /// that only looks new, e.g. because the feed gave it another id.
+  /// that only looks new, e.g. because the feed gave it another id. A podcast
+  /// refreshed only every n days gets these on top.
   static const maxAge = Duration(days: 7);
 
   AppLifecycleListener? _lifecycle;
@@ -139,10 +140,6 @@ class NewEpisodeNotifier {
                 e.addedAt.isBiggerThanValue(since) &
                     e.addedAt.isBiggerThan(p.subscribedAt) &
                     e.status.equalsValue(EpisodeStatus.newEpisode) &
-                    (e.pubDate.isNull() |
-                        e.pubDate.isBiggerOrEqualValue(
-                          seenAt.subtract(maxAge),
-                        )) &
                     p.notifyNew.equals(true) &
                     p.provisional.equals(false),
               )
@@ -158,9 +155,16 @@ class NewEpisodeNotifier {
     return [
       for (final row in rows)
         if ((episode: row.readTable(e), podcast: row.readTable(p))
-            case final item when _themeWanted(item))
+            case final item when _recent(item, seenAt) && _themeWanted(item))
           item,
     ];
+  }
+
+  static bool _recent(EpisodeWithPodcast item, DateTime seenAt) {
+    final published = item.episode.pubDate;
+    final every = Duration(days: item.podcast.refreshEveryDays ?? 0);
+    return published == null ||
+        !published.isBefore(seenAt.subtract(maxAge + every));
   }
 
   static bool _themeWanted(EpisodeWithPodcast item) {

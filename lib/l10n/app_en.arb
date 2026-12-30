@@ -477,5 +477,17 @@
   "notifySettings": "Settings",
   "notifyChannel": "New episodes",
   "notifyTitle": "{count, plural, one{{count} new episode} other{{count} new episodes}}",
-  "notifyMore": "+ {count} more"
+  "notifyMore": "+ {count} more",
+  "tags": "Tags",
+  "tagsHint": "Any words you like. You can filter the Subs tab by them. A tag no podcast has any more disappears.",
+  "tagNew": "New tag…",
+  "tagName": "Name of the tag",
+  "tagRefreshChoose": "Update only every … days",
+  "tagRefreshEvery": "{days, plural, =1{Update once a day} other{Update every {days} days}}",
+  "tagRefreshDays": "Days (1 to {max})",
+  "tagRefreshHint": "This is how often the app updates this podcast by itself and when you pull down. To update it right away, pull down on the podcast page or in the Subs tab while it is filtered by tags.",
+  "tagFilter": "Filter by tags",
+  "tagFilterClear": "Show all",
+  "tagFilterEmpty": "No tags yet. You add them in the podcast settings.",
+  "tagFilterActive": "{shown} of {total} subscriptions"
 }

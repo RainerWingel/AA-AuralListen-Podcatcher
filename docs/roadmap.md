@@ -288,3 +288,10 @@ Standard aus. Plan in drei Stufen, Details in `background-search.md`.
       gemeldet werden alte Folgen neuer Abos, abgewählte Themen und schon gesehene Folgen
 - [x] Stufe 3: Datenschutzerklärung (Berechtigung), Backup (Spalte und Einstellungen liegen in der Datenbank)
 - [x] Praxistest: echte neue Folgen über Nacht (Benutzer, 2026-12-30, A05s): 5 von 5 Suchen erfolgreich, „7 neue Folgen" gemeldet
+
+## Tags für Podcasts (Benutzerwunsch 2026-12-30, GitHub-Issue 32)
+Details in `tags.md`.
+- [x] Eigene Tags in den Podcast-Einstellungen, Filter-Knopf im Abos-Tab, gefiltert herunterziehen = nur diese aktualisieren
+- [x] Tag mit Funktion „Alle n Tage aktualisieren" (App-Start, Herunterziehen, Suche im Hintergrund)
+- [ ] Praxistest auf dem A05s (Benutzer)
+- [ ] Ideen für später: weitere Tags mit Funktion, z. B. „nicht in der Benachrichtigung zeigen"

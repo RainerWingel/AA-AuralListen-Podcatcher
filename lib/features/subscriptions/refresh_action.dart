@@ -8,11 +8,19 @@ import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Pull-to-refresh handler shared by several screens.
-/// Refreshes all feeds and reports moved and failed feeds in a snackbar.
-Future<void> refreshAllFeeds(BuildContext context, WidgetRef ref) async {
+/// Refreshes all feeds that are due and reports moved and failed feeds in a
+/// snackbar. [only]: exactly these podcasts instead (tag filter).
+Future<void> refreshAllFeeds(
+  BuildContext context,
+  WidgetRef ref, {
+  Set<int>? only,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context);
-  final summary = await ref.read(podcastRepositoryProvider).refreshAll();
+  final repository = ref.read(podcastRepositoryProvider);
+  final summary = only == null
+      ? await repository.refreshAll()
+      : await repository.refreshOnly(only);
   // New episodes may need auto-downloading; played ones may be due for deletion.
   unawaited(ref.read(downloadServiceProvider).runMaintenance());
   final messages = [

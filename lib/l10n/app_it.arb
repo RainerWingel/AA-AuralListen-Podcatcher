@@ -477,5 +477,17 @@
   "notifySettings": "Impostazioni",
   "notifyChannel": "Nuovi episodi",
   "notifyTitle": "{count, plural, one{{count} nuovo episodio} many{{count} nuovi episodi} other{{count} nuovi episodi}}",
-  "notifyMore": "+ altri {count}"
+  "notifyMore": "+ altri {count}",
+  "tags": "Tag",
+  "tagsHint": "Parole a tua scelta. Puoi filtrare le iscrizioni in base ai tag. Un tag che nessun podcast ha più scompare.",
+  "tagNew": "Nuovo tag…",
+  "tagName": "Nome del tag",
+  "tagRefreshChoose": "Aggiorna solo ogni … giorni",
+  "tagRefreshEvery": "{days, plural, =1{Aggiorna una volta al giorno} other{Aggiorna ogni {days} giorni}}",
+  "tagRefreshDays": "Giorni (da 1 a {max})",
+  "tagRefreshHint": "Con questa frequenza l’app aggiorna il podcast da sola e quando trascini verso il basso. Per farlo subito, trascina verso il basso nella pagina del podcast o nelle iscrizioni filtrate per tag.",
+  "tagFilter": "Filtra per tag",
+  "tagFilterClear": "Mostra tutto",
+  "tagFilterEmpty": "Ancora nessun tag. Si aggiungono nelle impostazioni del podcast.",
+  "tagFilterActive": "{shown} di {total} iscrizioni"
 }

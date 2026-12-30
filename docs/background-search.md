@@ -28,7 +28,8 @@ Schalter **„Neue Folgen melden"** auf derselben Seite, **Standard: aus**, nur 
   - alte Folgen eines neuen Abos (`addedAt` ≤ `subscribedAt`) und nur angesehene Podcasts (`provisional`)
   - Themen, die für Auto-Download und Playlist abgewählt sind
   - schon gespielte oder angefangene Folgen
-  - Folgen, die mehr als 7 Tage vor dem letzten Öffnen der App erschienen (Feed hat alten Folgen neue Kennungen gegeben)
+  - Folgen, die mehr als 7 Tage vor dem letzten Öffnen der App erschienen (Feed hat alten Folgen neue Kennungen gegeben);
+    bei „Alle n Tage aktualisieren" (`tags.md`) kommen diese n Tage dazu
 - Wischt der Benutzer die Meldung weg, sind ihre Folgen erledigt (`feeds.newEpisodesPostedAt`). Steht sie noch da, zählt
   die nächste sie mit. Findet eine Suche nichts Neues, bleibt alles, wie es ist.
 - Nur die Suche im Hintergrund meldet etwas, nie ein normaler App-Start. Ohne Bildschirm hat Dart keinen Kanal zur
