@@ -293,5 +293,5 @@ Standard aus. Plan in drei Stufen, Details in `background-search.md`.
 Details in `tags.md`.
 - [x] Eigene Tags in den Podcast-Einstellungen, Filter-Knopf im Abos-Tab, gefiltert herunterziehen = nur diese aktualisieren
 - [x] Tag mit Funktion „Alle n Tage aktualisieren" (App-Start, Herunterziehen, Suche im Hintergrund)
-- [ ] Praxistest auf dem A05s (Benutzer)
+- [x] Praxistest auf dem A05s (Benutzer, 2026-12-30)
 - [ ] Ideen für später: weitere Tags mit Funktion, z. B. „nicht in der Benachrichtigung zeigen"
