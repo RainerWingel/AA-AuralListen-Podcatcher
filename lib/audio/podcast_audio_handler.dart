@@ -562,9 +562,9 @@ class PodcastAudioHandler extends BaseAudioHandler with SeekHandler {
     await play(fromApp: fromApp);
   }
 
-  /// Offered playback speeds (user wish 2026-10-03, above 2 since issue 32);
-  /// 1 = off. Others can be entered ([CustomSpeeds]).
-  static const speeds = <double>[1, 1.2, 1.5, 2, 2.5, 3];
+  /// Offered playback speeds (user wish 2026-10-03); 1 = off. All others,
+  /// also faster ones, can be entered ([CustomSpeeds]).
+  static const speeds = <double>[1, 1.2, 1.5, 2];
 
   /// Effective playback speed of the current episode: its podcast's own
   /// speed, else the global one from the settings.

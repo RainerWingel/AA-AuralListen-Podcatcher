@@ -366,3 +366,5 @@ Format: Datum · Entscheidung · Begründung. Neue Einträge unten anhängen.
 - 2026-12-29 · **Benachrichtigung bei neuen Folgen** (Benutzer: „Ja, Stufe 2 bauen") · Standard aus, eine Sammelmeldung statt
   einer je Folge, Auswahl je Podcast. Direkt mit Androids `NotificationManager` statt `flutter_local_notifications`: Es ist
   eine einzige einfache Meldung, und sie entsteht dort, wo Android die Suche startet. Still, weil auch nachts gesucht wird.
+- 2026-12-30 · **Feste Tempo-Stufen nur 1,0x/1,2x/1,5x/2,0x** (Benutzer) · 2,5x und 3,0x (seit 2026-12-21, nie
+  veröffentlicht) entfallen wieder: Schnelleres gibt man selbst ein. Weiterhin höchstens 5 eigene Werte.

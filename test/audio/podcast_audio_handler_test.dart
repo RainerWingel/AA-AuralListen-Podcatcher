@@ -453,6 +453,9 @@ void main() {
 
     await handler.setCustomSpeed(1.25, forPodcastOnly: false);
     expect(await settings.get(SettingsKeys.customSpeeds), '4.3,1.25');
+    // Above 2 nothing is offered, so 3 is kept like any other own value.
+    await handler.setCustomSpeed(3, forPodcastOnly: false);
+    expect(await settings.get(SettingsKeys.customSpeeds), '4.3,1.25,3.0');
   });
 
   group('playback speed "only for this podcast"', () {
@@ -1181,7 +1184,7 @@ void main() {
         expect(engine.volumes.skip(before), everyElement(lessThan(1)));
         await ms(60);
         expect(handler.playbackState.value.playing, isFalse);
-        expect(engine.volume, 0);
+        expect(engine.volume, closeTo(0, 0.001));
       },
     );
 

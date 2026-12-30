@@ -362,8 +362,8 @@ VideoOutput.java (third_party/just_audio, PATCH.md) → SurfaceProducer → ders
 - Regressionstests: Gruppe „stream the server builds anew per request" in `test/audio/podcast_audio_handler_test.dart`.
 
 ## Abspielgeschwindigkeit (Benutzerwunsch 2026-10-03)
-- Knopf „Tempo: …" rechts neben „Boost: …" im Vollbild-Player → Auswahl **Aus (1,0x) · 1,2x · 1,5x · 2,0x ·
-  2,5x · 3,0x** als Chips, die auf schmalen Bildschirmen umbrechen (`lib/features/player/speed_sheet.dart`,
+- Knopf „Tempo: …" rechts neben „Boost: …" im Vollbild-Player → Auswahl **Aus (1,0x) · 1,2x · 1,5x · 2,0x**
+  als Chips, die auf schmalen Bildschirmen umbrechen (`lib/features/player/speed_sheet.dart`,
   `PodcastAudioHandler.speeds`).
 - **„Eigenes Tempo…"** (Benutzerwunsch 2026-12-21, GitHub-Issue 32): Eingabe von **0,5 bis 5,0**, Komma oder Punkt, bis
   zwei Nachkommastellen; anderes lässt sich nicht speichern. Gilt sofort (wie eine Stufe, auch „Nur für diesen Podcast")

@@ -4790,9 +4790,12 @@ void main() {
       );
       await tester.tap(find.byKey(PlayerActionBar.speedKey));
       await settle(tester);
-      for (final label in ['Aus (1,0x)', '3,0x', '1,25x', '4,75x']) {
+      for (final label in ['Aus (1,0x)', '2,0x', '1,25x', '4,75x']) {
         expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
       }
+      // Nothing above 2,0x is offered, only entered.
+      expect(find.widgetWithText(ChoiceChip, '2,5x'), findsNothing);
+      expect(find.widgetWithText(ChoiceChip, '3,0x'), findsNothing);
 
       Future<void> open() async {
         await tester.ensureVisible(find.text('Eigenes Tempo…'));
